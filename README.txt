@@ -30,3 +30,8 @@ WHAT'S INSIDE
 - Formula sheet, 18 step-by-step numericals, calculators.
 - Flashcards, quizzes (real Part A MCQs), revision sheets, progress tracker,
   search (press /), dark/light theme, print-friendly pages.
+
+ARENA THEME
+- Dark "Arena" look by default (map grid, gold accents, status feed,
+  threat badges, SURVIVED stamps, arrowhead and reticle mouse cursors).
+- The ARENA / CAPITOL button in the top bar switches to the light look.
