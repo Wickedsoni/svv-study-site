@@ -1,421 +1,449 @@
-(function(){
-const lifecycle = D.graph({w:660,h:330,label:'Defect life cycle',nodes:[
-  {id:'N',x:60,y:60,shape:'rect',w:80,h:36,label:'New',f:6},{id:'A',x:190,y:60,shape:'rect',w:90,h:36,label:'Assigned',f:2},
-  {id:'O',x:320,y:60,shape:'rect',w:80,h:36,label:'Open',f:2},{id:'F',x:450,y:60,shape:'rect',w:80,h:36,label:'Fixed',f:3},
-  {id:'R',x:590,y:60,shape:'rect',w:90,h:36,label:'Retest',f:3},{id:'V',x:590,y:170,shape:'rect',w:90,h:36,label:'Verified',f:3},
-  {id:'C',x:590,y:280,shape:'rect',w:90,h:36,label:'Closed',f:3,bold:true},{id:'Re',x:450,y:170,shape:'rect',w:90,h:36,label:'Reopened',f:5},
-  {id:'Rj',x:200,y:180,shape:'rect',w:150,h:56,label:'Rejected / Duplicate / Not a bug',f:5},{id:'Df',x:330,y:280,shape:'rect',w:140,h:36,label:'Deferred (later release)',f:1}],
-  edges:[['N','A'],['A','O'],['O','F'],['F','R'],['R','V','pass',{lx:22,ly:0}],['V','C'],['R','Re','fail'],['Re','O',null,{bend:-20}],['O','Rj'],['O','Df']],
-  notes:[{x:20,y:300,t:'Tracked in a problem-tracking tool (Jira, Bugzilla). Every transition is logged with who/when.',anchor:'start',max:40,size:11.5}]});
-
-SVV.units.push({
-n:4, short:'Test Management', color:'var(--u4)',
-title:'Test Management',
-blurb:'Standards, infrastructure and people management; test plan components, attachments and test items; documentation and reports; problem tracking; monitoring progress; project, progress and productivity metrics with worked calculations.',
-map: D.tree('Unit 4 — Test Management',[
-  {t:'Manage',leaves:['Standards','Infrastructure','People','Perception & team']},
-  {t:'Plan',leaves:['Plan components','Attachments','Locating items','Managing issues']},
-  {t:'Document & track',leaves:['Document types','Analysis report','Problem tracking']},
-  {t:'Control',leaves:['Monitoring progress','Exit/suspension']},
-  {t:'Metrics',leaves:['Role, need, types','Project','Progress','Productivity']}]),
+/* Unit 4 — Storage Security, Recovery and Acquisition */
+const GAP4='<p class="saved"><b>Note:</b> this 2021 syllabus topic is not in your unit slides (they are the older 18CSE360T deck). Written from the syllabus textbook (Matthews, <i>Electronically Stored Information</i>).</p>';
+ISM.units.push({
+n:4, short:'Security & acquisition', color:'var(--u4)',
+title:'Storage Security, Recovery and Acquisition',
+blurb:'Handling data as legal evidence (applications as the user interface, hidden and privileged data, proving integrity, forensic acquisition), securing and organising data, safe storage, the information security framework, risk triad, storage security domains, and monitoring/managing a secure storage environment.',
+big:{
+ line:'Unit 4 has 12 syllabus phrases but only three ideas: <b>find and collect data so a court trusts it</b>, <b>protect data from attackers</b>, and <b>run storage safely day to day</b>. Security questions in your papers come almost entirely from the second idea (framework → risk triad → domains).',
+ groups:[
+  {name:'Data as evidence: find it, collect it, prove it', idea:'Data is only readable through its application; some of it is hidden, privileged or hard to reach; you must collect it without changing it (forensic acquisition) and prove who owns it and that it is intact (hashes, chain of custody).', topics:['app-ui','hidden-data','privileged-data','ownership-integrity','forensic-acquisition']},
+  {name:'Protecting data: the security model', idea:'Goals first (framework: CIA + accountability via AAA), then what threatens them (risk triad: assets, threats, vulnerabilities), then where to put controls (three security domains). Access control is the control used in every domain.', topics:['isf','risk-triad','security-domains','securing-access']},
+  {name:'Running storage safely', idea:'Organise files so they can be found and governed, store media safely for the long term, and monitor/manage the environment (parameters, allocation, cloud instance access with SSH, RSA and VMware tools).', topics:['org-file-mgmt','safe-storage','monitoring-tools']}
+ ],
+ overlaps:[
+  {ids:['isf','risk-triad','security-domains'], note:'These three are asked separately but are one chain. <b>Framework</b> = what we protect for (Confidentiality, Integrity, Availability, Accountability). <b>Risk triad</b> = why we need protection (assets × threats × vulnerabilities). <b>Domains</b> = where we apply controls (application access, management access, backup/replication/archive).'},
+  {ids:['securing-access','security-domains'], note:'Access control (authentication, authorisation, RBAC, zoning, LUN masking) is the main control inside <b>each</b> domain. Write it once in detail, then point to it.'},
+  {ids:['ownership-integrity','forensic-acquisition'], note:'Both use <b>hashing and chain of custody</b>. Acquisition is the <i>collection</i> step; proving integrity is what you <i>show</i> later in court.'},
+  {ids:['hidden-data','privileged-data'], note:'Hidden data is about <b>where data is</b> (metadata, deleted space, embedded comments); privileged/sensitive data is about <b>who may see it</b> (lawyer–client, personal data). A hidden comment can also be privileged.'},
+  {ids:['safe-storage','org-file-mgmt'], note:'Organisation = finding and governing files; safe storage = keeping the media and copies safe over time. Both overlap with Unit 3 backup and archive.'},
+  {ids:['monitoring-tools','isf'], note:'"ISF in Google Cloud" and "ISF for monitoring parameters" (May 2025 C, May 2026 B) mix the framework with monitoring: map C, I, A, Accountability to monitoring of security, capacity, performance and accessibility.'}
+ ]},
+map: D.tree('Unit 4 — Security, recovery, acquisition',[
+  {t:'Evidence',leaves:['Apps as interface','Hidden data','Privileged / sensitive','Ownership & integrity','Forensic acquisition']},
+  {t:'Security model',leaves:['ISF: CIA + A, AAA','Risk triad','3 security domains','Access control']},
+  {t:'Operations',leaves:['File organisation','Safe storage','Monitoring & mgmt','SSH, RSA, VMware']}
+]),
 topics:[
 /* ------------------------------------------------------------------ */
-{id:'standards-infra', title:'Choice of Standards & Test Infrastructure Management',
- sum:'Internal and external standards; TCDB, defect repository and configuration management.',
- body:`
-<p><b>Test management</b> is planning, organising, monitoring and controlling all testing activities, people and artefacts so testing is effective, efficient and aligned with the release. Its pillars: choice of standards, infrastructure management, people management, and integration with the product release.</p>
-<h3>Choice of standards</h3>
-<table><tr><th>Internal standards (organisation-specific)</th><th>External standards (imposed from outside)</th></tr>
-<tr><td><ul><li><b>Naming and storage conventions</b> for test artefacts (e.g. TC_LOGIN_001; folder per module).</li><li><b>Document standards</b> — comments in test scripts, headers, templates.</li><li><b>Test coding standards</b> — how test code is written: initialisation/cleanup, reusable libraries, no hard-coding, error handling.</li><li><b>Test reporting standards</b> — common format and content of status/summary reports.</li></ul></td>
-<td><ul><li><b>Customer standards</b> — specified by the customer/contract.</li><li><b>National standards</b> — set by the country's regulatory bodies.</li><li><b>International standards</b> — IEEE 829 (test documentation), ISO/IEC/IEEE 29119 (testing), ISO 9001, CMMI, DO-178B/C (avionics), IEC 62304 (medical).</li></ul></td></tr></table>
-<p>Standards provide consistency, predictability, reuse and easier audits; internal standards should be compatible with any external standards the product must meet.</p>
-<h3>Test infrastructure management</h3>
-<p>Testing needs three essential repositories, often integrated:</p>
-<table><tr><th>Component</th><th>Contents / purpose</th></tr>
-<tr><td><b>Test Case Database (TCDB)</b></td><td>All test case information: test case (ID, name, owner, status, priority), test case–product cross-reference (which feature it tests), run history (when, result, environment), test case–defect cross-reference.</td></tr>
-<tr><td><b>Defect Repository (DR)</b></td><td>Defect details (ID, description, severity, priority, status), defect–test cross-reference, fix details, communication history. Feeds metrics.</td></tr>
-<tr><td><b>Software Configuration Management (SCM) repository</b></td><td><b>Version control</b> and <b>change control</b> of product code <i>and</i> test artefacts (plans, cases, scripts) so the right version of tests runs against the right build.</td></tr></table>
-<p>Plus <b>test environment/lab</b> management: hardware, software, tools, licences, test data and their scheduling.</p>`,
- mn:[{hook:'Internal standards "NDCR" — "Never Delete Code Randomly"', letters:[['N','Naming & storage'],['D','Documentation'],['C','test Coding'],['R','Reporting']], text:''},
-     {hook:'External standards "CNI" — Customer, National, International (think "CNN International")', text:''},
-     {hook:'Infrastructure = "TDS" — TCDB, Defect repository, SCM', text:'"<b>T</b>he <b>D</b>ata <b>S</b>tore" of testing.'}],
- dg:D.graph({w:620,h:300,label:'Test infrastructure',nodes:[
-   {id:'T',x:110,y:70,shape:'rect',w:170,h:60,label:'TCDB: cases, product x-ref, run history',f:2},
-   {id:'D',x:510,y:70,shape:'rect',w:170,h:60,label:'Defect repository: details, fixes, comms',f:5},
-   {id:'S',x:310,y:240,shape:'rect',w:200,h:60,label:'SCM repository: version + change control',f:3},
-   {id:'M',x:310,y:130,shape:'rect',w:120,h:44,label:'Test management',f:1,bold:true}],
-   edges:[['T','D','test ↔ defect',{noarrow:true}],['T','S','versions',{noarrow:true}],['D','S','fix ↔ build',{noarrow:true}],['M','T'],['M','D'],['M','S']]}),
- qs:[
-  {q:'Explain the choice of standards in test management.', m:'Long', a:`<p><b>Internal standards</b>: naming and storage conventions for artefacts; documentation standards (headers, comments, templates); test coding standards (setup/cleanup, reuse, no hard-coding, error handling); test reporting standards (uniform status/summary formats). <b>External standards</b>: customer standards (contract), national standards (regulators), international standards (IEEE 829, ISO/IEC/IEEE 29119, ISO 9001, DO-178B/C). They bring consistency, reuse, predictability and auditability.</p>`},
-  {q:'What are the components of test infrastructure management?', m:'Long', a:`<p>(1) <b>TCDB</b> — test case details, test-case-to-product cross-reference, run history, test-case-to-defect cross-reference. (2) <b>Defect repository</b> — defect details, defect-test cross-reference, fix details, communications; base for metrics. (3) <b>SCM repository</b> — version and change control for code and test artefacts so the right tests run on the right build. Plus test lab/environment and tools. Draw the three linked stores.</p>`}
- ]},
+{id:'app-ui', title:'Applications as a Vital User Interface',
+ sum:'Why stored data is only meaningful through the application that created it: native formats, database views, metadata display, legacy applications and producing data in a usable form.',
+ syl:'Applications as a Vital User Interface',
+ imp:'L', why:'Not asked yet; background for the legal/forensic topics. Short-note level.',
+ L:{
+  simple:'Most stored data is not readable on its own — a database file, a CAD file or an app\'s private data needs the <b>application</b> that created it to turn bytes into something a human understands. So when data must be reviewed, preserved or produced in court, you often need the application too, not just the files.',
+  terms:[['Native format','The file format the creating application uses (.docx, .pst, .dwg).'],['Structured data in databases','Records only make sense through the app\'s screens or reports that join tables together.'],['Legacy application','An old program no longer supported; its data may become unreadable if it is retired.']],
+  analogy:'A Room database file (<code>app.db</code>) pulled off a phone is just tables of IDs. The <b>app\'s screens</b> are what turn "user_id 42, item_id 7" into "Avik ordered a pizza". If the app is uninstalled and its schema lost, the data is almost meaningless.',
+  keys:[
+   '<b>The application is the interface</b> through which users create, see and change data; it decides what is shown and what stays hidden (metadata, history).',
+   '<b>Databases:</b> what a user sees is a view or report built from many tables; producing "the data" may mean exporting reports or providing the database plus the application.',
+   '<b>Native vs converted:</b> converting to PDF/TIFF loses formulas, metadata and history; native production keeps them but needs the app to view.',
+   '<b>Legacy systems:</b> retiring an application without a plan can make its data inaccessible (and possibly spoliation if a legal hold applies). Keep a viewer, an emulator, or migrate data to a readable format.',
+   '<b>Storage implication:</b> retention plans must cover the data <i>and</i> the means to read it (software licences, schemas, documentation).'
+  ],
+  more:GAP4, formula:[],
+  mn:'<b>"No app, no meaning"</b> — data + app = information.',
+  two:'Applications are the vital user interface to stored data: they turn raw bytes into meaningful information and control what users see. Database records, native files and metadata often cannot be interpreted without the creating application, so preservation and production of ESI must consider the application, native format and legacy systems, not just the files.',
+  long:[['Why apps matter','bytes → information'],['Databases and reports','views, joins'],['Native vs converted formats','what is lost'],['Legacy applications','risk, solutions'],['Storage implications','retain app + schema + data']],
+  mistakes:[['"Copying the files is enough"','Without the application or schema, data may be unreadable.']],
+  check:[['Why might a court need the application, not just the files?','To view the data meaningfully (database views, native formats, metadata).'],['Risk of retiring a legacy app?','Its data becomes unreadable; possible spoliation under a hold.']]
+ },
+ dg:[{svg:D.flow(['Raw bytes on disk','Application (schema, logic, screens)','Meaningful information for users / court'],{cols:3,bw:200,bh:62}),cap:'Applications turn stored bytes into information'}],
+ qs:[{q:'Write a note on applications as a vital user interface to stored information.', m:'4–8 marks', a:'<p>Use the five long-answer headings.</p>'}]},
+
 /* ------------------------------------------------------------------ */
-{id:'people', title:'Test People Management, Addressing Perception & Taking the Team Together',
- sum:'Hiring, motivating and retaining testers; myths about testing; building one team with development.',
- body:`
-<h3>Test people management</h3>
-<p>Testing is people-intensive; managers must build and sustain a capable team:</p>
-<ul><li><b>Hiring</b> the right mix — domain experts, automation engineers, testers with analytical and communication skills.</li>
-<li><b>Motivating</b> — recognition, challenging work (automation, performance, security), ownership of modules.</li>
-<li><b>Retaining</b> — clear <b>career paths</b> for testers (test engineer → senior → lead → manager / automation architect / specialist), training, rotation.</li>
-<li><b>Team building and communication</b> — clear roles and responsibilities, skill matrix, training plans, regular status meetings.</li>
-<li>Assigning work by skills and growth; measuring with fair metrics (not just bug counts).</li></ul>
-<h3>Addressing perception — common misconceptions about testing</h3>
-<table><tr><th>Perception</th><th>Reality / how to address</th></tr>
-<tr><td>"Testing is not technically challenging"</td><td>Needs design techniques, automation, tools, domain and system knowledge.</td></tr>
-<tr><td>"Testing gives no career path"</td><td>Define career ladders and specialisations (automation, performance, security, SDET).</td></tr>
-<tr><td>"I'm put in testing — what's wrong with me?!"</td><td>Testing is a deliberate role; recruit and recognise testers for their skills.</td></tr>
-<tr><td>"Testers are developers' adversaries"</td><td>Both share the goal of quality; report defects objectively, not personally.</td></tr>
-<tr><td>"Testing is what we do at the end if time permits"</td><td>Test early and throughout (early testing principle); plan testing time.</td></tr>
-<tr><td>"There's no sense of ownership in testing"</td><td>Give testers ownership of features, test suites and release decisions.</td></tr>
-<tr><td>"Testing is only destructive"</td><td>It builds confidence, prevents defects and provides information for decisions.</td></tr></table>
-<h3>Taking the team together</h3>
-<ul><li>Testers and developers work as <b>one product team</b> with a shared goal — the release.</li>
-<li><b>Integrate testing with the product release</b>: agree on <b>sync points</b> between development and testing (code freeze, build delivery, test cycles), shared entry/exit criteria, joint defect triage meetings.</li>
-<li>Involve testers early (reviews), make test progress visible, celebrate shared success, resolve conflicts with data (metrics), not blame.</li></ul>`,
- mn:[{hook:'People management "HMR-T" — Hire, Motivate, Retain, Team-build', text:'"<b>HMR-T</b> = Human Resource Team".'},
-     {hook:'Misconceptions: "Not Challenging, No Career, Why Me, Adversaries, At the End, No Ownership, Destructive"', text:'Remember the reply to all of them: <b>testing = quality partner, not a punishment</b>.'},
-     {hook:'Team together = "SYNC" — Shared goal, sYnc points, Numbers not blame, Collaborate early', text:''}],
- dg:D.hub('Test team',['Hire right mix','Motivate','Retain (career path)','Training','Sync points with dev','Joint triage','Shared goal','Fair metrics']),
- qs:[
-  {q:'Discuss common perceptions about testing and how a test manager can address them.', m:'Long', a:`<p>Misconceptions: not technically challenging; no career path; "why was I put in testing?"; testers as adversaries of developers; testing done only at the end if time permits; no ownership; testing is only destructive. Address by: showing technical depth (automation, performance, security); defining career ladders; recruiting testers deliberately; objective, non-personal defect reporting and shared quality goals; planning testing from the start; giving ownership of features and release recommendations; emphasising testing's constructive role (confidence, prevention, information).</p>`},
-  {q:'How does a test manager take the team together with development?', m:'Short', a:`<p>Create one product team with a shared release goal; integrate testing with the release through agreed sync points (code freeze, build drops, test cycles), common entry/exit criteria, joint defect triage; involve testers early; make progress visible; use metrics instead of blame.</p>`}
- ]},
+{id:'hidden-data', title:'Hidden or Restricted-Access Data',
+ sum:'Data users don\'t normally see: metadata, embedded data, deleted and residual data, temporary files, encrypted data and access-restricted systems.',
+ syl:'Hidden or Restricted Access Data',
+ imp:'L', why:'Not asked yet; supports forensic acquisition answers.',
+ L:{
+  simple:'A lot of stored data is invisible in normal use: <b>metadata</b> (author, dates), <b>embedded</b> content (track changes, hidden rows, comments), <b>deleted</b> files still on the disk, temporary and cache files, and data locked behind passwords, encryption or restricted systems. It can matter a lot in investigations.',
+  terms:[['Slack space','Unused space at the end of a disk cluster that may hold leftovers of old files.'],['Unallocated space','Disk area marked free; deleted files often remain there until overwritten.'],['Embedded data','Content inside a file that is not shown by default: comments, track changes, hidden sheets, formulas.'],['System metadata','Data the file system keeps: created/modified/accessed times, size, owner.']],
+  analogy:'Deleting a photo on Android first moves it to "Recently deleted" (still there 30 days) — and even after that the flash cells may still hold it until overwritten. A photo\'s <b>EXIF metadata</b> (GPS location, phone model) is hidden data most people never look at.',
+  keys:[
+   '<b>Metadata:</b> system metadata (file system dates, size, path) and application metadata (author, revisions, EXIF GPS).',
+   '<b>Embedded data:</b> track changes, comments, hidden rows/columns/sheets, speaker notes, formulas, linked files.',
+   '<b>Deleted and residual data:</b> deleted files in unallocated space, slack space, file fragments, old versions, shadow copies, recycle bins.',
+   '<b>Temporary and system data:</b> temp files, swap/page file, browser cache, logs, thumbnails.',
+   '<b>Restricted access:</b> encrypted or password-protected files, data in access-controlled systems or another person\'s account, data held by third parties or in other countries.',
+   '<b>Handling:</b> collect forensically (bit-stream image captures deleted and slack data), preserve metadata, document passwords/keys legally obtained, and review hidden content before producing documents (to avoid leaking privileged comments).'
+  ],
+  more:GAP4, formula:[],
+  mn:'Hidden data <b>"M-E-D-T-R"</b> = "<b>M</b>y <b>E</b>x <b>D</b>eleted <b>T</b>hose <b>R</b>ecords" — <b>M</b>etadata, <b>E</b>mbedded, <b>D</b>eleted/residual, <b>T</b>emp/system, <b>R</b>estricted.',
+  two:'Hidden or restricted-access data is information not visible in normal use: system and application metadata, embedded content (comments, track changes, hidden cells), deleted and residual data in unallocated or slack space, temporary/system files, and data protected by encryption, passwords or restricted systems. It must be preserved and handled forensically because it can be decisive evidence.',
+  long:[['Definition','why hidden data matters'],['Types','metadata, embedded, deleted/residual, temp/system, restricted'],['Where it lives','slack, unallocated space, swap, caches'],['How to handle','forensic imaging, preserve metadata, privilege review'],['Example','a contract file whose track-changes reveal an earlier price']],
+  mistakes:[['"Deleted means gone"','Deleted data often remains until overwritten.'],['Producing documents without checking hidden comments','May leak privileged or sensitive content.']],
+  check:[['Where do deleted files usually remain?','In unallocated space (and fragments in slack space) until overwritten.'],['Give two examples of embedded data.','Track changes, comments, hidden sheets, formulas.']]
+ },
+ dg:[{svg:D.hub('Hidden / restricted data',['Metadata (system, app)','Embedded (comments, track changes)','Deleted / unallocated','Slack space','Temp, swap, cache','Encrypted / password','Restricted systems, 3rd parties']),cap:'Where hidden data lives'}],
+ qs:[{q:'What is hidden or restricted-access data? Give its types and how it should be handled.', m:'8 marks', a:'<p>Use the long-answer headings with the hub diagram.</p>'}]},
+
 /* ------------------------------------------------------------------ */
-{id:'test-plan', title:'Test Plan Components & How to Create a Test Plan',
- sum:'What a test plan contains, the IEEE 829 outline, and the 8 steps to build one.',
- body:`
-<p>A <b>test plan</b> is a detailed document cataloguing test strategy, objectives, schedule, estimations, deadlines and resources — the <b>blueprint</b> for testing, controlled by test managers. It is a <b>living document</b> kept current, shared with BAs, PMs and developers for transparency.</p>
-<p><b>Why important:</b> people outside QA understand how the product will be tested; clear guide for QA engineers; details scope, estimation, strategy; single reviewable, reusable document.</p>
-<h3>Components (notes)</h3>
-<table><tr><th>Component</th><th>Details</th></tr>
-<tr><td>Scope</td><td>Objectives, user scenarios, what will <b>not</b> be covered</td></tr>
-<tr><td>Schedule</td><td>Start dates and deadlines</td></tr>
-<tr><td>Resource allocation</td><td>Which tester works on which test</td></tr>
-<tr><td>Tools</td><td>Testing, bug-reporting and other tools</td></tr>
-<tr><td>Defect management</td><td>How bugs are reported, to whom, with what evidence (screenshots, logs, videos)</td></tr>
-<tr><td>Risk management</td><td>Risks during testing and risks of releasing without enough testing</td></tr>
-<tr><td>Exit parameters</td><td>When testing stops; expected results as benchmark</td></tr></table>
-<p>Extended list: scope &amp; objectives, strategy, environments, deliverables, schedule, resources, risk assessment, test cases &amp; scripts, test data, defect management, execution, exit criteria, sign-off &amp; approval, documentation (version control), change management.</p>
-<h3>IEEE 829 test plan outline</h3>
-<p>Test plan identifier · Introduction · Test items · Features to be tested · Features not to be tested · Approach · Item pass/fail criteria · Suspension criteria &amp; resumption requirements · Test deliverables · Testing tasks · Environmental needs · Responsibilities · Staffing &amp; training needs · Schedule · Risks &amp; contingencies · Approvals.</p>
-<h3>8 steps to create a test plan</h3>
-<ol><li><b>Product analysis</b> — who uses it, purpose, how it works, hw/sw specs; interview clients/designers/developers, review docs, product walkthrough.</li>
-<li><b>Design test strategy</b> — objectives, effort and cost, scope (in/out), risks and issues, test logistics (who tests what, tools, schedule).</li>
-<li><b>Define objectives</b> — all features to test (functionality, GUI, performance) and the benchmark result for each.</li>
-<li><b>Establish test criteria</b> — <b>suspension criteria</b> (e.g. stop if 50% of cases fail until fixed) and <b>exit criteria</b> (e.g. 80% of cases pass).</li>
-<li><b>Plan resource allocation</b> — people, equipment, infrastructure.</li>
-<li><b>Plan test environment</b> — ideally real devices with real browsers/OS rather than emulators.</li>
-<li><b>Determine schedule and estimation</b> — availability, working days, deadlines, risks.</li>
-<li><b>Establish test deliverables</b> — before (plan, design), during (scripts, data, simulators, logs), after (results, release notes, defect report).</li></ol>`,
- mn:[{hook:'8 steps: "Please Don\'t Do Easy Plans; Set Deadlines Early"', letters:[['P','Product analysis'],['D','Design strategy'],['D','Define objectives'],['E','Establish criteria'],['P','Plan resources'],['S','Setup environment'],['D','Determine schedule'],['E','Establish deliverables']], text:''},
-     {hook:'Notes components: "SSRT-DRE" — "Some Students Read Textbooks, Doing Revision Early"', letters:[['S','Scope'],['S','Schedule'],['R','Resource allocation'],['T','Tools'],['D','Defect management'],['R','Risk management'],['E','Exit parameters']], text:''}],
- dg:D.flow(['Product analysis','Design test strategy','Define objectives','Establish test criteria','Plan resources','Plan test environment','Schedule & estimation','Establish deliverables'],{cols:4,title:'Creating a test plan'}),
- qs:[
-  {q:'What is a test plan? Explain its components.', m:'Long', a:`<p>A living blueprint documenting strategy, objectives, schedule, estimates and resources for testing, shared with all stakeholders. Components: <b>scope</b> (in/out, scenarios), <b>schedule</b>, <b>resource allocation</b>, <b>tools</b>, <b>defect management</b> (how/to whom/evidence), <b>risk management</b>, <b>exit parameters</b>; also strategy, environment, deliverables, test data, entry/suspension/exit criteria, sign-off, change management. IEEE 829 adds identifier, test items, features (not) to be tested, pass/fail criteria, suspension/resumption, tasks, responsibilities, staffing/training, approvals.</p>`},
-  {q:'Explain the steps involved in creating a test plan.', m:'Long', a:`<p>(1) Product analysis (users, purpose, specs; interviews, docs, walkthrough). (2) Test strategy (objectives, effort/cost, scope, risks, logistics). (3) Objectives and benchmarks. (4) Test criteria — suspension (e.g. 50% fail) and exit (e.g. 80% pass). (5) Resource allocation. (6) Test environment (real devices). (7) Schedule and estimation. (8) Deliverables before/during/after testing.</p>`},
-  {q:'Differentiate suspension criteria and exit criteria.', m:'Short', a:`<p>Suspension criteria define when to halt testing (e.g. 50% of cases fail or a blocker defect) until resumption requirements are met. Exit criteria define when a test phase is complete (e.g. 80–100% pass, no open Sev-1 defects, coverage achieved).</p>`}
- ]},
+{id:'privileged-data', title:'Privileged, Sensitive and Inaccessible Data Management',
+ sum:'Attorney–client privilege and work product, privilege logs and clawback; sensitive data (PII, health, trade secrets) and how to protect it; inaccessible data (backup tapes, legacy systems) and cost-shifting.',
+ syl:'Privileged, Sensitive, and Inaccessible Data Management',
+ imp:'L', why:'Not asked yet as a long question; linked to FRCP 26(b)(2)(B) and FRE 502.',
+ L:{
+  simple:'Three special kinds of data need extra care. <b>Privileged</b> data (talks with lawyers) may be withheld from the other side. <b>Sensitive</b> data (personal, health, financial, trade secrets) must be protected even when shared. <b>Inaccessible</b> data (old backup tapes, retired systems) may be too costly to search, so courts weigh cost against value.',
+  terms:[['Attorney–client privilege','Confidential communications between a client and lawyer for legal advice are protected from disclosure.'],['Work product','Material prepared by or for lawyers in anticipation of litigation.'],['Privilege log','A list of withheld documents with reasons, given to the other side.'],['Clawback','Agreement/rule allowing return of privileged material produced by mistake (FRCP 26(b)(5)(B), FRE 502).'],['PII / PHI','Personally Identifiable Information / Protected Health Information.']],
+  analogy:'Like an Android app\'s <b>permissions</b>: contacts and location are sensitive — you only share them with a clear reason and protection. Privileged data is like a private chat with your lawyer that the other side never gets to read.',
+  keys:[
+   '<b>Privileged data:</b> identify with keyword/review; withhold and list in a privilege log; protect with clawback/quick-peek agreements; FRE 502 limits waiver for inadvertent disclosure if reasonable steps were taken.',
+   '<b>Sensitive data:</b> PII, PHI, financial records, trade secrets, employee records; protect with access control, encryption, redaction, protective orders, data minimisation; comply with privacy laws (HIPAA, GDPR, India\'s DPDP Act).',
+   '<b>Inaccessible data:</b> backup tapes, legacy/obsolete formats, fragmented or deleted data, disaster-recovery copies; FRCP 26(b)(2)(B) — need not be produced unless the court orders it for good cause; court may shift cost to the requesting party (Zubulake factors: specificity, availability elsewhere, total cost vs amount in controversy, resources, importance).',
+   '<b>Storage-management role:</b> classify data, tag sensitive/privileged sources, keep data maps of backups and legacy systems, and avoid keeping data "just in case" (it becomes discoverable).'
+  ],
+  more:GAP4, formula:[],
+  mn:'<b>"P-S-I" = "Protect, Shield, Inspect-the-cost"</b>: <b>P</b>rivileged → withhold + log; <b>S</b>ensitive → shield (encrypt, redact); <b>I</b>naccessible → weigh cost vs value.',
+  two:'Privileged data (attorney–client communications and work product) can be withheld but must be logged, with clawback protection for mistaken disclosure. Sensitive data (PII, health, financial, trade secrets) must be protected by access control, encryption, redaction and protective orders. Inaccessible data such as backup tapes or legacy systems need not be produced unless ordered, and courts may shift the cost of retrieving it.',
+  long:[['Privileged data','privilege, work product, log, clawback, FRE 502'],['Sensitive data','types, controls, laws'],['Inaccessible data','examples, Rule 26(b)(2)(B), cost-shifting factors'],['Management practices','classification, data maps, retention'],['Conclusion','balance disclosure duty with protection']],
+  mistakes:[['"Privileged data can just be deleted"','It must be preserved and logged, not destroyed.'],['"Inaccessible = never produced"','Courts can still order it for good cause, often with cost-shifting.']],
+  check:[['What document lists withheld privileged items?','A privilege log.'],['Example of not-reasonably-accessible ESI?','Old backup tapes or data on a retired legacy system.']]
+ },
+ dg:[{svg:D.tree('Special data categories',[{t:'Privileged',leaves:['Lawyer–client talk','Work product','Withhold + log','Clawback (502)']},{t:'Sensitive',leaves:['PII, PHI','Trade secrets','Encrypt, redact','Protective order']},{t:'Inaccessible',leaves:['Backup tapes','Legacy systems','26(b)(2)(B)','Cost-shifting']}]),cap:'Privileged, sensitive and inaccessible data'}],
+ qs:[{q:'Explain privileged, sensitive and inaccessible data management.', m:'8 marks', a:'<p>Use the tree diagram and five headings.</p>'}]},
+
 /* ------------------------------------------------------------------ */
-{id:'attachments', title:'Test Plan Attachments, Locating Test Items & Managing Issues',
- sum:'Test design/case/procedure specifications, the transmittal report, deliverables and issue management.',
- body:`
-<h3>Test plan attachments</h3>
-<p>Detailed documents attached to the test plan (Burnstein / IEEE 829):</p>
-<table><tr><th>Attachment</th><th>Contents</th></tr>
-<tr><td><b>Test design specification</b></td><td>Identifier; features to be tested; approach refinements (techniques); test case identification; feature pass/fail criteria.</td></tr>
-<tr><td><b>Test case specification</b></td><td>Identifier; test items; input specifications; output specifications; special environmental needs; special procedural requirements; intercase dependencies.</td></tr>
-<tr><td><b>Test procedure specification</b></td><td>Identifier; purpose; special requirements; procedure steps — log, setup, start, proceed, measure, shut down, restart, stop, wrap up, contingencies.</td></tr></table>
-<p>Also attached: requirements traceability matrix, test data, schedules.</p>
-<h3>Locating test items — test item transmittal report</h3>
-<p>Before testing, testers must know <b>exactly which items</b> (builds, modules, documents) to test and where they are. The development team hands over items with a <b>test item transmittal report</b>: version/revision number of each item; <b>location</b> of the item (e.g. repository path/build server); status (e.g. defects fixed, known issues); persons responsible; approval for release to testing. SCM ensures testers get the correct version.</p>
-<h3>Managing issues</h3>
-<p>Issues are problems that block or threaten testing (unavailable builds, environment downtime, unclear requirements, resource shortage, blocker defects). Manage them by:</p>
-<ul><li>Logging each issue in an <b>issue log</b> with owner, impact, priority and due date.</li><li>Escalating per the plan's communication path; tracking to closure.</li><li>Applying <b>suspension criteria and resumption requirements</b> (e.g. suspend if the build fails smoke tests; resume after a stable build).</li><li>Maintaining <b>risks and contingencies</b> (e.g. if testers are short, reduce scope to high-priority features).</li></ul>
-<h3>Test deliverables (notes)</h3>
-<table><tr><th>Before testing</th><th>During testing</th><th>After testing</th></tr>
-<tr><td>Test plan, test design documents</td><td>Simulators/emulators (early), test data, error and execution logs, test scripts</td><td>Test results, release notes, defect report</td></tr></table>`,
- mn:[{hook:'Attachments "DCP" — Design spec, Case spec, Procedure spec', text:'Think "<b>D</b>on\'t <b>C</b>opy <b>P</b>apers": design (what &amp; how), case (inputs/outputs), procedure (steps).'},
-     {hook:'Transmittal report "VLSPA" — Version, Location, Status, Persons, Approval', text:''},
-     {hook:'Deliverables "Plan before, Run during, Report after"', text:''}],
- dg:D.tree('Test plan',[{t:'Test design spec',leaves:['Features','Approach','Case IDs','Pass/fail']},{t:'Test case spec',leaves:['Items','Input spec','Output spec','Env. needs','Dependencies']},{t:'Test procedure spec',leaves:['Purpose','Setup','Start / proceed','Measure','Wrap up']},{t:'Transmittal report',leaves:['Version','Location','Status','Approval']}],{cw:150}),
- qs:[
-  {q:'Explain the test plan attachments.', m:'Long', a:`<p><b>Test design specification</b>: identifier, features to test, approach refinements, test case IDs, feature pass/fail criteria. <b>Test case specification</b>: identifier, test items, input and output specs, environment needs, special procedures, intercase dependencies. <b>Test procedure specification</b>: identifier, purpose, special requirements, steps (log, setup, start, proceed, measure, shut down, restart, stop, wrap up, contingencies). These detail how the plan is executed.</p>`},
-  {q:'What is a test item transmittal report?', m:'Short', a:`<p>A document accompanying items released to testing, identifying each item's version/revision, location, status (fixes, known issues), responsible persons and approval — so testers locate and test the correct items.</p>`},
-  {q:'List test deliverables before, during and after testing.', m:'Short', a:`<p>Before: test plan, test design. During: simulators/emulators, test data, error/execution logs, test scripts. After: test results, release notes, defect report.</p>`}
- ]},
+{id:'ownership-integrity', title:'Proving Ownership and Integrity',
+ sum:'How to show who created/owns data and that it has not been changed: hash values, digital signatures, timestamps, metadata, audit trails, WORM storage and chain of custody.',
+ syl:'Proving Ownership and Integrity',
+ imp:'M', why:'Nov 2024 MCQ (critical aspect of proving ownership and integrity = cryptographic hash functions); used inside the forensic acquisition answer.',
+ L:{
+  simple:'<b>Integrity</b> means the data is exactly as it was — not altered. <b>Ownership</b> means we can show who created or holds it. The main tool is a <b>cryptographic hash</b>: a short fingerprint of the data. If even one bit changes, the hash changes. Digital signatures, audit logs and chain-of-custody records complete the proof.',
+  terms:[['Cryptographic hash','A one-way function (SHA-256, older MD5/SHA-1) mapping data to a fixed-size fingerprint.'],['Digital signature','The hash of a document encrypted with the signer\'s private key; anyone with the public key can verify who signed it and that it is unchanged.'],['Audit trail','A log of who accessed or changed data and when.'],['WORM','Write Once Read Many storage — data cannot be modified after writing.'],['Chain of custody','Documented history of who handled evidence, when, why and how.']],
+  analogy:'Android <b>APK signing</b>: the app is hashed and signed with your private key. The Play Store and phones verify the signature — proving the update comes from <i>you</i> (ownership) and was not tampered with (integrity).',
+  keys:[
+   '<b>Hash values:</b> compute at collection and again later; equal hashes prove the copy is identical. Prefer SHA-256 (MD5/SHA-1 have known collisions).',
+   '<b>Digital signatures and PKI:</b> prove origin (ownership/authorship) and integrity; certificates tie public keys to identities.',
+   '<b>Trusted timestamps:</b> prove the data existed at a certain time.',
+   '<b>Metadata and audit trails:</b> author, creation/modification dates, access logs, version history; protect logs from tampering.',
+   '<b>WORM / CAS storage:</b> retention-locked storage prevents modification (content address = hash).',
+   '<b>Chain of custody:</b> each transfer of evidence recorded (who, when, where, why, hash at each step).',
+   '<b>Ownership evidence:</b> account/system records, employment and contract terms, licence records, access control lists.'
+  ],
+  more:GAP4,
+  formula:[{f:'Integrity check: Hash(original) = Hash(copy) ⇒ identical',sym:[['Hash','SHA-256 gives a 256-bit (64-hex-character) value']],ex:'Image hashed at acquisition: <code>9f2c…a1</code>. Re-hashed before trial: <code>9f2c…a1</code> → unchanged. If one byte were edited the new hash would look completely different (avalanche effect).'}],
+  mn:'<b>"Hash, Sign, Stamp, Log, Lock, Chain"</b> — six ways to prove ownership and integrity.',
+  two:'Ownership and integrity of stored data are proved using cryptographic hash values (equal hashes show data is unchanged), digital signatures (prove origin and integrity), trusted timestamps, metadata and audit trails, WORM/CAS storage that prevents modification, and a documented chain of custody.',
+  long:[['Definitions','ownership vs integrity'],['Hashing','how it works, algorithms, verification'],['Signatures, timestamps','PKI basics'],['Logs, metadata, WORM','supporting evidence'],['Chain of custody','form fields']],
+  mistakes:[['"Encryption proves integrity"','Encryption hides content; hashing/signatures prove integrity.'],['Using MD5 alone for new work','MD5 has collisions; use SHA-256.']],
+  check:[['Critical aspect of proving data ownership and integrity?','Utilising cryptographic hash functions (Nov 2024 MCQ).'],['What does a digital signature prove?','Who signed (origin) and that the data is unchanged.']]
+ },
+ dg:[{svg:D.flow(['Original data','SHA-256 → hash H1 (recorded)','Copy stored / transferred (chain of custody)','Re-hash copy → H2','H1 = H2 ⇒ integrity proved'],{cols:5,bw:130,bh:66,size:12}),cap:'Proving integrity with hashes'}],
+ qs:[{q:'How can ownership and integrity of stored data be proved?', m:'8 marks', a:'<p>Hashes (with worked check), digital signatures, timestamps, metadata and audit trails, WORM/CAS, chain of custody.</p>'}]},
+
 /* ------------------------------------------------------------------ */
-{id:'documents', title:'Document Uses & Types, and the Test Analysis Report',
- sum:'Why test documents matter, the main types, and what an analysis/summary report holds.',
- body:`
-<h3>Uses of test documentation</h3>
-<ul><li><b>Communication</b> among testers, developers, managers and customers.</li><li><b>Planning and control</b> — baseline to monitor progress.</li><li><b>Traceability and audit</b> — evidence for customers, regulators, standards (IEEE 829, ISO).</li><li><b>Reuse</b> of cases and scripts in later releases/regression.</li><li><b>Training</b> new team members.</li><li><b>Process improvement</b> and estimation using historical data.</li><li><b>Legal/contractual</b> proof of testing done.</li></ul>
-<h3>Types of test documents</h3>
-<table><tr><th>Stage</th><th>Documents</th></tr>
-<tr><td>Planning</td><td>Test policy, test strategy, master/level test plans</td></tr>
-<tr><td>Design</td><td>Test design spec, test case spec, test procedure spec, RTM, test data</td></tr>
-<tr><td>Execution</td><td>Test item transmittal report, test log, test incident / defect report</td></tr>
-<tr><td>Completion</td><td>Test summary / analysis report, release notes, lessons learned</td></tr></table>
-<h3>Test analysis (summary) report</h3>
-<p>Produced at the end of a test cycle/phase to <b>analyse results and support the release decision</b>:</p>
-<ul><li><b>Identifier and references</b> — plan, items, versions.</li><li><b>Summary</b> of what was tested and the environment.</li><li><b>Variances</b> — deviations from plan and why.</li><li><b>Comprehensiveness assessment</b> — coverage achieved vs planned; features not tested.</li><li><b>Summary of results</b> — executed/passed/failed/blocked; defects found, fixed, open by severity.</li><li><b>Evaluation</b> — quality of each item, risks remaining.</li><li><b>Summary of activities</b> — effort, time, resources.</li><li><b>Recommendations</b> — release / don't release / release with known issues; approvals.</li></ul>
-<p>Analysing reports: compare against exit criteria, look for defect trends and clusters, coverage gaps, and recurring root causes; feed back into planning.</p>`,
- mn:[{hook:'Uses "CPT-RTPL" — "Clever People Trace, Reuse, Train, Improve, Litigate"', text:'Communication, Planning/control, Traceability/audit, Reuse, Training, Process improvement, Legal.'},
-     {hook:'Summary report "SVCREAR"', text:'<b>S</b>ummary, <b>V</b>ariances, <b>C</b>omprehensiveness, <b>R</b>esults, <b>E</b>valuation, <b>A</b>ctivities, <b>R</b>ecommendation.'}],
- dg:D.flow(['Plan docs (policy, strategy, test plan)','Design docs (design/case/procedure spec, RTM)','Execution docs (transmittal, log, incident)','Completion docs (summary/analysis report, release notes)'],{cols:4,bw:160,bh:80,size:12}),
- qs:[
-  {q:'Explain the uses and types of test documentation.', m:'Long', a:`<p>Uses: communication, planning and control, traceability/audit and compliance, reuse, training, process improvement/estimation, legal proof. Types by stage: planning (policy, strategy, test plans), design (design/case/procedure specs, RTM, test data), execution (transmittal report, test log, incident/defect reports), completion (summary/analysis report, release notes, lessons learned).</p>`},
-  {q:'What does a test analysis (summary) report contain?', m:'Long', a:`<p>Identifier and references; summary of items/environment tested; variances from plan; comprehensiveness (coverage vs plan, untested features); results (pass/fail/blocked, defects found/fixed/open by severity); evaluation of quality and residual risk; summary of effort and activities; recommendation (release or not) and approvals.</p>`}
- ]},
+{id:'forensic-acquisition', title:'Legal and Forensically Sound Acquisition',
+ sum:'Collecting digital evidence so it stays admissible: legal authority, write blockers, bit-stream imaging, hash verification, documentation and chain of custody, live vs dead acquisition, cloud acquisition.',
+ syl:'Legal and Forensically Sound Acquisition',
+ imp:'M', why:'Nov 2024 Q24a (how forensically sound acquisition ensures integrity and admissibility).',
+ L:{
+  simple:'<b>Acquisition</b> is copying data from a device for investigation. <b>Forensically sound</b> means the copy is complete and exact, the original is not changed, and every step is documented — so a court will trust it. <b>Legal</b> means you had the right to take it (warrant, consent, policy).',
+  terms:[['Write blocker','Hardware/software that lets you read a drive but blocks any write to it.'],['Bit-stream (forensic) image','A sector-by-sector copy of a whole drive, including deleted and slack space (E01, dd formats).'],['Live acquisition','Capturing data from a running system (RAM, open sessions, cloud) — needed when power-off would lose data.'],['Dead acquisition','Imaging a powered-off drive.']],
+  analogy:'Like taking a <b>full emulator snapshot plus a SHA-256 of the image</b> before debugging a production bug, and only debugging on a copy — the original state is preserved and you can prove your copy matches it.',
+  keys:[
+   '<b>Legal basis:</b> warrant, subpoena/court order, consent, or company policy; respect privacy and jurisdiction; stay within scope.',
+   '<b>Identify and preserve:</b> identify sources (PCs, servers, phones, cloud, backups); isolate devices; photograph the scene; apply legal hold.',
+   '<b>Acquire without altering:</b> use a write blocker; make a bit-stream image with validated tools (FTK Imager, dd, EnCase); for running systems capture volatile data first (order of volatility: RAM → network → disk).',
+   '<b>Verify:</b> hash the source and the image (SHA-256/MD5); they must match; record both.',
+   '<b>Document:</b> chain-of-custody form, notes of every action, tools and versions, dates/times, who handled it; seal and label evidence.',
+   '<b>Analyse copies only:</b> make working copies; the master image is stored securely.',
+   '<b>Why it ensures admissibility:</b> meets FRE authentication (901/902(14) hash-certified copies), shows no alteration, is repeatable by the other side\'s expert, and defeats spoliation claims.',
+   '<b>Cloud/remote acquisition:</b> use provider APIs/export tools, preserve logs, hash exports, document the provider\'s process.'
+  ],
+  more:GAP4, formula:[],
+  mn:'<b>"L-I-W-I-H-D"</b> → "<b>L</b>aw, <b>I</b>dentify, <b>W</b>rite-block, <b>I</b>mage, <b>H</b>ash, <b>D</b>ocument" — "<b>L</b>et <b>I</b>nvestigators <b>W</b>ork <b>I</b>n <b>H</b>onest <b>D</b>etail".',
+  two:'Legal and forensically sound acquisition collects digital evidence with proper legal authority and without altering the original: devices are identified and preserved, write blockers are used, a bit-stream image is made with validated tools, source and image are hashed and matched, and every step is documented in a chain of custody. This keeps the evidence authentic, repeatable and admissible.',
+  long:[['Definition','legal + forensically sound'],['Steps','legal authority → identify/preserve → write-block → image → hash/verify → document → analyse copies — flow diagram'],['Live vs dead acquisition','order of volatility'],['How it ensures integrity and admissibility','FRE 901/902, repeatability, chain of custody, avoids spoliation'],['Cloud/mobile challenges','APIs, encryption, jurisdiction']],
+  mistakes:[['Booting the suspect machine to "look around"','This changes timestamps and data; always image first via write blocker.'],['Copying files with Explorer','A normal copy misses deleted/slack data and alters metadata; use a bit-stream image.']],
+  check:[['Why use a write blocker?','To read the drive without any change to it.'],['What proves the image equals the original?','Matching hash values.'],['What is captured first in live acquisition?','The most volatile data, e.g. RAM.']]
+ },
+ dg:[{svg:D.flow(['Legal authority (warrant / consent)','Identify & isolate sources','Write blocker','Bit-stream image (E01 / dd)','Hash source + image, match','Chain of custody + notes','Analyse working copy only'],{cols:4,bw:150,bh:62,size:12}),cap:'Forensically sound acquisition'}],
+ qs:[{q:'Analyse how legal and forensically sound acquisition practices ensure the integrity and admissibility of digital evidence.', m:'8 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (Nov 2024 Q24a).</p>'}]},
+
 /* ------------------------------------------------------------------ */
-{id:'tracking', title:'Analyzing Reports & Problem Tracking',
- sum:'The defect report, defect life cycle, triage and tracking tools.',
- body:`
-<p><b>Problem (defect) tracking</b> records every problem found, follows it through to resolution and provides data for analysis.</p>
-<h3>A good defect/problem report</h3>
-<p>ID; title/summary; module and build; environment; preconditions; steps to reproduce; expected vs actual result; severity; priority; attachments (screenshots, logs, video); reporter, assignee, dates; status; root cause and fix details (by developer).</p>
-<p>Write it <b>reproducible, specific, single-issue, objective (not personal)</b>.</p>
-<h3>Defect life cycle</h3>
-<p><b>New</b> → <b>Assigned</b> → <b>Open</b> (developer analysing) → <b>Fixed</b> → <b>Retest</b> → <b>Verified</b> → <b>Closed</b>. If retest fails → <b>Reopened</b> → back to Open. From Open a defect may go to <b>Rejected</b> (not a bug), <b>Duplicate</b> or <b>Deferred</b> (fixed in a later release).</p>
-<h3>Defect triage</h3>
-<p>Regular meetings (test lead, dev lead, product manager) review new defects, confirm severity and set priority, assign owners and decide defer/reject.</p>
-<h3>Analyzing reports</h3>
-<ul><li>Defects by status, severity, module (find clusters).</li><li>Find vs fix rate, outstanding defect trend (converging?).</li><li>Age of open defects; reopened rate (fix quality).</li><li>Root-cause distribution → prevention.</li></ul>
-<p><b>Tools:</b> Jira, Bugzilla, Mantis, Azure DevOps, Redmine — integrated with test management tools (TestRail, Zephyr).</p>`,
- mn:[{hook:'Life cycle: "New Ants Open Food, Re-test Very Carefully"', letters:[['N','New'],['A','Assigned'],['O','Open'],['F','Fixed'],['R','Retest'],['V','Verified'],['C','Closed']], text:'Side exits: Reopened, Rejected, Duplicate, Deferred ("the 4 R/D detours").'}],
- dg:{svg:lifecycle,cap:'Defect (bug) life cycle'},
+{id:'isf', title:'Information Security Framework',
+ sum:'Goals of storage security: confidentiality, integrity, availability and accountability; implemented through authentication, authorisation and auditing (AAA).',
+ syl:'Information Security Framework',
+ imp:'H', why:'May 2026 Q24b (ISF in Google Cloud networks), May 2025 Part C Q27 (ISF for monitoring parameters in Google Cloud), Nov 2025 MCQ (scalability is not an ISF goal).',
+ L:{
+  simple:'Storage security starts with a <b>framework</b> — a set of goals. The four goals are: <b>Confidentiality</b> (only the right people can read data), <b>Integrity</b> (data is not changed wrongly), <b>Availability</b> (data is there when needed) and <b>Accountability</b> (every action can be traced to who did it). They are achieved with <b>AAA</b>: Authentication, Authorisation, Auditing.',
+  terms:[['Confidentiality','Keeping information secret from unauthorised users (encryption, access control).'],['Integrity','Preventing unauthorised modification (hashes, checksums, access rules).'],['Availability','Authorised users get reliable, timely access (redundancy, DoS protection).'],['Accountability','Recording who did what so actions can be traced (logs, auditing).'],['AAA','Authentication (who are you), Authorisation (what can you do), Auditing (what did you do).']],
+  analogy:'Your banking app: <b>confidentiality</b> = nobody else sees your balance; <b>integrity</b> = nobody can change the amount you sent; <b>availability</b> = the app works at 2 a.m. when you need it; <b>accountability</b> = every transaction has a log with your login. Fingerprint login = authentication; "can\'t transfer above ₹1 lakh" = authorisation; transaction history = auditing.',
+  keys:[
+   '<b>Storage security</b> = applying security principles to storage networking (storage + network). Focus: secured access to information.',
+   '<b>Four goals (framework):</b> confidentiality, integrity, availability, accountability.',
+   '<b>Achieved through AAA:</b> <b>authentication</b> (prove identity: passwords, Kerberos, CHAP, certificates, MFA), <b>authorisation</b> (grant rights: ACLs, RBAC, LUN masking, zoning), <b>auditing</b> (log and review activity to detect and prove events).',
+   '<b>Controls by goal:</b> C → encryption at rest/in transit, access control; I → hashes, checksums, RAID/parity, WORM; A → redundancy, backup, replication, DoS protection; Accountability → logs, audit trails, SIEM.',
+   '<b>Applied to a cloud network (e.g. Google Cloud):</b> IAM roles (authorisation), Google accounts/MFA/service accounts (authentication), Cloud Audit Logs (auditing), default encryption + Cloud KMS (confidentiality), VPC firewalls and private networks, multi-zone storage (availability), object versioning/retention (integrity).',
+   '<b>Monitoring link:</b> security monitoring (failed logins, policy changes), capacity, performance and accessibility monitoring support the A and Accountability goals.'
+  ],
+  formula:[],
+  mn:'Goals <b>"CIA + A"</b> (the spy agency plus Accountability). Methods <b>"AAA" = "Who are you? What can you do? What did you do?"</b>.',
+  two:'The information security framework defines the goals of storage security: confidentiality, integrity, availability and accountability. These are achieved through authentication (verifying identity), authorisation (granting the right privileges) and auditing (recording and reviewing actions), supported by controls such as encryption, access control, redundancy and logging.',
+  long:[['Storage security definition','principles applied to storage + network'],['Four goals','C, I, A, Accountability with a control each'],['AAA','authentication, authorisation, auditing with examples'],['Diagram','framework pyramid/hub'],['Apply to the scenario','e.g. Google Cloud: IAM, MFA, Audit Logs, KMS, VPC, multi-zone'],['Conclusion','layered defence']],
+  mistakes:[['Listing scalability as a security goal','Not a goal of the ISF (Nov 2025 MCQ).'],['Confusing authentication and authorisation','Authentication = who you are; authorisation = what you may do.']],
+  check:[['Which is NOT an ISF goal: confidentiality, accountability, scalability, integrity?','Scalability.'],['Which A in AAA keeps logs of activity?','Auditing.'],['A data modification attack threatens which goal?','Integrity (Nov 2025 MCQ).']]
+ },
+ dg:[{svg:D.layers([['Confidentiality','Integrity','Availability','Accountability'],['Encryption, access control','Hashes, checksums, WORM','Redundancy, backup, DoS defence','Logs, audit trails'],'Implemented through AAA: Authentication · Authorisation · Auditing'],{W:660,lh:46}),cap:'Information security framework'}],
  qs:[
-  {q:'Explain the defect life cycle with a neat diagram.', m:'Long', a:`<p>New (logged by tester) → Assigned (to developer by lead) → Open (developer analyses) → Fixed → Retest (tester) → Verified → Closed. If retest fails → Reopened → Open. From Open: Rejected (not a defect), Duplicate, or Deferred to a later release. Draw the state diagram; each transition is tracked in a tool like Jira/Bugzilla with who and when.</p>`},
-  {q:'What makes a good problem report? What is analysed from defect reports?', m:'Short', a:`<p>Reproducible steps, environment/build, expected vs actual, severity/priority, attachments, one issue per report, objective tone. Analyse defects by module/severity (clusters), find vs fix trends, outstanding/aging defects, reopen rate and root causes.</p>`}
+  {q:'Discuss in brief the Information Security Framework in Google Cloud networks.', m:'8 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (May 2026 Q24b).</p>'},
+  {q:'Explain the Information Security Framework for various monitoring parameters in Google Cloud networks.', m:'15 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (May 2025 Q27).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'monitoring', title:'Controlling and Monitoring Test Progress',
- sum:'Tracking execution against the plan, and the corrective actions available.',
- body:`
-<p><b>Monitoring</b> = collecting data to compare <b>actual</b> progress with the <b>plan</b>. <b>Controlling</b> = taking <b>corrective action</b> when they diverge. Together they run throughout testing.</p>
-<h3>What to monitor</h3>
-<ul><li>Test case <b>preparation</b>: designed vs planned, reviewed.</li><li>Test <b>execution</b>: executed vs planned; passed / failed / blocked / not run.</li><li><b>Defects</b>: found, fixed, outstanding by severity; find/fix rate trends.</li><li><b>Coverage</b>: requirements, code.</li><li><b>Effort and schedule</b>: hours spent vs estimated; milestones.</li><li><b>Environment</b> availability, blockers and risks.</li></ul>
-<p><b>Mechanisms:</b> daily/weekly status meetings, dashboards in test management tools, status reports, burn-down / S-curves (planned vs actual cumulative executions), traffic-light (RAG) status.</p>
-<h3>Control actions</h3>
-<ul><li>Re-prioritise tests (risk-based — high-priority first).</li><li>Add/reallocate resources or overtime; bring in automation.</li><li>Change the schedule or descope low-priority features (with approval).</li><li>Invoke suspension criteria (e.g. unstable build) and resumption requirements.</li><li>Request fixes for blocker defects; change entry/exit criteria (with sign-off).</li><li>Escalate risks.</li></ul>
-<h3>Test reporting and release</h3>
-<p>Progress reports for stakeholders; the final <b>test summary report</b> with a <b>release recommendation</b> based on exit criteria (e.g. all critical cases pass, no open Sev-1/Sev-2, outstanding defects converging to zero).</p>`,
- mn:[{hook:'"Monitor = Measure; Control = Correct"', text:'Monitor <b>PEDCES</b>: Preparation, Execution, Defects, Coverage, Effort/schedule, Environment.'},
-     {hook:'Control levers "RRSSE" — Reprioritise, Resources, Schedule/Scope, Suspend, Escalate', text:''}],
- dg:D.cycle(['Plan (baseline)','Execute tests','Measure progress & metrics','Compare actual vs plan','Corrective action'],{center:'Monitor & Control',R:150}),
+{id:'risk-triad', title:'Risk Triad: Assets, Threats and Vulnerabilities',
+ sum:'Risk comes from assets, threats and vulnerabilities; passive vs active attacks; attack surface, attack vector and work factor; preventive, detective and corrective controls.',
+ syl:'Risk Triad',
+ imp:'H', why:'Asked twice as a full 8-marker: Nov 2025 Q24a and Jul 2025 Q24a. Also Jun 2025 (2018) on real incidents.',
+ L:{
+  simple:'Security risk exists when three things meet: something valuable (<b>asset</b>), someone or something that can harm it (<b>threat</b>), and a weakness they can use (<b>vulnerability</b>). This is the <b>risk triad</b>. Security work is about protecting assets by reducing vulnerabilities and blocking threats with controls.',
+  terms:[['Asset','Anything valuable to the organisation: information, hardware, software, network, people, reputation.'],['Threat','A potential attack or event that can harm an asset (attacker, malware, insider, disaster).'],['Vulnerability','A weakness that a threat can exploit (unpatched software, open port, weak password).'],['Attack surface','All the points through which an attacker could get in.'],['Attack vector','The path/steps an attacker uses to carry out an attack.'],['Work factor','The time and effort needed to exploit a vulnerability.']],
+  analogy:'Your app\'s <b>Firebase database</b> (asset) left with "read: true, write: true" rules (vulnerability) is found by a bot scanning for open databases (threat). All three together = a data breach. Fixing the rules removes the vulnerability; the asset and threat still exist, but the risk drops.',
+  keys:[
+   '<b>Risk = f(assets, threats, vulnerabilities).</b> Risk management: identify assets → assess threats → find vulnerabilities → apply controls → monitor.',
+   '<b>Assets:</b> information (most important), plus infrastructure — hosts, network, storage — and their configuration. Protecting assets must cost less than the asset\'s value and make attacks hard and costly.',
+   '<b>Threats — passive vs active:</b> <b>passive</b> = unauthorised read/eavesdrop (attacks confidentiality); <b>active</b> = modification (integrity), denial of service (availability), repudiation (accountability — denying an action happened).',
+   '<b>Vulnerabilities — three factors:</b> <b>attack surface</b> (open ports, interfaces, services), <b>attack vector</b> (route of attack), <b>work factor</b> (effort needed). Reduce surface, close vectors, raise work factor.',
+   '<b>Controls:</b> <b>preventive</b> (stop attacks: access control, encryption), <b>detective</b> (find attacks: IDS, audit logs, monitoring), <b>corrective</b> (limit damage and recover: backups, patching, incident response). Controls can be technical, administrative or physical.',
+   '<b>Defence in depth:</b> several layers of controls so one failure doesn\'t expose the asset.'
+  ],
+  more:`<table><tr><th>Triad element</th><th>Storage example</th><th>Control</th></tr>
+<tr><td>Asset</td><td>Patient records on a SAN</td><td>Classify, value, back up</td></tr>
+<tr><td>Threat</td><td>Ransomware via admin laptop; insider</td><td>Detective monitoring, MFA</td></tr>
+<tr><td>Vulnerability</td><td>Default switch password, flat network, unpatched NAS</td><td>Patch, change defaults, segment, zoning</td></tr></table>`,
+  formula:[{f:'Risk ≈ Threat likelihood × Vulnerability × Asset value (impact)',sym:[],ex:'If any one factor is zero (no valuable asset, no threat, or no weakness), the risk is negligible — which is why removing vulnerabilities is so effective.'}],
+  mn:'<b>"A-T-V" = "A Thief Visits"</b>: <b>A</b>sset (what he wants), <b>T</b>hreat (the thief), <b>V</b>ulnerability (the open window). Vulnerability factors <b>"S-V-W" = "Surface, Vector, Work factor"</b>. Controls <b>"P-D-C" = "Prevent, Detect, Correct"</b>.',
+  two:'The risk triad describes security risk as the combination of assets (valuable information and infrastructure), threats (potential attacks — passive like eavesdropping, active like modification, denial of service and repudiation) and vulnerabilities (weaknesses measured by attack surface, attack vector and work factor). Risk is reduced with preventive, detective and corrective controls.',
+  long:[['Definition','risk = assets + threats + vulnerabilities; triangle diagram'],['Assets','what and why; cost of protection < value'],['Threats','passive vs active with CIA goal attacked'],['Vulnerabilities','attack surface, vector, work factor'],['Controls','preventive, detective, corrective + defence in depth'],['Example/incident','e.g. ransomware or a misconfigured cloud bucket']],
+  mistakes:[['Mixing threat and vulnerability','Threat = the attacker/event; vulnerability = the weakness it uses.'],['Only listing the three words','Each element needs explanation and a storage example.']],
+  check:[['Name the three elements of the risk triad.','Assets, threats, vulnerabilities.'],['Which attack threatens accountability?','Repudiation.'],['What is work factor?','The effort/time needed to exploit a vulnerability.']]
+ },
+ dg:[{svg:D.svg(560,280,`
+  <polygon points="280,30 500,240 60,240" fill="var(--dg-a1)" stroke="var(--dg-stroke)" stroke-width="2"/>
+  ${D.txt(280,165,'RISK',{bold:true,size:22,color:'var(--bad)'})}
+  ${D.box(205,8,150,40,'Assets',{fill:3,bold:true})}${D.box(10,225,150,44,'Threats (passive / active)',{fill:4,bold:true,size:12})}${D.box(400,225,150,44,'Vulnerabilities (surface, vector, work factor)',{fill:2,bold:true,size:11.5})}
+  ${D.txt(280,205,'Controls: Prevent · Detect · Correct',{size:12,color:'var(--muted)',max:40})}`,'risk triad'),cap:'The risk triad'}],
  qs:[
-  {q:'How is test progress monitored and controlled?', m:'Long', a:`<p>Monitoring compares actual with planned: test cases designed vs planned, executed vs planned (pass/fail/blocked), defects found/fixed/outstanding by severity, coverage, effort and schedule, environment issues — via status meetings, dashboards, S-curves and RAG reports. Control actions: reprioritise by risk, add/reallocate resources or automation, adjust schedule or scope with approval, suspend/resume testing, push blocker fixes, escalate risks. Ends with a summary report and release recommendation against exit criteria.</p>`}
+  {q:'What is the risk triad? List its three elements and discuss each.', m:'8 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (Nov 2025 Q24a).</p>'},
+  {q:'Identify the factors of the risk triad and its elements in the perspective of storage security.', m:'8 marks', a:'<p>Same answer as above, with storage examples in each element (array, SAN switch, management console, backup tapes) and controls mapped to storage (zoning, LUN masking, encryption, monitoring).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'metrics-intro', title:'Test Metrics and Measurements: Role, Need and Types',
- sum:'Why we measure, the steps of a metrics program, and the four types of test metrics.',
- body:`
-<p>A <b>measurement</b> is raw data (e.g. 120 defects found). A <b>metric</b> relates measurements to give meaning (e.g. 8 defects per KLOC; 5 defects per 100 testing hours).</p>
-<h3>Role / need for metrics</h3>
-<ul><li>Decide <b>when to release</b> (are defects converging? exit criteria met?).</li><li>Decide <b>what to release</b> (which features are stable).</li><li>Judge <b>product quality</b> and test effectiveness.</li><li>Track progress objectively; spot problems early; plan corrective action.</li><li>Improve estimation and process for future projects; communicate with stakeholders using data, not opinion.</li></ul>
-<p>"You cannot control what you cannot measure."</p>
-<h3>Steps in a metrics program</h3>
-<ol><li>Identify <b>what to measure</b>.</li><li><b>Transform</b> measurements into metrics.</li><li>Decide <b>operational requirements</b> (who collects, how often, tools).</li><li>Perform <b>analysis</b> of the metrics.</li><li>Take <b>actions</b> and follow up.</li><li><b>Refine</b> the measurements and metrics.</li></ol>
-<h3>Types of metrics (Desikan &amp; Ramesh)</h3>
-<table><tr><th>Type</th><th>Purpose</th><th>Examples</th></tr>
-<tr><td><b>Project metrics</b></td><td>How well the project follows its plan (effort, schedule)</td><td>Effort variance, schedule variance, effort distribution</td></tr>
-<tr><td><b>Progress metrics</b></td><td>How testing and the product are progressing</td><td>Defect find/fix rates, outstanding defects, defect trend, defect density, test execution progress</td></tr>
-<tr><td><b>Productivity metrics</b></td><td>Productivity/efficiency of the test team</td><td>Defects per 100 hrs, test cases executed/developed per 100 hrs, defects per 100 test cases</td></tr>
-<tr><td><b>Release metrics</b></td><td>Readiness to release</td><td>Test cases passed %, coverage, outstanding defects by priority, defect trend</td></tr></table>
-<p>Alternative classification: <b>process</b>, <b>product</b> and <b>project</b> metrics; or base (raw) vs calculated (derived) metrics.</p>`,
- mn:[{hook:'Types "PPPR" — Project, Progress, Productivity, Release', text:'"<b>P</b>lease <b>P</b>ass <b>P</b>aneer <b>R</b>oll".'},
-     {hook:'Metrics program: "I Totally Opt And Then Refine"', letters:[['I','Identify what to measure'],['T','Transform to metrics'],['O','Operational requirements'],['A','Analysis'],['T','Take action'],['R','Refine']], text:''}],
- dg:[{svg:D.tree('Test metrics',[{t:'Project',leaves:['Effort variance','Schedule variance','Effort distribution']},{t:'Progress',leaves:['Find / fix rate','Outstanding','Defect trend','Defect density','Execution %']},{t:'Productivity',leaves:['Defects/100 hrs','TCs exec/100 hrs','TCs dev/100 hrs','Defects/100 TCs']},{t:'Release',leaves:['Pass %','Coverage','Open by priority']}],{cw:150}),cap:''},
-     {svg:D.cycle(['Identify what to measure','Transform to metrics','Operational requirements','Analyse','Take action','Refine'],{center:'Metrics program',R:170}),cap:'Steps in a metrics program'}],
+{id:'security-domains', title:'Storage Security Domains and Their Controls',
+ sum:'The three access paths to storage — application access, management access, backup/replication/archive — their threats and controls; SAN security mechanisms (zoning, LUN masking, port binding, lockdown, VSANs).',
+ syl:'Storage Security Domains',
+ imp:'H', why:'Nov 2025 Q24b (application access domain with controls), May 2025 Q24b (security domains in a safe-home app), Jul 2025 Q24b (safe storage security domain); Nov 2025 MCQs (RBAC, port binding).',
+ L:{
+  simple:'To protect storage, first list every way someone can reach it. There are three <b>security domains</b>: <b>application access</b> (users/apps reading and writing data through hosts), <b>management access</b> (administrators configuring arrays and switches), and <b>backup, replication and archive (BURA)</b> (copies of data travelling to other places). Each has its own threats and controls.',
+  terms:[['Spoofing','Pretending to be another user or host to gain access.'],['Elevation of privilege','Gaining more rights than you were given.'],['LUN masking','Array setting that lets only listed hosts see a LUN.'],['Port binding','Limits which devices (by WWN) can attach to a particular switch port.'],['Port lockdown / lockout','Restrict a port to a type (e.g. only F_Port) / disable a port after repeated failed logins.'],['VSAN','Virtual SAN — logically separate fabrics on the same physical switches.']],
+  analogy:'An apartment building: <b>application access</b> = residents using their keys at the front door; <b>management access</b> = the building manager\'s master key and control room; <b>BURA</b> = copies of residents\' documents kept in a bank vault across town and the van that carries them. Each needs different locks.',
+  keys:[
+   '<b>Application access domain:</b> hosts and apps accessing data over the SAN/NAS. Threats: spoofing user or host identity, elevation of privilege, unauthorised reads/modification on the network or media. <b>Controls:</b> strong authentication (user and host: Kerberos, CHAP, certificates); authorisation — host-level ACLs, network-level <b>zoning</b>, storage-level <b>LUN masking</b>; encryption of data in transit (IPsec, FC-SP) and at rest; data integrity checks; IDS and logging.',
+   '<b>Management access domain:</b> admins and management tools reaching arrays, switches and hosts. Threats: spoofing an administrator, elevation of privilege, eavesdropping on management traffic. <b>Controls:</b> role-based access control (RBAC) with least privilege; separate private management network/VLAN; secure protocols (SSH, HTTPS/SSL instead of Telnet/HTTP); MFA; disabling unused services; audit logging of every change.',
+   '<b>Backup, replication and archive domain:</b> copies leaving the primary site. Threats: spoofing the DR site identity, tampering with data in transit, theft/loss of backup media, unauthorised restore. <b>Controls:</b> encrypt backup media and replication links; mutual authentication of sites; secure transport and storage of tapes; access control on backup servers; integrity checks.',
+   '<b>SAN security mechanisms:</b> LUN masking, zoning (port/WWN), port binding, port lockdown, port lockout, persistent port disable, switch-wide and fabric-wide access control lists, VSANs/logical partitioning, FC-SP.',
+   '<b>NAS security:</b> file permissions/ACLs (NTFS ACLs, UNIX permissions), Kerberos/directory services, firewalls.',
+   '<b>IP SAN security:</b> CHAP (one-way/two-way), iSNS discovery domains, IPsec, VLANs.'
+  ],
+  formula:[],
+  mn:'Domains <b>"A-M-B" = "Apps, Managers, Backups"</b> (like an <b>AMB</b>ulance: users in front, driver in control, spare kit in the back). Application controls by layer <b>"Host ACL – Network Zoning – Storage Masking"</b> = "<b>H-N-S</b>" ("Hold Nothing Secret").',
+  two:'Storage security is organised into three domains by access path: the application access domain (users/hosts accessing data — protected by authentication, ACLs, zoning, LUN masking and encryption), the management access domain (administrators — protected by RBAC, a private management network, secure protocols and audit logs) and the backup, replication and archive domain (copies of data — protected by encryption, site authentication and secure media handling).',
+  long:[['Why domains','list all access paths to the storage'],['Diagram','hosts → SAN → array; admin console; DR site/tape — three coloured domains'],['Application access domain','threats + controls by layer (host, network, storage)'],['Management access domain','threats + controls'],['BURA domain','threats + controls'],['SAN security mechanisms','zoning, masking, port binding/lockdown/lockout, VSAN']],
+  mistakes:[['Only describing one domain when asked "security domains"','Describe all three, then go deep on the one the question names.'],['Saying LUN masking is done on the switch','LUN masking is on the array; zoning is on the switch.']],
+  check:[['RBAC stands for?','Role-Based Access Control (Nov 2025 MCQ).'],['"Limited devices that can attach to a particular switch port" is?','Port binding (Nov 2025 MCQ).'],['Which domain covers an admin logging in to an array?','Management access domain.']]
+ },
+ dg:[{svg:D.graph({w:780,h:280,label:'security domains',nodes:[
+   {id:'u',x:80,y:70,shape:'rect',w:120,h:46,label:'Users / apps',f:1},
+   {id:'h',x:250,y:70,shape:'rect',w:110,h:46,label:'Hosts (ACLs)',f:1},
+   {id:'s',x:420,y:70,shape:'rect',w:120,h:46,label:'SAN (zoning)',f:5},
+   {id:'a',x:600,y:140,shape:'rect',w:140,h:70,label:'Storage array (LUN masking, encryption)',f:3,bold:true},
+   {id:'m',x:330,y:215,shape:'rect',w:170,h:50,label:'Admin console (RBAC, SSH, private mgmt LAN)',f:4},
+   {id:'b',x:600,y:250,shape:'rect',w:150,h:40,label:'Backup / DR site / tapes',f:6}],
+  edges:[['u','h'],['h','s'],['s','a'],['m','a','',{dash:true}],['a','b','encrypted copy']],
+  notes:[{x:250,y:20,t:'① Application access domain',bold:true,color:'var(--u1)',max:40},{x:180,y:250,t:'② Management access domain',bold:true,color:'var(--u4)',max:30},{x:690,y:20,t:'③ Backup / replication / archive domain',bold:true,color:'var(--u3)',max:30}]}),cap:'The three storage security domains'}],
  qs:[
-  {q:'What are test metrics? Explain their need and types.', m:'Long', a:`<p>Metrics relate raw measurements to give meaningful indicators (defects/KLOC). Need: decide when and what to release, judge quality and test effectiveness, track progress objectively, take timely corrective action, improve estimation and process. Steps: identify, transform, operational requirements, analyse, act, refine. Types: <b>project</b> (effort/schedule variance, effort distribution), <b>progress</b> (find/fix rate, outstanding defects, trends, density, execution progress), <b>productivity</b> (defects per 100 hrs, test cases per 100 hrs, defects per 100 test cases), <b>release</b> (pass %, coverage, outstanding defects).</p>`},
-  {q:'Differentiate a measurement and a metric with an example.', m:'Short', a:`<p>A measurement is a raw quantity (60 defects; 15 KLOC). A metric relates measurements to derive meaning (60/15 = 4 defects per KLOC) that can be compared and acted on.</p>`}
+  {q:'Discuss the application access domain and detail the controls that can be applied to safeguard the system, with illustration.', m:'8 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (Nov 2025 Q24b).</p>'},
+  {q:'What are storage security domains? Relate their working in a safe-home application.', m:'8 marks', a:'<p>Three domains + controls; map to a smart-home app: <b>application access</b> — the mobile app and cameras accessing stored videos (user login with MFA, device certificates, per-user permissions, TLS, encryption at rest); <b>management access</b> — the vendor\'s admin portal and firmware updates (RBAC, separate admin network, audit logs, signed firmware); <b>BURA</b> — cloud backup of recordings (encrypted, access-controlled, integrity-checked, retention policy).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'project-metrics', title:'Project Metrics — with Practice',
- sum:'Effort variance, schedule variance and effort distribution, with worked problems.',
- body:`
-<p><b>Project metrics</b> show how well the project is following its plan. Estimates: <b>baselined</b> (original, approved) and <b>revised</b> (after approved changes).</p>
-<p class="formula">Effort variance % = (Actual effort − Revised estimate) ÷ Revised estimate × 100</p>
-<p class="formula">Schedule variance % = (Actual days − Estimated days) ÷ Estimated days × 100</p>
-<p>Positive variance = over effort/late; negative = under effort/early. Variance shown per phase (requirements, design, coding, testing, documentation, defect fixing). Typical acceptable band: within ±5–10%.</p>
-<h3>Effort distribution</h3>
-<p>Percentage of total effort spent in each phase/activity — e.g. requirements 10%, design 15%, coding 35%, testing 25%, documentation 5%, defect fixing 10%. Too little in requirements/design often shows up later as heavy defect-fixing effort.</p>
-<h3>Practice 1 — effort variance</h3>
-<table><tr><th>Phase</th><th>Baselined (PD)</th><th>Revised (PD)</th><th>Actual (PD)</th><th>Variance vs revised</th></tr>
-<tr><td>Requirements</td><td>20</td><td>25</td><td>30</td><td>(30−25)/25 = <b>+20%</b></td></tr>
-<tr><td>Design</td><td>40</td><td>40</td><td>38</td><td>(38−40)/40 = <b>−5%</b></td></tr>
-<tr><td>Coding</td><td>80</td><td>90</td><td>99</td><td>(99−90)/90 = <b>+10%</b></td></tr>
-<tr><td>Testing</td><td>60</td><td>60</td><td>75</td><td>(75−60)/60 = <b>+25%</b></td></tr>
-<tr><td><b>Total</b></td><td>200</td><td>215</td><td>242</td><td>(242−215)/215 = <b>+12.6%</b></td></tr></table>
-<p>Interpretation: testing overran most → investigate (unstable builds? under-estimate?).</p>
-<h3>Practice 2 — schedule variance</h3>
-<p>Testing planned for 30 calendar days took 36. SV = (36 − 30)/30 × 100 = <b>+20%</b> (behind schedule).</p>
-<h3>Practice 3 — effort distribution</h3>
-<p>Total 242 PD: requirements 30 → 12.4%; design 38 → 15.7%; coding 99 → 40.9%; testing 75 → 31.0%.</p>`,
- mn:[{hook:'"Actual minus Plan, over Plan" — APP formula', text:'Every variance = (A − P) ÷ P × 100. <b>+ = over / late</b>, <b>− = under / early</b>.'}],
- dg:D.flow(['Baselined estimate','Revised estimate (approved change)','Actual effort','Variance % = (A − R)/R × 100'],{cols:4,bw:150,bh:66}),
+{id:'securing-access', title:'Securing the Data: Access Control and Management',
+ sum:'Identification, authentication (passwords, MFA, Kerberos, CHAP), authorisation (ACLs, RBAC, least privilege), accounting; encryption and key management; securing data in cloud environments.',
+ syl:'Securing the Data — Access Control and Management',
+ imp:'H', why:'Nov 2024 Q24b (securing data in cloud: access control and management), Jul 2025 Q24b (data access control and management in a safe storage domain), Jun 2025 (2018) access control when allocating storage; Kerberos steps asked in 2018 papers.',
+ L:{
+  simple:'<b>Access control</b> makes sure only the right people and systems can reach data, and only in the allowed way. It runs in four steps: <b>identify</b> (who claims to be who), <b>authenticate</b> (prove it), <b>authorise</b> (decide what they may do) and <b>account/audit</b> (record what they did). Encryption protects the data even if access control fails.',
+  terms:[['MFA','Multi-Factor Authentication — two or more of: something you know, have, are.'],['ACL','Access Control List — list of who may do what on a resource.'],['RBAC','Role-Based Access Control — permissions given to roles, users get roles.'],['Least privilege','Give only the minimum rights needed for the job.'],['Kerberos','A ticket-based network authentication protocol using a trusted Key Distribution Centre (KDC).'],['KMS','Key Management Service — stores and controls encryption keys.']],
+  analogy:'Android permissions are access control: the app <b>identifies</b> itself by package name, the OS <b>authenticates</b> it by signature, the user <b>authorises</b> "camera only while using the app" (least privilege), and Android\'s privacy dashboard <b>audits</b> when it used the camera.',
+  keys:[
+   '<b>Identification & authentication:</b> user IDs; passwords + MFA; certificates; Kerberos (single sign-on in Windows/NFSv4); CHAP for iSCSI; host authentication by WWN/IQN.',
+   '<b>Kerberos steps:</b> (1) client requests a ticket-granting ticket (TGT) from the KDC\'s authentication server; (2) AS returns TGT encrypted with the user\'s key; (3) client sends TGT to the ticket-granting service asking for a service ticket; (4) TGS returns the service ticket; (5) client presents it to the file/storage server; (6) server verifies and grants access (optionally mutual authentication).',
+   '<b>Authorisation:</b> ACLs (file/share permissions), RBAC (storage admin, backup operator, auditor), attribute-based rules, least privilege, separation of duties; storage-level: zoning, LUN masking, NAS export rules.',
+   '<b>Accounting/auditing:</b> log every access and change; review regularly; alert on anomalies.',
+   '<b>Encryption:</b> in transit (TLS, IPsec, SSH) and at rest (self-encrypting drives, array/host encryption); key management with rotation and separation from data; secure deletion (crypto-shredding).',
+   '<b>Securing data in the cloud — challenges:</b> shared responsibility (provider secures the cloud, you secure your data and access), multi-tenancy, misconfigured buckets, stolen credentials/API keys, insider risk at the provider, data location/jurisdiction, limited visibility.',
+   '<b>Cloud controls:</b> IAM roles with least privilege, MFA, short-lived credentials, bucket policies and block-public-access, encryption with customer-managed keys (KMS), private endpoints/VPC, logging (CloudTrail/Cloud Audit Logs), DLP, regular access reviews.'
+  ],
+  formula:[],
+  mn:'<b>"I-A-A-A" = "I Am Allowed? Audited!"</b> — <b>I</b>dentify, <b>A</b>uthenticate, <b>A</b>uthorise, <b>A</b>ccount. Kerberos = "<b>T</b>icket to get <b>T</b>ickets" (TGT → service ticket).',
+  two:'Data access control and management ensures only authorised users and systems access data in permitted ways, through identification, authentication (passwords, MFA, Kerberos, CHAP), authorisation (ACLs, RBAC, least privilege, zoning, LUN masking) and accounting/auditing, supported by encryption in transit and at rest with proper key management. In the cloud this is done with IAM, MFA, KMS encryption, private networks and audit logs under the shared-responsibility model.',
+  long:[['Definition and goals','why access control'],['Four steps','identify, authenticate, authorise, account — diagram'],['Mechanisms','MFA, Kerberos steps, CHAP, ACL, RBAC, zoning, LUN masking'],['Encryption and key management','in transit, at rest, KMS'],['Cloud challenges and controls','shared responsibility, misconfiguration, IAM, KMS, logging'],['Management','reviews, joiner/mover/leaver process']],
+  mistakes:[['"Encryption replaces access control"','They work together; encryption limits damage if access control fails.'],['Forgetting shared responsibility in cloud answers','The customer still owns access configuration and data protection.']],
+  check:[['What does least privilege mean?','Give only the minimum rights needed.'],['What does a Kerberos KDC issue first?','A ticket-granting ticket (TGT).'],['Generating a private key when creating a cloud Linux instance allows?','Secure access to the instance via SSH (Nov 2024 MCQ).']]
+ },
+ dg:[{svg:D.flow(['Identify (user ID, WWN, IQN)','Authenticate (password + MFA, Kerberos, CHAP)','Authorise (RBAC, ACL, zoning, LUN masking)','Account / audit (logs, alerts)'],{cols:4,bw:160,bh:72}),cap:'Access control steps'},
+     {svg:D.graph({w:700,h:220,label:'kerberos',nodes:[{id:'c',x:90,y:110,shape:'rect',w:120,h:60,label:'Client',f:1,bold:true},{id:'k',x:360,y:50,shape:'rect',w:200,h:56,label:'KDC: Auth Server + Ticket-Granting Server',f:4},{id:'s',x:610,y:160,shape:'rect',w:140,h:56,label:'File / storage server',f:3}],
+      edges:[['c','k','1 request TGT',{bend:-30}],['k','c','2 TGT',{bend:-10}],['c','k','3 TGT → ask service ticket',{bend:40}],['k','c','4 service ticket',{bend:70}],['c','s','5 present ticket'],['s','c','6 access granted',{bend:40}]]}),cap:'Kerberos authentication steps'}],
  qs:[
-  {q:'Define effort variance and schedule variance. A test phase had a revised estimate of 80 person-days and took 92. Planned duration 20 days, actual 24. Compute both.', m:'Long', a:`<p>Effort variance = (Actual − Revised)/Revised × 100 = (92 − 80)/80 × 100 = <b>+15%</b>. Schedule variance = (Actual − Estimated days)/Estimated × 100 = (24 − 20)/20 × 100 = <b>+20%</b>. Both positive → over effort and behind schedule; investigate causes (scope creep, unstable builds, under-estimation) and correct.</p>`},
-  {q:'What is effort distribution and why is it tracked?', m:'Short', a:`<p>The percentage of total effort spent in each phase/activity (requirements, design, coding, testing, documentation, defect fixing). It reveals imbalances — e.g. low design effort with high defect-fixing effort — and improves future estimates.</p>`}
+  {q:'Discuss the challenges of securing data in cloud environments, emphasising access control and management.', m:'8 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (Nov 2024 Q24b).</p>'},
+  {q:'Develop the data access control and management in a safe storage security domain.', m:'8 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (Jul 2025 Q24b).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'progress-metrics', title:'Progress Metrics — with Practice',
- sum:'Test defect metrics, development defect metrics and execution progress, with worked problems.',
- body:`
-<p>Progress metrics track how testing and the product's quality are progressing week by week.</p>
-<h3>Test defect metrics</h3>
-<ul><li><b>Defect find rate</b> — defects found per period (week). Should peak then decline.</li>
-<li><b>Defect fix rate</b> — defects fixed per period. Should track/exceed find rate near release.</li>
-<li><b>Outstanding defects rate</b> = total found − total fixed (open defects).</li>
-<li><b>Priority outstanding rate</b> — outstanding defects of high priority only.</li>
-<li><b>Defect trend</b> — find, fix and outstanding plotted together; release when outstanding converges to ~0.</li>
-<li><b>Defect classification trend</b> — by severity over time.</li>
-<li><b>Weighted defects trend</b> — weighted = 5×extreme + 4×critical + 3×important + 2×minor + 1×cosmetic.</li>
-<li><b>Defect cause distribution</b> — by root cause (requirements, design, code, environment…).</li></ul>
-<h3>Development defect metrics</h3>
-<ul><li><b>Component-wise defect distribution</b> — finds clustering modules.</li>
-<li><b>Defect density</b> = total defects ÷ KLOC (or per FP).</li>
-<li><b>Defect removal rate</b> = (defects found by verification + testing) ÷ (verification + testing + found by customer) × 100.</li>
-<li><b>Age analysis</b> of outstanding defects; <b>introduced &amp; reopened</b> defects trend (fix quality).</li></ul>
-<h3>Test execution progress</h3>
-<p>Planned vs executed; % passed, failed, blocked, not run; cumulative S-curve.</p>
-<p class="formula">Execution % = executed ÷ planned × 100 · Pass % = passed ÷ executed × 100</p>
-<h3>Practice 1 — weekly defect trend</h3>
-<table><tr><th>Week</th><th>Found</th><th>Fixed</th><th>Cum. found</th><th>Cum. fixed</th><th>Outstanding</th></tr>
-<tr><td>1</td><td>40</td><td>10</td><td>40</td><td>10</td><td>30</td></tr>
-<tr><td>2</td><td>35</td><td>30</td><td>75</td><td>40</td><td>35</td></tr>
-<tr><td>3</td><td>20</td><td>35</td><td>95</td><td>75</td><td>20</td></tr>
-<tr><td>4</td><td>8</td><td>22</td><td>103</td><td>97</td><td><b>6</b></td></tr></table>
-<p>Find rate falling, fix rate &gt; find rate from week 3, outstanding converging → product approaching release readiness.</p>
-<h3>Practice 2 — density and removal rate</h3>
-<p>A 25 KLOC product: 50 defects found in reviews (verification), 150 in testing, 20 reported by customers. Density = 220/25 = <b>8.8 defects/KLOC</b>. Defect removal rate = (50 + 150)/(50 + 150 + 20) × 100 = <b>90.9%</b>.</p>
-<h3>Practice 3 — execution</h3>
-<p>Planned 500 cases; executed 420; passed 357; failed 42; blocked 21. Execution = 84%; pass = 357/420 = <b>85%</b>.</p>
-<h3>Practice 4 — weighted defects</h3>
-<p>Open: 1 extreme, 3 critical, 6 important, 10 minor, 5 cosmetic → 5 + 12 + 18 + 20 + 5 = <b>60</b>.</p>`,
- mn:[{hook:'Test defect metrics: "Find, Fix, Outstanding, Priority, Trend, Classification, Weighted, Cause"', text:'"<b>F</b>ive <b>F</b>riends <b>O</b>rdered <b>P</b>izza; <b>T</b>he <b>C</b>heese <b>W</b>as <b>C</b>old".'},
-     {hook:'Release when the "jaws close"', text:'Cumulative found and cumulative fixed curves come together → outstanding ≈ 0.'},
-     {hook:'Weights 5-4-3-2-1 = Extreme, Critical, Important, Minor, Cosmetic ("Every Cat Is Mostly Cute")', text:''}],
- dg:D.graph({w:600,h:300,label:'Defect trend chart',nodes:[
-   {id:'o',x:60,y:250,shape:'circle',r:2,label:''},{id:'xe',x:560,y:250,shape:'circle',r:2,label:''},{id:'ye',x:60,y:30,shape:'circle',r:2,label:''},
-   {id:'f1',x:150,y:190,shape:'circle',r:5,label:'',f:5},{id:'f2',x:270,y:110,shape:'circle',r:5,label:'',f:5},{id:'f3',x:390,y:80,shape:'circle',r:5,label:'',f:5},{id:'f4',x:510,y:70,shape:'circle',r:5,label:'',f:5},
-   {id:'x1',x:150,y:235,shape:'circle',r:5,label:'',f:3},{id:'x2',x:270,y:180,shape:'circle',r:5,label:'',f:3},{id:'x3',x:390,y:110,shape:'circle',r:5,label:'',f:3},{id:'x4',x:510,y:76,shape:'circle',r:5,label:'',f:3}],
-   edges:[['o','xe'],['o','ye'],['f1','f2',null,{noarrow:true}],['f2','f3',null,{noarrow:true}],['f3','f4',null,{noarrow:true}],['x1','x2',null,{noarrow:true,dash:true}],['x2','x3',null,{noarrow:true,dash:true}],['x3','x4',null,{noarrow:true,dash:true}]],
-   notes:[{x:300,y:280,t:'Weeks →',size:12},{x:30,y:140,t:'Cum. defects',max:8,size:11},{x:300,y:40,t:'Solid = cumulative found · Dashed = cumulative fixed · Gap = outstanding → closes before release',max:60,size:11.5,color:'var(--text)'}]}),
- qs:[
-  {q:'Explain test defect metrics used to track progress.', m:'Long', a:`<p>Defect find rate (per week); defect fix rate; outstanding defects (found − fixed); priority outstanding (high-priority open); defect trend (find, fix, outstanding together — release when outstanding converges); defect classification trend (by severity); weighted defects trend (5/4/3/2/1 for extreme/critical/important/minor/cosmetic); defect cause distribution (root causes). Also development metrics: component-wise distribution, defect density, defect removal rate, age analysis, reopened trend.</p>`},
-  {q:'A 20 KLOC product has 40 defects from reviews, 120 from testing and 10 from customers. Compute defect density and defect removal rate.', m:'Short', a:`<p>Total = 170 → density = 170/20 = <b>8.5 defects/KLOC</b>. Removal rate = (40 + 120)/(40 + 120 + 10) × 100 = 160/170 × 100 = <b>94.1%</b>.</p>`},
-  {q:'600 test cases planned, 480 executed, 432 passed. Compute execution % and pass %.', m:'Short', a:`<p>Execution = 480/600 × 100 = <b>80%</b>. Pass = 432/480 × 100 = <b>90%</b>.</p>`}
- ]},
+{id:'org-file-mgmt', title:'Organisation and File Management Techniques',
+ sum:'Folder taxonomies, naming conventions, metadata and tagging, version control, classification, retention schedules, indexing/search, deduplication and tiering.',
+ syl:'Organization and File Management Techniques',
+ imp:'L', why:'Not asked yet; supports governance and safe-storage answers.',
+ L:{
+  simple:'If files are dumped anywhere with random names, no one can find them, keep them for the right time, or delete them safely. <b>File management techniques</b> give structure: agreed folder layouts, naming rules, tags, versions, retention periods, and search indexes.',
+  terms:[['Taxonomy','An agreed hierarchy of categories (e.g. Department → Year → Project).'],['Retention schedule','A policy saying how long each type of record is kept and when it is destroyed.'],['Records management','Managing official records through their life, including legal holds and disposal.'],['Version control','Keeping track of changes and earlier versions of a file.']],
+  analogy:'An Android project\'s <b>package structure</b> (feature/data/domain/ui), naming conventions (<code>LoginViewModel.kt</code>), Git for versions and tags for releases — the same discipline applied to company files.',
+  keys:[
+   '<b>Structure:</b> a consistent folder taxonomy by department/function, year, project, record type.',
+   '<b>Naming conventions:</b> date in ISO form (2026-12-07), project code, document type, version (v02) — no "final_final2".',
+   '<b>Metadata and tagging:</b> owner, classification (public/internal/confidential), retention class, legal-hold flag.',
+   '<b>Version control and check-in/check-out</b> in document management systems.',
+   '<b>Classification and retention schedules:</b> keep what law/business needs, dispose of the rest on schedule (reduces cost and legal exposure), suspend disposal under legal hold.',
+   '<b>Indexing and search:</b> full-text and metadata indexes for quick retrieval (e-discovery).',
+   '<b>Efficiency techniques:</b> deduplication, compression, quotas, tiering/ILM (move old files to cheaper storage), archiving.'
+  ],
+  more:GAP4, formula:[],
+  mn:'<b>"F-N-T-V-R-I" = "Folders, Names, Tags, Versions, Retention, Index"</b> — "<b>F</b>ind <b>N</b>ice <b>T</b>hings <b>V</b>ery <b>R</b>apidly <b>I</b>ndeed".',
+  two:'Organisation and file management techniques make stored information findable and governable: a consistent folder taxonomy, naming conventions, metadata tagging and classification, version control, retention schedules with legal-hold support, indexing for search, and efficiency measures such as deduplication, quotas and tiering.',
+  long:[['Need','findability, cost, compliance'],['Techniques','taxonomy, naming, tags, versions, retention, indexing'],['Efficiency','dedup, quotas, ILM tiering, archive'],['Governance','policy, owners, legal hold'],['Example','a college office file plan']],
+  mistakes:[['"Keep everything forever to be safe"','Over-retention raises cost and legal discovery exposure.']],
+  check:[['What sets how long each record type is kept?','The retention schedule.'],['Why use ISO dates in file names?','They sort correctly and are unambiguous.']]
+ },
+ dg:[{svg:D.tree('File plan example (college office)',[{t:'Admissions',leaves:['2026','2027']},{t:'Exams',leaves:['Question papers','Results']},{t:'Finance',leaves:['Fees','Invoices']},{t:'Rules',leaves:['Naming: 2026-12-07_EXM_Results_v02','Tags: owner, class, retention']}]),cap:'Folder taxonomy + naming + tags'}],
+ qs:[{q:'Explain organisation and file management techniques for stored information.', m:'8 marks', a:'<p>Use the long-answer headings and the file-plan diagram.</p>'}]},
+
 /* ------------------------------------------------------------------ */
-{id:'productivity-metrics', title:'Productivity Metrics — with Practice',
- sum:'Per-100-hour and per-100-test-case metrics for the test team, with worked problems.',
- body:`
-<p>Productivity metrics combine <b>effort</b> with defects and test cases to judge team productivity and test effectiveness, and to estimate future work.</p>
-<p class="formula">Defects per 100 hours of testing = (Total defects found in period ÷ Total testing hours in period) × 100</p>
-<p class="formula">Test cases executed per 100 hours = (Test cases executed ÷ Testing hours) × 100</p>
-<p class="formula">Test cases developed per 100 hours = (Test cases developed ÷ Hours spent developing) × 100</p>
-<p class="formula">Defects per 100 test cases = (Defects found ÷ Test cases executed) × 100</p>
-<p class="formula">Defects per 100 failed test cases = (Defects found ÷ Failed test cases) × 100</p>
-<ul><li><b>Test phase effectiveness</b> — % of defects found in each phase (unit, component, integration, system, acceptance); later phases finding more means earlier phases are weak.</li>
-<li><b>Closed defect distribution</b> — how defects were closed: fixed, duplicate, not reproducible, as designed (works as intended), deferred, will not fix. A high "not a bug" share means unclear requirements or poor reporting.</li></ul>
-<h3>Practice 1</h3>
-<p>In a week, 4 testers spent 160 hours testing, executed 520 test cases, 65 failed, and logged 52 defects.</p>
-<ul><li>Defects per 100 hours = 52/160 × 100 = <b>32.5</b></li><li>Test cases executed per 100 hours = 520/160 × 100 = <b>325</b></li><li>Defects per 100 test cases = 52/520 × 100 = <b>10</b></li><li>Defects per 100 failed test cases = 52/65 × 100 = <b>80</b></li></ul>
-<h3>Practice 2</h3>
-<p>The team wrote 240 test cases in 80 hours → test cases developed per 100 hours = 240/80 × 100 = <b>300</b>.</p>
-<h3>Practice 3 — test phase effectiveness</h3>
-<p>Defects: unit 120, integration 60, system 15, acceptance 5 (total 200) → unit 60%, integration 30%, system 7.5%, acceptance 2.5%. Most defects caught early → effective early phases.</p>
-<p><i>Caution:</i> productivity metrics must not be used to rank individuals — they encourage gaming (logging trivial defects).</p>`,
- mn:[{hook:'"Per hundred" family: D/100h, TCe/100h, TCd/100h, D/100TC, D/100 failed TC', text:'All are <b>(numerator ÷ denominator) × 100</b>. Hours in the denominator → speed; test cases in the denominator → yield.'},
-     {hook:'Closed distribution: "Fixed, Duplicate, Not reproducible, As designed, Deferred, Won\'t fix"', text:'"<b>F</b>ew <b>D</b>ogs <b>N</b>ever <b>A</b>ct <b>D</b>umb <b>W</b>illingly".'}],
- dg:D.tree('Productivity metrics',[{t:'Per 100 hours',leaves:['Defects','TCs executed','TCs developed']},{t:'Per 100 test cases',leaves:['Defects / 100 TCs','Defects / 100 failed TCs']},{t:'Distribution',leaves:['Test phase effectiveness','Closed defect distribution']}],{cw:190}),
+{id:'safe-storage', title:'Safe Storage Issues and Considerations',
+ sum:'Physical and environmental risks, media life and bit rot, technology obsolescence, off-site copies and the 3-2-1 rule, encryption and key risk, migration, secure disposal.',
+ syl:'Safe Storage Issues and Considerations',
+ imp:'M', why:'Jul 2025 Q24b ("safe storage security domain"); background for archive and backup-of-sensitive-data Part C questions.',
+ L:{
+  simple:'Keeping data "safe" is not only about hackers. Media wear out, formats become unreadable, buildings flood, keys get lost, and old disks get thrown away with data on them. <b>Safe storage</b> plans for all of this over the whole life of the data.',
+  terms:[['Bit rot','Slow, silent corruption of stored data over time.'],['Media refresh / migration','Copying data to new media or formats before the old ones fail or become obsolete.'],['Degaussing','Erasing magnetic media with a strong magnetic field.'],['Crypto-shredding','Destroying the encryption key so encrypted data becomes unreadable.']],
+  analogy:'Old <b>APK backups on a CD</b> from 2012: the disc may have degraded, your laptop has no CD drive, and the APK may not run on new Android versions — three safe-storage failures (media, hardware, format) at once.',
+  keys:[
+   '<b>Physical/environmental:</b> fire, flood, temperature, humidity, dust, power; controls — climate control, fire suppression, raised floors, UPS, physical access control, CCTV.',
+   '<b>Media life:</b> tape, disk, flash and optical degrade; scrub/verify with checksums; refresh media on schedule.',
+   '<b>Technology obsolescence:</b> drives, interfaces, file formats and applications disappear; migrate to current formats; keep viewers.',
+   '<b>Redundancy and location:</b> 3-2-1 rule; off-site/cloud copy far from the primary site; immutable copies against ransomware.',
+   '<b>Security of stored copies:</b> encryption at rest, key management (lost keys = lost data), access control, chain of custody for media in transport.',
+   '<b>Integrity:</b> periodic hash verification, RAID scrubbing, WORM for records.',
+   '<b>Retention and disposal:</b> follow retention schedules and legal holds; dispose securely (overwrite, degauss, shred, crypto-erase) with certificates of destruction.'
+  ],
+  more:GAP4, formula:[],
+  mn:'<b>"P-M-O-R-S-I-D"</b> → "<b>P</b>lease <b>M</b>ake <b>O</b>ne <b>R</b>eliable <b>S</b>afe <b>I</b>nformation <b>D</b>epot": <b>P</b>hysical, <b>M</b>edia life, <b>O</b>bsolescence, <b>R</b>edundancy (3-2-1), <b>S</b>ecurity/keys, <b>I</b>ntegrity checks, <b>D</b>isposal.',
+  two:'Safe storage considers physical and environmental risks, media degradation, technology and format obsolescence, redundancy and off-site copies (3-2-1), encryption and key management, periodic integrity verification, and secure retention and disposal, so that stored data stays available, intact and confidential over its whole life.',
+  long:[['Why safe storage','long-term risks beyond hacking'],['Issues','physical, media, obsolescence, redundancy, security, integrity, disposal'],['Controls for each','table'],['Data access control in this domain','who can read/restore/delete copies — RBAC, MFA, audit'],['Conclusion','plan for the full life cycle']],
+  mistakes:[['Ignoring key management','Encrypted backups with lost keys are unrecoverable.'],['Throwing away old disks','Data remains; use certified secure disposal.']],
+  check:[['What is the 3-2-1 rule?','3 copies, 2 media types, 1 off-site.'],['Name two secure disposal methods.','Degaussing, physical shredding, overwriting, crypto-shredding.']]
+ },
+ dg:[{svg:D.hub('Safe storage',['Physical & environment','Media life / bit rot','Obsolescence → migrate','3-2-1 copies, off-site','Encryption + key mgmt','Integrity checks','Retention & secure disposal']),cap:'Safe storage issues'}],
+ qs:[{q:'Discuss the issues and considerations for safe storage of information.', m:'8 marks', a:'<p>Use the hub diagram and an issue → control table.</p>'}]},
+
+/* ------------------------------------------------------------------ */
+{id:'monitoring-tools', title:'Monitoring & Managing Secure Storage (Parameters, Allocation, SSH, RSA & VMware)',
+ sum:'What is monitored (accessibility, capacity, performance, security) on hosts, network and storage; storage infrastructure management activities and allocating storage to a new server; creating a cloud Linux instance and accessing it with SSH; RSA and VMware security products.',
+ syl:'T10: Analyse various monitoring parameters in a secured storage environment; T11: Create a Linux instance in public cloud, generate a private key, access using SSH; T12: RSA and VMware security products',
+ imp:'H', why:'May 2026 Q24a (monitoring parameters + access control with SSH), May 2025 Q24a (management activities), Jun 2025/Jul 2024 (2018) monitoring and Linux instance; Nov 2024 MCQs on SSH key, RSA, VMware.',
+ L:{
+  simple:'You can\'t protect or tune what you don\'t watch. <b>Monitoring</b> checks four things — is storage <b>accessible</b>, is there enough <b>capacity</b>, is <b>performance</b> OK, and is it <b>secure</b>? — across hosts, the network and the arrays. Management activities then act on what monitoring shows. The labs add practical tools: a cloud Linux VM reached securely with <b>SSH keys</b>, and RSA/VMware security products.',
+  terms:[['Accessibility','Whether components are up and reachable (status, failures, path failures).'],['Capacity monitoring','Tracking used vs free space, growth trends, thresholds.'],['Performance monitoring','Response time, IOPS, throughput, utilisation, queue depth, cache hit ratio.'],['Security monitoring','Failed logins, unauthorised configuration changes, zoning/LUN-masking changes.'],['SSH','Secure Shell — encrypted remote login; key-based login uses a private key you keep and a public key on the server.'],['Chargeback','Reporting storage use per department so costs can be billed back.']],
+  analogy:'<b>Android Studio\'s Profiler + Firebase Performance + Crashlytics</b>: CPU/memory (performance), disk/storage usage (capacity), crash-free rate (accessibility), and Play Console security alerts (security). Same four parameters, for your app instead of a SAN.',
+  keys:[
+   '<b>Components monitored:</b> hosts (CPU, memory, HBA, file systems, multipath status), network (switch ports, ISLs, errors, bandwidth), storage (array ports, controllers, cache, disks, RAID groups, LUNs).',
+   '<b>Four monitoring parameters:</b> accessibility, capacity, performance, security — with alerts at thresholds (information, warning, fatal).',
+   '<b>Storage infrastructure management activities:</b> availability management (redundancy, failover), capacity management (allocation, forecasting, thin-pool watch), performance management (tuning, load balancing), security management (access control, zoning/masking, audits), reporting (capacity, performance, configuration, chargeback).',
+   '<b>Allocating storage to a new server (step by step):</b> array — create/choose RAID set or pool, create LUN, LUN masking to the host; switch — zone host HBA WWPN with array port; host — rescan, multipath, create volume group/logical volume, file system, mount; update monitoring and documentation.',
+   '<b>T11 — Linux instance in a public cloud + SSH:</b> choose image (e.g. Ubuntu) and instance type → network/VPC and security group allowing TCP 22 only from your IP → create/download key pair (private key .pem) → launch → <code>chmod 400 key.pem</code> → <code>ssh -i key.pem ubuntu@&lt;public-ip&gt;</code>; disable password login, keep the key secret, rotate keys, log sessions.',
+   '<b>T12 — RSA security products:</b> RSA SecurID (two-factor authentication tokens), RSA encryption/key management, RSA NetWitness / enVision (security monitoring, log analysis), RSA Archer (governance, risk, compliance). <b>VMware security:</b> vSphere VM encryption and secure boot, NSX micro-segmentation and distributed firewall, vSphere role-based access, Carbon Black workload protection — protecting and managing virtual machines.',
+   '<b>Monitoring in the cloud:</b> Cloud Monitoring/CloudWatch metrics, audit logs, alerting policies, dashboards.'
+  ],
+  more:`<table><tr><th>Parameter</th><th>Examples of what is watched</th><th>Typical alert</th></tr>
+<tr><td>Accessibility</td><td>Component up/down, path failures, port status</td><td>HBA path down → failover happened</td></tr>
+<tr><td>Capacity</td><td>Used/free space, thin-pool usage, growth rate</td><td>File system 90% full</td></tr>
+<tr><td>Performance</td><td>Response time, IOPS, MB/s, utilisation, cache hit %</td><td>LUN response time &gt; 20 ms</td></tr>
+<tr><td>Security</td><td>Failed logins, config/zoning changes, unauthorised access</td><td>5 failed admin logins in 1 min</td></tr></table>`,
+  formula:[{f:'Days until full ≈ free capacity ÷ average daily growth',sym:[],ex:'2 TB free, growing 40 GB/day → 2,000 ÷ 40 = <b>50 days</b>; alert and plan expansion before 80–90% used.'}],
+  mn:'Parameters <b>"A-C-P-S" = "All Cats Purr Softly"</b> — <b>A</b>ccessibility, <b>C</b>apacity, <b>P</b>erformance, <b>S</b>ecurity. Components <b>"H-N-S" = Hosts, Network, Storage</b>. SSH lab <b>"Image → Port 22 → Key → chmod 400 → ssh -i"</b>.',
+  two:'Monitoring a secured storage environment tracks four parameters — accessibility, capacity, performance and security — on hosts, network and storage, raising alerts at thresholds. Management activities (availability, capacity, performance, security management and reporting) act on these results. Remote administration should use SSH with key-based authentication; RSA (e.g. SecurID, monitoring) and VMware (VM encryption, NSX micro-segmentation) products add authentication and VM protection.',
+  long:[['Why monitor','protect, tune, plan'],['Components monitored','hosts, network, storage'],['Four parameters','table with examples and alerts'],['Management activities / storage allocation','availability, capacity, performance, security, reporting; allocation steps'],['Secure access with SSH','cloud instance steps, key pair, port 22 rules'],['Security products','RSA and VMware examples']],
+  mistakes:[['Listing only performance','There are four parameters: accessibility, capacity, performance, security.'],['Opening SSH port 22 to 0.0.0.0/0','Restrict to known IPs; use keys not passwords.']],
+  check:[['Name the four monitoring parameters.','Accessibility, capacity, performance, security.'],['Use of VMware security products?','Virtual machine protection and management (Nov 2024 MCQ).'],['RSA as a security product is widely used for?','Encrypting/decrypting sensitive information and strong authentication (Nov 2024 MCQ answer: encrypting and decrypting).']]
+ },
+ dg:[{svg:D.layers([['Accessibility','Capacity','Performance','Security'],['Hosts','Network (switches, ISLs)','Storage (ports, cache, LUNs)'],'Alerts → management: availability · capacity · performance · security · reporting (chargeback)'],{W:660,lh:46}),cap:'Monitoring parameters × components → management'},
+     {svg:D.flow(['Choose image + instance type','Security group: TCP 22 from my IP only','Create key pair (.pem)','Launch instance','chmod 400 key.pem','ssh -i key.pem user@public-ip'],{cols:3,bw:190,bh:56}),cap:'T11: Linux instance in a public cloud with SSH access'}],
  qs:[
-  {q:'In a test cycle 3 testers spent 120 hours, executed 360 test cases, of which 48 failed, and found 42 defects. Compute four productivity metrics.', m:'Long', a:`<p>Defects per 100 hrs = 42/120 × 100 = <b>35</b>. Test cases executed per 100 hrs = 360/120 × 100 = <b>300</b>. Defects per 100 test cases = 42/360 × 100 = <b>11.7</b>. Defects per 100 failed test cases = 42/48 × 100 = <b>87.5</b>.</p>`},
-  {q:'Explain test phase effectiveness and closed defect distribution.', m:'Short', a:`<p>Test phase effectiveness: share of total defects found in each phase (unit, integration, system, acceptance) — shows which phases are catching defects; late-phase dominance signals weak early testing. Closed defect distribution: proportion closed as fixed, duplicate, not reproducible, as designed, deferred, won't fix — high non-fix shares point to unclear requirements or poor reports.</p>`}
+  {q:'Analyse various monitoring parameters in secured storage environments and its access control using an SSH client.', m:'8 marks', a:'<p>See the <a href="solved.html?u=4">Unit 4 solved page</a> (May 2026 Q24a).</p>'},
+  {q:'Explain the storage infrastructure management activities for a college office setting.', m:'8 marks', a:'<p>See Unit 1 data-centre topic and the <a href="solved.html?u=4">Unit 4 solved page</a> (May 2025 Q24a).</p>'}
  ]}
 ],
 flashcards:[
- ['Internal standards','Naming & storage conventions, documentation, test coding, test reporting.'],
- ['External standards','Customer, national, international (IEEE 829, ISO 29119, ISO 9001).'],
- ['Test infrastructure components','TCDB, defect repository, SCM repository (+ test lab).'],
- ['TCDB holds','Test case details, product cross-ref, run history, defect cross-ref.'],
- ['SCM provides','Version control and change control of code and test artefacts.'],
- ['People management','Hire, motivate, retain (career path), team-build, train.'],
- ['Integrating with release','Sync points between dev & test: code freeze, build drops, cycles; joint triage.'],
- ['Steps to create a test plan','"Please Don\'t Do Easy Plans; Set Deadlines Early" — product analysis, strategy, objectives, criteria, resources, environment, schedule, deliverables.'],
- ['Suspension criteria example','Suspend if 50% of test cases fail, until bugs are fixed.'],
- ['Exit criteria example','80% (or 100% critical) test cases pass; no open Sev-1.'],
- ['Test plan attachments','Test design spec, test case spec, test procedure spec.'],
- ['Test item transmittal report','Version, location, status, persons, approval of items released to test.'],
- ['Deliverables after testing','Test results, release notes, defect report.'],
- ['Defect life cycle','New → Assigned → Open → Fixed → Retest → Verified → Closed (Reopened, Rejected, Duplicate, Deferred).'],
- ['Monitoring vs control','Monitoring compares actual vs plan; control takes corrective action.'],
- ['Metric vs measurement','Measurement = raw number; metric = relation of measurements (defects/KLOC).'],
- ['4 types of metrics','Project, Progress, Productivity, Release.'],
- ['Metrics program steps','Identify, Transform, Operational reqs, Analyse, Take action, Refine.'],
- ['Effort variance','(Actual − Revised estimate) ÷ Revised × 100.'],
- ['Schedule variance','(Actual days − Estimated days) ÷ Estimated × 100.'],
- ['Outstanding defects','Cumulative found − cumulative fixed.'],
- ['Weighted defects','5×extreme + 4×critical + 3×important + 2×minor + 1×cosmetic.'],
- ['Defect density','Defects ÷ KLOC.'],
- ['Defect removal rate','(Verification + testing defects) ÷ (those + customer defects) × 100.'],
- ['Defects per 100 hours','Defects ÷ testing hours × 100.'],
- ['Defects per 100 test cases','Defects ÷ test cases executed × 100.'],
- ['Test phase effectiveness','% of total defects found in each test phase.'],
- ['Closed defect distribution','Share closed as fixed, duplicate, not reproducible, as designed, deferred, won\'t fix.'],
- ['When to release (trend)','When cumulative found & fixed curves converge (outstanding ≈ 0).'],
- ['Perception: testers are adversaries — reply','Shared goal of quality; objective, non-personal reporting.']
+ ['Why are applications a "vital user interface"?','Data is only meaningful through the app that created it (views, native formats, metadata).'],
+ ['Types of hidden data','Metadata, embedded data, deleted/residual (unallocated, slack), temp/system, restricted/encrypted.'],
+ ['Privilege log','List of withheld privileged documents with reasons.'],
+ ['Not reasonably accessible ESI','Backup tapes, legacy systems — Rule 26(b)(2)(B), cost-shifting.'],
+ ['Proving integrity','Matching cryptographic hashes (SHA-256), signatures, audit trails, WORM, chain of custody.'],
+ ['Forensic acquisition steps','Legal authority → identify → write blocker → bit-stream image → hash/verify → document chain of custody → analyse copy.'],
+ ['ISF goals','Confidentiality, integrity, availability, accountability.'],
+ ['AAA','Authentication, authorisation, auditing.'],
+ ['Risk triad','Assets, threats, vulnerabilities.'],
+ ['Passive vs active attacks','Passive: eavesdrop (confidentiality). Active: modify, DoS, repudiation.'],
+ ['Vulnerability factors','Attack surface, attack vector, work factor.'],
+ ['Control types','Preventive, detective, corrective.'],
+ ['3 storage security domains','Application access, management access, backup/replication/archive.'],
+ ['Application access controls by layer','Host ACLs, network zoning, storage LUN masking (+ encryption).'],
+ ['Management access controls','RBAC, private mgmt network, SSH/HTTPS, MFA, audit logs.'],
+ ['Port binding','Limits which devices can attach to a switch port.'],
+ ['RBAC','Role-Based Access Control.'],
+ ['Kerberos order','TGT from AS → service ticket from TGS → present to server.'],
+ ['Cloud access-control controls','IAM least privilege, MFA, KMS encryption, private networks, audit logs.'],
+ ['Safe storage issues','Physical, media life, obsolescence, 3-2-1, keys, integrity checks, disposal.'],
+ ['Monitoring parameters','Accessibility, capacity, performance, security.'],
+ ['Storage allocation to a new server','RAID/pool → LUN → masking → zoning → host rescan → VG/LV → FS → mount.'],
+ ['SSH to cloud VM','Key pair, port 22 from my IP, chmod 400, ssh -i key.pem user@ip.'],
+ ['RSA SecurID','Two-factor authentication tokens.'],
+ ['VMware NSX','Micro-segmentation / distributed firewall for VMs.']
 ],
 quiz:[
- {q:'Naming and storage conventions for test artefacts are an example of:',o:['Internal standards','External standards','National standards','Customer standards'],a:0,why:'Internal standards: naming/storage, documentation, test coding, reporting.'},
- {q:'IEEE 829 is a(n):',o:['International standard for test documentation','Defect tracking tool','Internal coding standard','Metric'],a:0,why:'IEEE 829 defines test documents like plans, logs and reports.'},
- {q:'Which repository provides version and change control?',o:['SCM repository','TCDB','Defect repository','Test log'],a:0,why:'Software Configuration Management.'},
- {q:'Run history of each test case is stored in:',o:['TCDB','SCM','Release notes','Transmittal report'],a:0,why:'TCDB holds test case details, product x-ref, run history, defect x-ref.'},
- {q:'"Suspend testing if 50% of cases fail" is a:',o:['Suspension criterion','Exit criterion','Entry criterion','Deliverable'],a:0,why:'Suspension criteria define when to halt testing.'},
- {q:'Which is the FIRST step in creating a test plan?',o:['Product analysis','Establish deliverables','Plan environment','Define objectives'],a:0,why:'Understand the product, users and specs first.'},
- {q:'Version, location and approval of items released for testing are in the:',o:['Test item transmittal report','Test summary report','Test log','Incident report'],a:0,why:'It helps testers locate the correct test items.'},
- {q:'Input and output specifications for each test belong in the:',o:['Test case specification','Test design specification','Test procedure specification','Test policy'],a:0,why:'Procedure spec has steps; design spec has features & approach.'},
- {q:'A defect that fails retesting moves to:',o:['Reopened','Closed','Deferred','Rejected'],a:0,why:'Then back to Open for the developer.'},
- {q:'A defect to be fixed in a later release is marked:',o:['Deferred','Duplicate','Verified','New'],a:0,why:'Deferred = postponed.'},
- {q:'Monitoring test progress means:',o:['Comparing actual progress with the plan','Writing test cases','Fixing defects','Designing the architecture'],a:0,why:'Control is the corrective action that follows.'},
- {q:'Effort variance with revised estimate 50 PD and actual 60 PD is:',o:['+20%','−20%','+10%','+16.7%'],a:0,why:'(60 − 50)/50 × 100 = 20%.'},
- {q:'Schedule estimated 40 days, actual 36 days. Schedule variance:',o:['−10%','+10%','−11.1%','+4%'],a:0,why:'(36 − 40)/40 × 100 = −10% (ahead).'},
- {q:'Effort variance belongs to which metric type?',o:['Project','Progress','Productivity','Release'],a:0,why:'Project metrics measure adherence to plan.'},
- {q:'Defect find rate and outstanding defects are:',o:['Progress metrics','Project metrics','Productivity metrics','Code metrics'],a:0,why:'They show testing/product progress.'},
- {q:'50 defects in 200 testing hours = defects per 100 hours of:',o:['25','4','400','2.5'],a:0,why:'50/200 × 100 = 25.'},
- {q:'40 defects from 500 executed test cases = defects per 100 test cases of:',o:['8','12.5','0.8','80'],a:0,why:'40/500 × 100 = 8.'},
- {q:'Review 30, testing 90, customer 20 defects. Defect removal rate:',o:['85.7%','75%','66.7%','90%'],a:0,why:'120/140 × 100 = 85.7%.'},
- {q:'Open defects: 2 extreme, 1 critical, 0 important, 3 minor, 4 cosmetic. Weighted total?',o:['24','10','30','18'],a:0,why:'10 + 4 + 0 + 6 + 4 = 24.'},
- {q:'Which perception is a myth?',o:['Testing has no career path','Testing builds confidence','Testing provides information','Testing prevents defects'],a:0,why:'Organisations should provide clear career paths for testers.'},
- {q:'Agreed points like code freeze and build delivery between dev and test are called:',o:['Sync points','Checkpoints','Exit criteria','Milestone metrics'],a:0,why:'They integrate testing with the product release.'}
+ {p:'N25',no:13,q:'In a secured storage environment, RBAC is deployed to assign necessary privileges. RBAC refers to',o:['Rule based access control','Role based access control','Role based authentication control','Rule based authentication control'],a:1,why:'Permissions are attached to roles.'},
+ {p:'N25',no:14,q:'Which is NOT a goal of the information security framework?',o:['Confidentiality','Accountability','Scalability','Integrity'],a:2,why:'Goals are CIA + accountability.'},
+ {p:'N25',no:15,q:'A data modification attack poses a threat to',o:['Data storage','Data scalability','Data confidentiality','Data integrity'],a:3,why:'Modification = unauthorised change = integrity.'},
+ {p:'N25',no:16,q:'"Limited devices that can attach to a particular switch port" refers to',o:['Port lockout','Port binding','Port lockdown','Port persistent'],a:1,why:'Port binding ties allowed WWNs to a port; lockdown restricts port type, lockout disables after failed logins.'},
+ {p:'M26',no:16,q:'There are endless rules and regulations in this area of storage technology.',o:['Data protection','Data storage management','Database management','Metadata management'],a:0,why:'Data protection is heavily regulated (privacy, retention).'},
+ {p:'J25',no:4,q:'This ensures adherence to government regulations on the integrity, accessibility and retention of important data.',o:['HIPAA','Data encryption','Data compliance','SOX'],a:2,why:'Compliance is the general practice; HIPAA/SOX are specific laws.'},
+ {p:'N24',no:13,q:'While creating a Linux instance in a public cloud, generating a private key allows',o:['Encryption of the root directory','Automatic scaling','Secure access to the instance via SSH','Management of backups'],a:2,why:'Key-pair authentication for SSH.'},
+ {p:'N24',no:14,q:'What is the use of VMware security products?',o:['Creating Linux instances','Virtual machine protection and management','Generating encryption keys','Monitoring network traffic in data centres'],a:1,why:'They protect and manage VMs (encryption, segmentation).'},
+ {p:'N24',no:15,q:'RSA, as a security product, is widely used for',o:['Managing bandwidth','Creating VMs','Managing cloud storage','Encrypting and decrypting sensitive information'],a:3,why:'RSA = public-key cryptography (and RSA SecurID authentication).'},
+ {p:'N24',no:16,q:'Critical aspect of proving data ownership and integrity?',o:['Cryptographic hash functions','Backing up to multiple locations','Symmetric encryption','Using cloud storage'],a:0,why:'Matching hashes prove data is unchanged.'},
+ {q:'Which domain covers replication of data to a DR site?',o:['Application access','Management access','Backup, replication and archive','Physical access'],a:2,why:'BURA domain.'},
+ {q:'An open, unused switch port is part of the',o:['Asset','Attack surface','Work factor','Threat'],a:1,why:'Every reachable interface adds to the attack surface.'},
+ {q:'Repudiation attacks mainly threaten',o:['Confidentiality','Integrity','Availability','Accountability'],a:3,why:'Denying an action happened defeats accountability.'},
+ {q:'LUN masking is configured on the',o:['Host HBA','FC switch','Storage array','Backup server'],a:2,why:'Zoning is on the switch; masking is on the array.'},
+ {q:'Which device lets an investigator read a drive without changing it?',o:['Write blocker','Hub','Degausser','NIC'],a:0,why:'Write blockers prevent any write to evidence.'},
+ {q:'Which is a detective control?',o:['Encryption','Intrusion detection system','Backup','Firewall rule'],a:1,why:'IDS detects attacks; encryption/firewall prevent; backup corrects.'},
+ {q:'Which monitoring parameter tracks failed admin logins?',o:['Accessibility','Capacity','Performance','Security'],a:3,why:'Security monitoring.'}
 ],
-revision:`
-<div class="two"><div>
-<h3>Management</h3><ul>
-<li>Standards: internal NDCR (naming/storage, docs, test coding, reporting); external CNI (customer, national, international — IEEE 829, ISO 29119).</li>
-<li>Infrastructure TDS: TCDB, Defect repository, SCM (version + change control).</li>
-<li>People: hire, motivate, retain (career path), team-build. Perceptions: not challenging, no career, why me, adversaries, at the end, no ownership, destructive.</li>
-<li>Team together: one product team, sync points, joint triage, data not blame.</li></ul>
-<h3>Plan</h3><ul>
-<li>Components: scope, schedule, resources, tools, defect mgmt, risk mgmt, exit parameters.</li>
-<li>8 steps: Product analysis, Design strategy, Define objectives, Establish criteria (suspension/exit), Plan resources, Setup environment, Determine schedule, Establish deliverables.</li>
-<li>Attachments: design spec, case spec, procedure spec. Transmittal report: version, location, status, approval.</li>
-<li>Deliverables: before (plan, design), during (scripts, data, logs), after (results, release notes, defect report).</li></ul>
-</div><div>
-<h3>Track & control</h3><ul>
-<li>Life cycle: New → Assigned → Open → Fixed → Retest → Verified → Closed (+ Reopened, Rejected, Duplicate, Deferred).</li>
-<li>Monitor: preparation, execution, defects, coverage, effort, environment. Control: reprioritise, resources, schedule/scope, suspend, escalate.</li>
-<li>Summary report: summary, variances, comprehensiveness, results, evaluation, activities, recommendation.</li></ul>
-<h3>Metrics — PPPR</h3>
-<p class="formula">Effort/Schedule variance = (Actual − Plan) ÷ Plan × 100</p>
-<p class="formula">Defect density = defects ÷ KLOC</p>
-<p class="formula">Defect removal rate = (verif + test) ÷ (verif + test + customer) × 100</p>
-<p class="formula">Weighted = 5E + 4C + 3I + 2M + 1Cos</p>
-<p class="formula">Defects/100 hrs = D ÷ hrs × 100 · TCs exec/100 hrs = TC ÷ hrs × 100</p>
-<p class="formula">Defects/100 TCs = D ÷ TC × 100 · Defects/100 failed = D ÷ failed × 100</p>
-<p>Outstanding = cum. found − cum. fixed; release when they converge.</p>
-</div></div>`
+revision:`<h3>Must-remember</h3><ul>
+<li><b>Evidence chain:</b> app = interface · hidden data (metadata, embedded, deleted, temp, restricted) · privileged/sensitive/inaccessible · integrity by hash + chain of custody · forensic: authority → write blocker → image → hash → document.</li>
+<li><b>ISF:</b> C, I, A + Accountability via AAA.</li>
+<li><b>Risk triad:</b> assets · threats (passive/active) · vulnerabilities (surface, vector, work factor) · controls P/D/C.</li>
+<li><b>Domains:</b> application (ACL, zoning, masking, encryption) · management (RBAC, private LAN, SSH, audit) · BURA (encrypt media/links, authenticate sites).</li>
+<li><b>Access control:</b> identify, authenticate, authorise, account; Kerberos TGT; cloud IAM + KMS + MFA + logs.</li>
+<li><b>Monitoring:</b> accessibility, capacity, performance, security on hosts, network, storage; allocation steps; SSH key lab; RSA SecurID; VMware NSX/encryption.</li></ul>`
 });
-})();

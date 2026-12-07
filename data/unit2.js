@@ -1,482 +1,425 @@
-(function(){
-const cfgLoop = D.graph({w:640,h:450,label:'CFG of loop classification',nodes:[
-  {id:'N1',x:300,y:30,label:'N1',f:6},{id:'N2',x:300,y:105,label:'N2',f:1},{id:'N3',x:300,y:180,label:'N3',f:1},
-  {id:'N5',x:205,y:260,label:'N5',f:3},{id:'N4',x:430,y:260,label:'N4',f:1},{id:'N6',x:360,y:340,label:'N6',f:3},{id:'N7',x:520,y:340,label:'N7',f:3},
-  {id:'N8',x:300,y:415,label:'N8',f:2},{id:'N9',x:560,y:105,label:'N9',f:5}],
-  edges:[['N1','N2'],['N2','N3','T',{lx:-12,ly:0}],['N2','N9','F'],['N3','N5','T'],['N3','N4','F'],['N4','N6','T'],['N4','N7','F'],['N5','N8'],['N6','N8'],['N7','N8'],['N8','N2','loop-back',{bend:-380,dash:true}]],
-  notes:[{x:20,y:30,t:'N1 i=0 · N2 i<n? · N3 arr[i]<0? · N4 arr[i]==0? · N5 neg++ · N6 zero++ · N7 pos++ · N8 i++ · N9 return pos',anchor:'start',max:34,size:11},
-         {x:520,y:420,t:'E = 11, N = 9 → V(G) = 11 − 9 + 2 = 4',bold:true,color:'var(--accent)',max:24}]});
-const cfgGrade = D.graph({w:560,h:400,label:'CFG of grade function',nodes:[
-  {id:'1',x:120,y:40,label:'1',f:1},{id:'2',x:300,y:40,label:'2',f:3},{id:'3',x:120,y:130,label:'3',f:1},{id:'4',x:300,y:130,label:'4',f:3},
-  {id:'5',x:120,y:220,label:'5',f:1},{id:'6',x:300,y:220,label:'6',f:3},{id:'7',x:120,y:310,label:'7',f:3},{id:'8',x:450,y:310,label:'8',f:5}],
-  edges:[['1','2','T'],['1','3','F',{lx:-14,ly:0}],['3','4','T'],['3','5','F',{lx:-14,ly:0}],['5','6','T'],['5','7','F',{lx:-14,ly:0}],['2','8'],['4','8'],['6','8'],['7','8']],
-  notes:[{x:20,y:375,t:'1: marks≥90?  2: return A  3: ≥75?  4: return B  5: ≥60?  6: return C  7: return F  8: exit',anchor:'start',max:90,size:11.5},
-         {x:450,y:110,t:'P = 3 decisions → V(G) = 3 + 1 = 4',bold:true,color:'var(--accent)',max:20},{x:450,y:170,t:'E = 10, N = 8 → 10 − 8 + 2 = 4',max:20,size:12}]});
-const cfgNested = D.graph({w:560,h:330,label:'CFG of nested if',nodes:[
-  {id:'1',x:250,y:35,label:'1',f:1},{id:'2',x:150,y:120,label:'2',f:1},{id:'5',x:380,y:120,label:'5',f:3},
-  {id:'3',x:80,y:205,label:'3',f:3},{id:'4',x:220,y:205,label:'4',f:3},{id:'6',x:250,y:290,label:'6',f:5}],
-  edges:[['1','2','T'],['1','5','F'],['2','3','T'],['2','4','F'],['3','6'],['4','6'],['5','6']],
-  notes:[{x:470,y:40,t:'1: a>10?  2: b>20?  3: print A  4: print B  5: print C  6: end',max:22,size:11.5},
-         {x:460,y:250,t:'E=7, N=6 → V(G)=7−6+2=3 · Regions = 3',bold:true,color:'var(--accent)',max:18}]});
-const cfgIf = D.graph({w:460,h:300,label:'CFG if-else',nodes:[
-  {id:'S',x:200,y:25,shape:'rect',w:80,h:30,label:'Start',f:6},{id:'D',x:200,y:95,shape:'diamond',w:110,h:56,label:'x > 0 ?',f:1},
-  {id:'A',x:100,y:175,shape:'rect',w:90,h:34,label:'y = 1',f:3},{id:'B',x:300,y:175,shape:'rect',w:90,h:34,label:'y = −1',f:3},
-  {id:'P',x:200,y:235,shape:'rect',w:90,h:32,label:'print(y)',f:2},{id:'E',x:200,y:285,shape:'rect',w:70,h:26,label:'End',f:6}],
-  edges:[['S','D'],['D','A','Yes'],['D','B','No'],['A','P'],['B','P'],['P','E']],
-  notes:[{x:400,y:40,t:'Predicate node = diamond',max:14,size:11}]});
-const ceg = D.graph({w:640,h:340,label:'Cause-effect graph',nodes:[
-  {id:'C1',x:70,y:60,label:'C1',f:2},{id:'C2',x:70,y:170,label:'C2',f:2},{id:'C3',x:70,y:280,label:'C3',f:2},
-  {id:'A1',x:330,y:180,label:'∧',f:6,r:18},{id:'O1',x:250,y:280,label:'∨',f:6,r:18},{id:'A2',x:420,y:280,label:'∧',f:6,r:18},
-  {id:'E2',x:560,y:60,shape:'rect',w:120,h:40,label:'E2 Age reject',f:5},{id:'E1',x:560,y:180,shape:'rect',w:120,h:40,label:'E1 Approve',f:3},{id:'E3',x:560,y:280,shape:'rect',w:120,h:52,label:'E3 Financial reject',f:5}],
-  edges:[['C1','E2','~ (NOT)'],['C1','A1'],['C2','A1'],['C3','A1'],['A1','E1'],['C2','O1','~'],['C3','O1','~',{ly:12}],['O1','A2'],['C1','A2'],['A2','E3']],
-  notes:[{x:10,y:328,t:'C1: Age 21–60 · C2: Income ≥ 25,000 · C3: Credit ≥ 650 · ∧ = AND, ∨ = OR, ~ = NOT',max:100,size:11.5,anchor:'start'}]});
-SVV.units.push({
-n:2, short:'Test Case Design', color:'var(--u2)',
-title:'Test Case Design Strategies',
-blurb:'White-box (reviews, static analysis, CFGs, coverage, cyclomatic complexity, basis paths, adequacy) and black-box (requirements-based, random, ECP, BVA, cause-effect graphs, decision tables).',
-map: D.tree('Unit 2 — Test Case Design',[
-  {t:'White box: static',leaves:['Peer review','Walkthrough','Inspection','Comparative analysis','Static analysis tools']},
-  {t:'White box: structural',leaves:['CFG & coverage','Cyclomatic complexity','Basis paths','Adequacy criteria']},
-  {t:'Black box',leaves:['Requirements-based','Random','ECP','BVA','Cause-effect + decision table']}],{cw:200,gap:18}),
+/* Unit 2 — Introduction to SAN, IP SAN and CAS (storage networking) */
+ISM.units.push({
+n:2, short:'SAN, IP SAN, NAS & CAS', color:'var(--u2)',
+title:'Storage Networking: SAN, IP SAN, NAS, Object & Unified Storage',
+blurb:'Fibre Channel SAN (components, connectivity, architecture), IP SAN with iSCSI, FCIP and FCoE, NAS (components, I/O, implementations, protocols), object-based storage, CAS and unified storage, plus the lab scenarios.',
+big:{
+ line:'Unit 2 is really one question asked many ways: <b>how does a server reach shared storage over a network?</b> There are only three answers — blocks over a special network (FC SAN), blocks over ordinary IP/Ethernet (IP SAN, FCoE), or files/objects over IP (NAS, object/CAS). Learn the three columns and every topic slots in.',
+ groups:[
+  {name:'Blocks over Fibre Channel (FC SAN)', idea:'A dedicated, very fast, lossless network. Learn its parts, its 3 ways to connect (point-to-point, loop, fabric), and its protocol stack/addressing.', topics:['san-intro','fc-components','fc-connectivity','fc-architecture']},
+  {name:'Blocks over IP / Ethernet', idea:'Same SCSI block commands, carried over TCP/IP (iSCSI), FC tunnelled over IP between sites (FCIP), or FC frames inside Ethernet (FCoE). Cheaper, uses existing network skills.', topics:['ip-san','fcip-fcoe']},
+  {name:'Files and objects', idea:'NAS shares whole files by name (NFS/CIFS). Object storage/CAS stores data + metadata under a unique ID, ideal for fixed content. Unified storage puts block, file and object in one box.', topics:['nas','object-cas']},
+  {name:'Lab scenarios (T5–T7)', idea:'Apply the above: a college mini-NAS, a SAN in a mixed (heterogeneous) data centre, and configuring/tracing FC and iSCSI.', topics:['case-labs']}
+ ],
+ overlaps:[
+  {ids:['san-intro','fc-architecture'], note:'"FC overview" and "FC architecture" repeat each other. <b>Overview</b> = what FC is and why SAN replaced DAS. <b>Architecture</b> = the FC-0…FC-4 layers, ports, addressing, WWN, frames, zoning.'},
+  {ids:['fc-components','ip-san'], note:'May 2026 asked "components of FC in an iSCSI environment". The link is the <b>iSCSI gateway (bridged iSCSI)</b>: iSCSI hosts on Ethernet reach FC storage through a gateway that has both Ethernet and FC ports.'},
+  {ids:['ip-san','fcip-fcoe'], note:'Three similar names. <b>iSCSI</b>: SCSI over TCP/IP (host to storage). <b>FCIP</b>: FC frames tunnelled over IP to join two FC SANs far apart. <b>FCoE</b>: FC frames directly in Ethernet frames (no TCP/IP) inside one data centre.'},
+  {ids:['nas','fc-components'], note:'<b>Gateway NAS</b> has no disks of its own; it uses storage from an FC SAN. So NAS and SAN are not rivals — they often run together.'},
+  {ids:['object-cas','nas'], note:'Unified storage = NAS (file) + SAN (block) + object in one array. CAS is a special kind of object storage for fixed content (content address = hash of the data).'},
+  {ids:['nas','case-labs'], note:'NAS vs SAN comparison (Nov 2024) and the college mini-NAS case (May 2026 Part C) both test the same table: access type, protocol, network, cost, use.'}
+ ]},
+map: D.tree('Unit 2 — Storage networking',[
+  {t:'FC SAN',leaves:['SAN & evolution','Components','P2P / FC-AL / FC-SW','FC stack, WWN, zoning']},
+  {t:'IP SAN',leaves:['iSCSI native/bridged','iSCSI names, CHAP','FCIP','FCoE']},
+  {t:'File & object',leaves:['NAS vs server','NAS I/O, protocols','Object / CAS','Unified storage']},
+  {t:'Labs T5–T7',leaves:['College mini-NAS','Heterogeneous SAN','Trace FC & iSCSI']}
+]),
 topics:[
 /* ------------------------------------------------------------------ */
-{id:'design-strategies', title:'Introduction to Test Case Design Strategies',
- sum:'Why we need test design, and the white-box vs black-box families.',
- body:`
-<h3>Why test case design?</h3>
-<p>A system has many possible inputs, many execution paths and conditions, and limited testing time — <b>we cannot test everything</b>. Test case design turns knowledge of the software (its code or its specification) into a <b>finite, manageable set of test cases</b> that gives confidence and reveals defects economically. It helps us select effective tests, detect defects systematically, achieve better coverage and reduce wasted effort.</p>
-<h3>Two broad families</h3>
-<table><tr><th></th><th>White-box (structural / glass-box)</th><th>Black-box (functional)</th></tr>
-<tr><td>Based on</td><td>Internal structure: code, conditions, loops, paths</td><td>Requirements / specification only</td></tr>
-<tr><td>Question</td><td><b>How</b> does the software work? Has every part of the logic been exercised?</td><td><b>What</b> should it do? Does it handle all valid and invalid inputs?</td></tr>
-<tr><td>Tester needs</td><td>Access to and knowledge of code</td><td>No code knowledge</td></tr>
-<tr><td>Techniques</td><td>Reviews, inspection, walkthrough, static analysis, coverage, CFG, cyclomatic complexity, basis-path</td><td>Requirements-based, random, ECP, BVA, cause-effect graphing, decision tables</td></tr>
-<tr><td>Misses</td><td>Missing features (code that doesn't exist has no path)</td><td>Wrong code that happens to pass chosen inputs</td></tr>
-<tr><td>Typical level</td><td>Unit, early lifecycle</td><td>System, acceptance</td></tr></table>
-<p>Neither subsumes the other, so practical strategies <b>combine both</b> — static/structural checks early, then requirement-driven design as the spec stabilises. <b>Grey-box</b> testing mixes them: test as a black box but "peek" at the internals.</p>
-<p><i>White-box example:</i> <code>if marks &gt;= 50: "Pass" else "Fail"</code> — the tester knows there are two branches and writes a test for each.</p>`,
- mn:[{hook:'White box = "HOW"; Black box = "WHAT"', text:'White box: you can see <b>inside</b> (glass) → test the <b>code paths</b>. Black box: closed box → test <b>Input → Software → Expected Output</b>.'}],
- dg:D.compare({title:'White box (structural)',items:['Source code → logic/conditions → execution paths','Needs code knowledge','Reviews, static analysis, coverage, CFG, V(G), basis paths','Misses missing features']},{title:'Black box (functional)',items:['Input → software → expected output','Needs only the specification','Requirements-based, random, ECP, BVA, cause-effect, decision tables','Misses untested internal logic']},{mid:'+'}),
+{id:'san-intro', title:'Storage Networking, SAN and its Evolution (FC Overview)',
+ sum:'Why DAS was not enough, what a SAN is, Fibre Channel overview and how SANs evolved from FC-AL islands to enterprise fabrics.',
+ syl:'Storage networking technologies — SAN, FC SAN',
+ imp:'H', why:'Jul 2025 Q22b (overview of FC and its working in SAN), Nov 2024 Q22a (NAS vs SAN) and MCQs on SAN block I/O and FC use.',
+ L:{
+  simple:'A <b>Storage Area Network (SAN)</b> is a separate, high-speed network that connects many servers to shared storage arrays. Servers see the storage as if it were their own local disk (<b>block-level</b> access). <b>Fibre Channel (FC)</b> is the most common technology used to build it.',
+  terms:[['Block I/O','The server reads/writes raw blocks (like "block 9032") and runs its own file system on top.'],['Fibre Channel','A high-speed serial networking technology (up to 16 Gbps+ per link in your notes) built for storage: low latency and lossless.'],['Fabric','A network of FC switches that behaves as one logical switch.'],['Consolidation','Bringing many small storage islands into one shared, centrally managed pool.']],
+  analogy:'DAS is like every app storing data in its own private <code>filesDir</code>. A SAN is like a private <b>high-speed internal network of shared drives</b> only the servers use — each server mounts its LUN and treats it as a local disk, just faster and centrally managed.',
+  keys:[
+   '<b>Why SAN:</b> DAS creates islands of storage, poor utilisation, limited distance and scalability, separate management.',
+   '<b>SAN benefits:</b> consolidation and sharing, high performance (block I/O over FC), scalability, centralised management and backup, higher availability (multiple paths), long distances.',
+   '<b>FC overview:</b> developed by the ANSI T11 committee; serial, high bandwidth, low latency, can run over copper or optical fibre; carries SCSI commands (FCP).',
+   '<b>Evolution of SANs:</b> FC hub + arbitrated loop (small, shared bandwidth) → switched fabric (each node gets full bandwidth) → enterprise SAN with directors, many switches, ISLs, long-distance links → convergence with IP (iSCSI, FCIP, FCoE).',
+   '<b>Who sees what:</b> the OS sees a SAN LUN as a local disk and formats it; this is why SAN I/O is called <b>block I/O</b>.',
+   '<b>SAN vs NAS in one line:</b> SAN = blocks over a dedicated storage network; NAS = files over the existing LAN.'
+  ],
+  more:`<table><tr><th></th><th>SAN</th><th>NAS</th></tr>
+<tr><td>Access</td><td>Block</td><td>File</td></tr>
+<tr><td>Protocol</td><td>FC (FCP), iSCSI, FCoE</td><td>NFS, CIFS/SMB</td></tr>
+<tr><td>Network</td><td>Dedicated FC fabric (or IP SAN)</td><td>Existing Ethernet LAN</td></tr>
+<tr><td>Host needs</td><td>HBA (FC) or iSCSI initiator</td><td>Normal NIC</td></tr>
+<tr><td>File system</td><td>On the host</td><td>On the NAS device</td></tr>
+<tr><td>Cost / skills</td><td>Higher cost, FC skills</td><td>Lower cost, easy to deploy</td></tr>
+<tr><td>Best for</td><td>Databases, mission-critical, high IOPS</td><td>File sharing, home directories, mid-size firms</td></tr></table>`,
+  formula:[],
+  mn:'SAN benefits <b>"C-SPACE"</b>: <b>C</b>onsolidation, <b>S</b>calability, <b>P</b>erformance, <b>A</b>vailability, <b>C</b>entral management, <b>E</b>xtended distance.',
+  two:'A SAN is a dedicated high-speed network of servers and shared storage devices that provides block-level access. Fibre Channel SAN uses FC switches/directors and HBAs to carry SCSI commands with high bandwidth and low latency, solving DAS problems of islands of storage, poor utilisation and limited scalability.',
+  long:[['Limits of DAS','islands, utilisation, distance, management'],['Definition of SAN + diagram','servers → FC fabric → storage arrays'],['Fibre Channel overview','T11 standard, serial, copper/optical, FCP carries SCSI'],['Evolution','FC-AL hub → switched fabric → enterprise SAN → IP convergence'],['Benefits','C-SPACE'],['SAN vs NAS table (if asked)','access, protocol, network, cost, use']],
+  mistakes:[['"SAN is a type of storage device"','A SAN is a <b>network</b> (plus its storage), not a box.'],['Swapping SAN and NAS','SAN = block, NAS = file. Reverse the letters: NAS → "Name-based (file) Access".'],['"FC = fibre optic cable only"','FC is a protocol; it can run on copper too.']],
+  check:[['I/O requests to disk storage on a SAN are called?','Block I/Os (May 2026, Jul 2025 MCQ).'],['In the SAN model, the OS views storage as?','SCSI disks (May 2025 MCQ).'],['Primary objective of a SAN?','Provide high-speed networked storage to multiple servers (Nov 2024 MCQ).']]
+ },
+ dg:[{svg:D.graph({w:720,h:260,label:'FC SAN',nodes:[
+   {id:'s1',x:90,y:50,shape:'rect',w:120,h:40,label:'Server 1 (HBA)',f:1},{id:'s2',x:90,y:130,shape:'rect',w:120,h:40,label:'Server 2 (HBA)',f:1},{id:'s3',x:90,y:210,shape:'rect',w:120,h:40,label:'Server 3 (HBA)',f:1},
+   {id:'f',x:340,y:130,shape:'rect',w:150,h:110,label:'FC fabric (switches / directors)',f:2,bold:true},
+   {id:'a',x:600,y:90,shape:'rect',w:150,h:56,label:'Storage array (LUNs)',f:3},{id:'t',x:600,y:190,shape:'rect',w:150,h:46,label:'Tape library',f:6},
+   {id:'l',x:340,y:20,shape:'rect',w:200,h:28,label:'Clients on LAN (Ethernet)',f:5}],
+  edges:[['s1','f','',{noarrow:true}],['s2','f','',{noarrow:true}],['s3','f','',{noarrow:true}],['f','a','',{noarrow:true}],['f','t','',{noarrow:true}],['l','s1','',{dash:true,noarrow:true}]]}),cap:'FC SAN: servers reach shared storage over a dedicated fabric'}],
  qs:[
-  {q:'Why is test case design needed? Compare white-box and black-box strategies.', m:'Long', a:`<p>Inputs, paths and conditions are too many to test exhaustively in limited time, so design techniques select a small effective set that maximises coverage and defect detection.</p><table><tr><th>White box</th><th>Black box</th></tr><tr><td>Internal structure (code)</td><td>Specification only</td></tr><tr><td>"How it works"</td><td>"What it should do"</td></tr><tr><td>Reviews, static analysis, coverage, CFG, cyclomatic, basis path</td><td>Requirements-based, random, ECP, BVA, cause-effect, decision tables</td></tr><tr><td>Misses missing features</td><td>Misses wrongly implemented logic passing chosen inputs</td></tr></table><p>Both are combined in practice.</p>`},
-  {q:'What is grey-box testing?', m:'Short', a:`<p>A mix of black and white box: test the software as a black box but supplement it by peeking at internals (e.g. HTML source, database, design). Common for web applications and OO systems.</p>`}
+  {q:'Extend the overview of Fibre Channel and its working in a SAN.', m:'8 marks', a:`<p>FC overview (T11, serial, high bandwidth, low latency, copper/fibre, FCP carries SCSI) → SAN definition and diagram → components (node ports/HBA, cables & connectors, switches/directors, management software) → connectivity (P2P, FC-AL, FC-SW) → working: host issues SCSI command → HBA wraps it in FC frames (FC-4 maps SCSI to FC) → fabric routes by 24-bit FC address → array port receives, array serves the LUN → response returns. Mention fabric login, name server and zoning.</p>`},
+  {q:'Discuss the advantages and disadvantages of NAS versus SAN in a mid-sized enterprise.', m:'8 marks', a:`<p>Comparison table (access, protocol, network, host needs, cost, performance, management). NAS pros: cheap, uses LAN, easy file sharing, simple management; cons: LAN congestion, lower performance for databases, file-level only. SAN pros: performance, block access for DBs, scalability, availability; cons: cost, FC skills, separate network. Recommendation for mid-size: NAS for shared files, IP SAN (iSCSI) for databases, or a unified array giving both.</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'reviews', title:'Peer Reviews, Walkthroughs & Inspections',
- sum:'Static review techniques, ordered by formality, with Fagan inspection roles.',
- body:`
-<p>Before a test is executed, defects can be found just by <b>reading</b> the artefact — <b>static testing</b>. The three classic review techniques differ in <b>formality</b>, roles and rigour of entry/exit criteria.</p>
-<h3>Peer review</h3>
-<p>One or more colleagues examine a developer's code/document to find defects — the <b>most informal</b> review: no fixed process, roles or checklist. Cheap and fast, but rigour depends on the reviewer. Focus: logic errors, coding mistakes, maintainability, standards.</p>
-<p><i>Example:</i> developer writes <code>if age &gt; 18: allow()</code>; reviewer asks "should an 18-year-old be allowed?" — the requirement says age ≥ 18, so the defect is found before execution.</p>
-<h3>Walkthrough</h3>
-<p>The <b>author leads</b> colleagues through the artefact step by step. Semi-formal (agenda, loose roles). Main value is <b>educational</b> — shared understanding — plus defect detection.</p>
-<p><i>Example:</i> developer explains login: check username → password → database → login. A team member asks "What happens if the database is unavailable?" — revealing a missing requirement.</p>
-<h3>Inspection</h3>
-<p>The <b>most formal</b> review (Fagan's process): a trained <b>moderator</b> plans and chairs, the <b>author</b> provides the work, a <b>reader</b> paraphrases the logic, <b>inspectors/reviewers</b> log defects against a <b>checklist</b>, and a <b>scribe/recorder</b> records findings. Measurable entry/exit criteria and defect logs make it the most effective — and most expensive — review. Artefacts: code, design documents, requirements.</p>
-<p><b>Inspection process:</b> Planning/Prepare → Overview → Individual preparation → Inspection meeting (identify defects) → Record defects → Rework (correct) → Follow-up.</p>
-<table><tr><th>Attribute</th><th>Peer review</th><th>Walkthrough</th><th>Inspection</th></tr>
-<tr><td>Formality</td><td>Low</td><td>Medium</td><td>High</td></tr>
-<tr><td>Led by</td><td>Any reviewer</td><td>Author</td><td>Trained moderator</td></tr>
-<tr><td>Defined roles</td><td>No</td><td>Loosely</td><td>Yes (moderator, author, reader, inspector, scribe)</td></tr>
-<tr><td>Checklist</td><td>Rarely</td><td>Sometimes</td><td>Always</td></tr>
-<tr><td>Primary goal</td><td>Quick sanity check</td><td>Shared understanding + defects</td><td>Rigorous defect removal, metrics</td></tr></table>
-<p>Reviews find defects before compilation/execution, so they are among the <b>most cost-effective</b> defect-removal activities — an inspection of a design document catches errors long before they become field failures.</p>`,
- mn:[{hook:'Formality ladder: "Pal → Walk → Interrogation"', text:'<b>P</b>eer review (a pal glances) → <b>W</b>alkthrough (author walks you through) → <b>I</b>nspection (formal interrogation with checklist). Alphabetical too: P, W, I = increasing formality? Remember <b>"PWI = Please Walk In"</b>.'},
-     {hook:'Inspection roles: "MARIS"', letters:[['M','Moderator (chairs)'],['A','Author'],['R','Reader (paraphrases)'],['I','Inspectors/reviewers'],['S','Scribe/recorder']], text:''},
-     {hook:'Inspection steps: "Please Inspect, Identify, Record, Correct, Follow-up"', text:'Prepare → Inspect → Identify defects → Record → Correct → Follow-up.'}],
- dg:[{svg:D.flow(['Prepare / Plan','Inspect (meeting)','Identify defects','Record defects','Correct (rework)','Follow-up'],{cols:3,bw:170,title:'Inspection process'}),cap:'Inspection process (slides)'},
-     {svg:D.layers([['Peer review — informal, any colleague'],['Walkthrough — author leads, semi-formal'],['Inspection — moderator, checklist, roles, metrics']].map(x=>x[0]),{W:560}),cap:'Increasing formality, cost and rigour from top to bottom'}],
+{id:'fc-components', title:'Components of an FC SAN',
+ sum:'Node ports (HBA), cables (multimode vs single-mode fibre) and connectors, interconnect devices (hubs, switches, directors) and SAN management software.',
+ syl:'FC SAN components',
+ imp:'M', why:'Part of Jul 2025 Q22b and May 2026 Q22b; MCQs on modal dispersion (MMF) and hubs.',
+ L:{
+  simple:'An FC SAN is built from four kinds of parts: <b>node ports</b> (on servers, arrays, tape libraries), <b>cables and connectors</b> (optical fibre mostly), <b>interconnect devices</b> (hubs, switches, directors) and <b>SAN management software</b>.',
+  terms:[['Node','Any end device in an FC SAN: host, storage array, tape library.'],['N_Port','A node port, e.g. the port on a host HBA.'],['Multimode fibre (MMF)','Thicker core, many light rays (modes); cheaper; short distance (up to ~500 m) because of modal dispersion.'],['Single-mode fibre (SMF)','Very thin core, one light ray; long distance (up to ~10 km+); costlier.'],['Modal dispersion','Light rays in MMF take different paths and arrive at different times, blurring the signal over distance.'],['Director','A large, highly available, high-port-count switch with redundant parts.']],
+  analogy:'Building a SAN is like setting up a <b>home Wi-Fi mesh for storage</b>: the HBAs are each device\'s network chip (node ports); fibre cables are the links; switches/directors are the routers (a director is the big enterprise router with two of everything); the SAN management software is the router\'s admin app.',
+  keys:[
+   '<b>Node ports:</b> each node has one or more ports; an HBA in the host gives N_Ports. Each port has a transmit (Tx) and receive (Rx) link.',
+   '<b>Cables:</b> copper for short distances; optical fibre for most links. <b>MMF</b> — multiple modes, modal dispersion, short range (cheaper). <b>SMF</b> — single mode, small core (~7–11 µm), long range, costlier.',
+   '<b>Connectors:</b> Standard Connector (SC), Lucent Connector (LC — small, common today), Straight Tip (ST — bayonet style, for patch panels).',
+   '<b>Interconnect devices:</b> <b>hubs</b> (used in FC-AL, shared bandwidth, obsolete), <b>switches</b> (each port gets dedicated bandwidth, fabric), <b>directors</b> (high port count, redundant fans/power/controllers, higher fault tolerance).',
+   '<b>SAN management software:</b> manages HBAs, switches and arrays from one console; does zoning, monitoring, alerts, provisioning.'
+  ],
+  formula:[],
+  mn:'Components <b>"N-C-I-S" = "Nice Cables In Switches"</b>: <b>N</b>ode ports, <b>C</b>ables/connectors, <b>I</b>nterconnects (hub, switch, director), <b>S</b>oftware. Fibre: <b>"Multi = Mess (dispersion), Single = Straight (long)"</b>.',
+  two:'FC SAN components are node ports (on HBAs, arrays and tape libraries), cables and connectors (multimode fibre for short distance, single-mode for long distance; SC, LC, ST connectors), interconnect devices (hubs, switches, directors) and SAN management software for zoning, monitoring and provisioning.',
+  long:[['Node ports','N_Port on HBA/array/tape; Tx and Rx'],['Cables','MMF vs SMF table, modal dispersion'],['Connectors','SC, LC, ST'],['Interconnect devices','hub vs switch vs director'],['Management software','zoning, monitoring'],['Diagram','host HBA → cable → switch/director → array port']],
+  mistakes:[['Modal dispersion in single-mode fibre','It happens in <b>multimode</b> fibre (Nov 2025 MCQ).'],['Hubs in a fabric','Hubs belong to arbitrated loops; fabrics use switches/directors.']],
+  check:[['Modal dispersion occurs in?','Multimode fibre.'],['Difference between a switch and a director?','A director has more ports and redundant components (higher availability).'],['Which connector is small and most common today?','LC (Lucent Connector).']]
+ },
+ dg:[{svg:D.tree('FC SAN components',[{t:'Node ports',leaves:['Host HBA (N_Port)','Array ports','Tape library']},{t:'Cables',leaves:['MMF: short, dispersion','SMF: long, costly','Copper: very short']},{t:'Connectors',leaves:['SC','LC','ST']},{t:'Interconnects',leaves:['Hub (FC-AL)','Switch','Director']},{t:'Mgmt software',leaves:['Zoning','Monitoring','Provisioning']}]),cap:'Components of an FC SAN'}],
  qs:[
-  {q:'Compare peer review, walkthrough and inspection.', m:'Long', a:`<table><tr><th></th><th>Peer review</th><th>Walkthrough</th><th>Inspection</th></tr><tr><td>Formality</td><td>Low</td><td>Medium</td><td>High</td></tr><tr><td>Led by</td><td>Any reviewer</td><td>Author</td><td>Moderator</td></tr><tr><td>Roles</td><td>None</td><td>Loose</td><td>Moderator, author, reader, inspector, scribe</td></tr><tr><td>Checklist</td><td>Rarely</td><td>Sometimes</td><td>Always</td></tr><tr><td>Goal</td><td>Quick check</td><td>Understanding + defects</td><td>Rigorous defect removal, metrics</td></tr></table><p>Examples: reviewer spots <code>age&gt;18</code> vs ≥18; walkthrough reveals "DB unavailable?" scenario; inspection logs defects against checklist with follow-up.</p>`},
-  {q:'Explain the inspection process and the roles involved.', m:'Long', a:`<p>Roles: <b>Moderator</b> (plans, chairs, ensures follow-up), <b>Author</b> (owner of work, fixes defects), <b>Reader</b> (paraphrases the artefact), <b>Inspectors</b> (find defects using checklist), <b>Scribe</b> (records). Process: Prepare/plan (entry criteria, distribute material) → individual preparation → inspection meeting to identify defects → record defects in log → rework/correct by author → follow-up by moderator to verify fixes (exit criteria). Most formal and effective review; produces metrics.</p>`},
-  {q:'Why are reviews considered cost-effective?', m:'Short', a:`<p>They find defects before code is executed or even written (in requirements/design), when fixing is cheapest; they also spread knowledge and prevent defects propagating into later phases.</p>`}
+  {q:'Relate the components of FC in an iSCSI working environment.', m:'8 marks', a:`<p>In <b>bridged iSCSI</b>, iSCSI hosts (NIC + software initiator, TOE NIC or iSCSI HBA) send iSCSI over Ethernet to an <b>iSCSI gateway</b>. The gateway has Ethernet ports on one side and <b>FC ports</b> on the other; it converts iSCSI PDUs to FC frames and forwards them through <b>FC switches/directors</b> to the <b>FC storage array ports</b>. FC components involved: FC switch/director, FC cables (MMF/SMF) and connectors, array front-end FC ports, FC zoning, SAN management software. The gateway is configured as an iSCSI target for hosts and as an FC initiator towards storage. Draw: iSCSI hosts → IP switch → gateway → FC switch → FC array.</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'comparative', title:'Comparative Analysis',
- sum:'Compare artefacts or independent implementations against a reference to expose differences.',
- body:`
-<p><b>Comparative analysis</b> compares software artefacts or implementations against an expected <b>reference, standard, specification or alternative implementation</b> to identify differences or defects. Key idea: <b>compare what exists with what is expected</b>.</p>
-<p><i>Slide example:</i> Requirement: "Password must contain at least 8 characters". Implementation: <code>if len(password) &gt;= 6:</code>. Comparison reveals requirement → 8, code → 6.</p>
-<h3>Back-to-back testing (textbook view)</h3>
-<p>Used when more than one <b>independently produced</b> solution to the same specification exists — e.g. <b>N-version programming</b> in critical systems, or replacing a legacy implementation. The <b>same inputs</b> are fed to each version and outputs are <b>compared automatically</b>. A mismatch doesn't say which version is wrong — only that at least one disagrees with the specification's intent — so it signals investigation. Associated with high-integrity domains (flight control, medical devices).</p>
-<p><b>Purpose:</b> detect inconsistencies, identify deviations, improve correctness and consistency.</p>
-<p><b>Why grouped with white-box?</b> It is a verification-oriented, implementation-aware activity done by developers/testers with access to multiple internal builds, not a specification-only design technique.</p>`,
- mn:[{hook:'"Spot the difference" game', text:'Same input → two versions (or spec vs code) → compare → any difference = investigate. Think <b>"N-version, one input, many outputs"</b>.'}],
- dg:D.graph({w:600,h:240,label:'Back-to-back comparison',nodes:[
-   {id:'I',x:70,y:120,shape:'rect',w:100,h:44,label:'Same test inputs',f:6},
-   {id:'A',x:250,y:60,shape:'rect',w:130,h:44,label:'Version A (team 1 / legacy)',f:2},
-   {id:'B',x:250,y:180,shape:'rect',w:130,h:44,label:'Version B (team 2 / new)',f:3},
-   {id:'C',x:420,y:120,shape:'diamond',w:110,h:70,label:'Compare outputs',f:1},
-   {id:'M',x:545,y:60,shape:'rect',w:90,h:40,label:'Match ✓',f:3},{id:'X',x:545,y:180,shape:'rect',w:100,h:48,label:'Mismatch → investigate',f:5}],
-   edges:[['I','A'],['I','B'],['A','C'],['B','C'],['C','M'],['C','X']]}),
+{id:'fc-connectivity', title:'FC Connectivity: Point-to-Point, Arbitrated Loop, Switched Fabric',
+ sum:'The three FC interconnection options, how each works, and their pros and cons.',
+ syl:'FC SAN connectivity',
+ imp:'H', why:'Nov 2025 Q22a (FC-AL vs FC-SW with pros and cons), May 2025 Q22a (FC connectivity for a hospital), 2018 papers (limitations of FC-AL), and an MCQ (FC-AL uses hubs).',
+ L:{
+  simple:'FC devices can be connected in three ways: <b>point-to-point</b> (two devices, one cable), <b>arbitrated loop (FC-AL)</b> (devices in a ring sharing one loop, often through a hub) and <b>switched fabric (FC-SW)</b> (devices plugged into switches, each pair gets its own path). Modern SANs use switched fabric.',
+  terms:[['Arbitration','Taking turns: in FC-AL a device must win control of the loop before sending.'],['ISL (Inter-Switch Link)','A link connecting two FC switches.'],['E_Port / F_Port / FL_Port / G_Port','Switch port types: E = to another switch; F = to a node; FL = to a loop; G = generic, can become E or F.'],['Fabric services','Name server, login server, fabric controller, management server inside switches.']],
+  analogy:'<b>Point-to-point</b> = a USB cable between your phone and laptop. <b>Arbitrated loop</b> = a group call where only one person can talk at a time (everyone shares one line, and a dropped person disrupts the call). <b>Switched fabric</b> = WhatsApp: everyone can chat with anyone at the same time, and adding users doesn\'t slow the others.',
+  keys:[
+   '<b>Point-to-point:</b> two ports directly connected; full bandwidth; simplest; no sharing — e.g. one server to one array (like DAS over FC).',
+   '<b>FC-AL:</b> devices in a logical ring via a hub; only one pair talks at a time (shared bandwidth); max <b>126</b> nodes (127 addresses incl. a switch port); adding/removing a node resets the loop (disruption); uses 8-bit addressing; low cost.',
+   '<b>FC-SW:</b> nodes connect to switches; dedicated bandwidth per connection; many simultaneous conversations; up to 15 million+ addresses (24-bit); adding a node does not disrupt others; switches share fabric services; scales with ISLs, core-edge or mesh topologies.',
+   '<b>Port types:</b> N_Port (node), NL_Port (node in loop), E_Port (ISL), F_Port (switch-to-node), FL_Port (switch-to-loop), G_Port (generic).',
+   '<b>Fabric topologies:</b> single switch, full mesh, partial mesh, core-edge (core directors in the middle, edge switches for hosts).'
+  ],
+  more:`<table><tr><th></th><th>Point-to-point</th><th>FC-AL</th><th>FC-SW</th></tr>
+<tr><td>Devices</td><td>2</td><td>Up to 126</td><td>~15.6 million addresses</td></tr>
+<tr><td>Bandwidth</td><td>Dedicated</td><td>Shared by all</td><td>Dedicated per connection</td></tr>
+<tr><td>Interconnect</td><td>Cable</td><td>Hub (or loop)</td><td>Switches / directors</td></tr>
+<tr><td>Add/remove node</td><td>—</td><td>Loop re-initialises (disruptive)</td><td>Non-disruptive</td></tr>
+<tr><td>Cost</td><td>Lowest</td><td>Low</td><td>Higher</td></tr>
+<tr><td>Scalability</td><td>None</td><td>Poor</td><td>High</td></tr></table>`,
+  formula:[{f:'FC-SW address space = 239 domains × 256 areas × 256 ports = 15,663,104',sym:[['Domain ID','one per switch (239 usable)']],ex:'239 × 256 = 61,184; × 256 = <b>15,663,104</b> addressable ports.'}],
+  mn:'<b>"Pair, Party-line, Phone-network"</b>: Point-to-point = a pair; Arbitrated loop = a party line (one talks at a time); Switched fabric = the phone network. Loop limit <b>126</b> = "1 loop, 2 hubs, 6 friends".',
+  two:'FC offers three connectivity options: point-to-point (two devices directly linked, dedicated bandwidth, no sharing), arbitrated loop (up to 126 devices in a shared ring via hubs; only one transmission at a time and adding a device disrupts the loop) and switched fabric (devices connected through switches, each connection gets dedicated bandwidth, highly scalable and non-disruptive).',
+  long:[['Point-to-point','diagram + 2 pros, 2 cons'],['FC-AL','ring/hub diagram, arbitration, 126 limit, pros/cons'],['FC-SW','switch diagram, ISLs, fabric services, port types, pros/cons'],['Comparison table','devices, bandwidth, interconnect, disruption, cost, scalability'],['Recommendation','e.g. hospital: dual switched fabrics (A and B) with multipathing']],
+  mistakes:[['FC-AL limit 256','It is 126 nodes (127 addresses).'],['FC-SW is a loop with switches','A fabric is not a loop; switches route frames between any pair.'],['Saying hubs give dedicated bandwidth','Hubs share bandwidth; switches dedicate it.']],
+  check:[['FC Arbitrated Loop occurs when ___ are used.','Hubs (Nov 2025 MCQ).'],['Name the switch port used for an ISL.','E_Port.'],['Why is FC-AL disruptive?','Adding or removing a device makes the whole loop re-initialise.']]
+ },
+ dg:[{svg:D.svg(760,230,`
+  ${D.txt(110,18,'Point-to-point',{bold:true,size:13})}${D.box(30,90,90,40,'Server',{fill:1,size:12})}${D.box(130,90,90,40,'Array',{fill:3,size:12})}<line x1="120" y1="110" x2="130" y2="110" stroke="var(--muted)" stroke-width="3"/>
+  ${D.txt(370,18,'Arbitrated loop (FC-AL)',{bold:true,size:13})}<circle cx="370" cy="120" r="70" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 4"/>
+  ${D.box(330,100,80,40,'FC Hub',{fill:6,size:12,bold:true})}${D.box(270,35,70,30,'Node',{fill:1,size:11})}${D.box(400,35,70,30,'Node',{fill:3,size:11})}${D.box(270,175,70,30,'Node',{fill:1,size:11})}${D.box(400,175,70,30,'Node',{fill:3,size:11})}
+  ${D.txt(370,220,'shared bandwidth, max 126 nodes',{size:11,color:'var(--muted)',max:40})}
+  ${D.txt(640,18,'Switched fabric (FC-SW)',{bold:true,size:13})}${D.box(590,95,100,46,'FC switch',{fill:2,bold:true,size:12})}
+  ${D.box(520,35,70,30,'Host',{fill:1,size:11})}${D.box(690,35,70,30,'Host',{fill:1,size:11})}${D.box(520,180,70,30,'Array',{fill:3,size:11})}${D.box(690,180,70,30,'Tape',{fill:3,size:11})}
+  <line x1="555" y1="65" x2="610" y2="95" stroke="var(--muted)" stroke-width="2"/><line x1="725" y1="65" x2="670" y2="95" stroke="var(--muted)" stroke-width="2"/>
+  <line x1="555" y1="180" x2="610" y2="141" stroke="var(--muted)" stroke-width="2"/><line x1="725" y1="180" x2="670" y2="141" stroke="var(--muted)" stroke-width="2"/>
+  ${D.txt(640,222,'dedicated bandwidth per pair',{size:11,color:'var(--muted)',max:40})}`,'FC connectivity'),cap:'The three FC connectivity options'}],
  qs:[
-  {q:'What is comparative analysis? Give an example.', m:'Short', a:`<p>Comparing an artefact or implementation with a reference (spec, standard, alternative version) to find deviations. Example: requirement says password ≥ 8 characters but code checks <code>len &gt;= 6</code>. In back-to-back testing, identical inputs go to independently built versions and outputs are compared; a mismatch triggers investigation (used in N-version, safety-critical systems).</p>`},
-  {q:'In back-to-back testing, does an output mismatch tell you which version is faulty?', m:'Short', a:`<p>No. It only shows at least one version disagrees with the specification's intent; the tester must investigate against the spec to find which one (or both) is wrong.</p>`}
+  {q:'Discuss FC Arbitrated Loop and FC Switched Fabric interconnectivity options of Fibre Channel architecture, highlighting pros and cons.', m:'8 marks', a:`<p>See the <a href="solved.html?u=2">Unit 2 solved page</a> (Nov 2025 Q22a).</p>`},
+  {q:'Build the FC connectivity in a SAN architecture for a hospital server storage.', m:'8 marks', a:`<p>Recommend <b>switched fabric</b>, two independent fabrics (A and B) for no single point of failure: each hospital server (PACS, EMR DB, lab system) has two HBAs, one to each fabric; each fabric has an edge switch (or director for core) connected to two array controller ports; zoning isolates each application's host ports with its array ports; LUN masking on the array; multipathing software on hosts for automatic path failover; long-distance SMF link (or FCIP) to the DR site. Draw the dual-fabric diagram; justify against FC-AL (shared bandwidth, disruptive) and P2P (no sharing).</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'static-analysis', title:'Static Analysis Tools: Coding Standards, Code Metrics, Code Structure',
- sum:'Examining code without running it; three concerns and a worked activity.',
- body:`
-<p><b>Static analysis</b> = examining source code <b>without executing</b> it, manually or with tools, to find potential defects, standard violations and structural problems early. <b>Process:</b> Source code → Static analyzer → Violations/warnings → Review → Correction.</p>
-<p>It can find: coding-standard violations, unused variables, unreachable code, potential logic errors, complexity, duplication, control-flow problems, security issues. <b>Tools:</b> SonarQube, PMD, Checkstyle, ESLint (and for Kotlin/Android: detekt, ktlint, Android Lint). Static analysis <b>does not replace testing</b>; it finds problems early.</p>
-<h3>1. Coding standards</h3>
-<p>Rules/conventions for writing code consistently: naming conventions, indentation, comments, file/function organisation, avoiding unnecessary code, banning risky constructs (e.g. <code>goto</code>), mandatory braces on every <code>if</code>.</p>
-<p>Poor: <code>x=10; y=20; z=x+y</code> → Better: <code>first_number = 10; second_number = 20; total = first_number + second_number</code>.</p>
-<h3>2. Code metrics</h3>
-<table><tr><th>Metric</th><th>Measures</th><th>Use</th></tr>
-<tr><td>LOC</td><td>Raw size</td><td>Normalise other metrics; effort estimate</td></tr>
-<tr><td>Cyclomatic complexity V(G)</td><td>Independent decision paths</td><td>Flag complex functions; size basis-path test set</td></tr>
-<tr><td>Halstead metrics</td><td>Operators/operands → volume, difficulty, effort</td><td>Comprehension effort, defect proneness</td></tr>
-<tr><td>Comment density</td><td>Comment ÷ code lines</td><td>Maintainability proxy</td></tr>
-<tr><td>Fan-in / Fan-out</td><td>Callers / callees of a module</td><td>Over-coupled modules</td></tr>
-<tr><td>Duplication, no. of functions</td><td>Copy-paste, size</td><td>Refactoring targets</td></tr></table>
-<p>Measure → identify complex/problematic areas → review/improve. E.g. Function A complexity 2, Function B complexity 15 → B gets more review and testing.</p>
-<h3>3. Code structure</h3>
-<p>How code is organised. Good structure: clear modules/functions, logical organisation, simple control flow, low complexity, minimal duplication. Instead of one 500-line <code>processEverything()</code>, split into <code>validateInput()</code>, <code>calculateAmount()</code>, <code>saveData()</code>, <code>generateReport()</code>. Tools build call graphs, CFGs and data-flow graphs to detect <b>dead (unreachable) code</b>, <b>variables used before initialisation</b>, <b>infinite loops</b>, unused variables/parameters.</p>
-<h3>Activity 1 (slides)</h3>
-<pre><code>int calculate(int a, int b)
-{
- int x;
- int unused;
- x = a + b;
- if(x &gt; 100)
- printf("High");
- else
- printf("Low");
- return x;
-}</code></pre>
-<p>Findings: <code>unused</code> declared but never used; inconsistent formatting/spacing; non-descriptive name <code>x</code>; missing braces reduce readability/maintainability.</p>
-<h3>Activity 2 (textbook)</h3>
-<pre><code>1 int calc(int a,int b,int flag){
-2   int result;
-3   if(flag==1)
-4     result = a+b;
-5   else if(flag==2)
-6     result = a-b;
-7   return result;   // used before assignment on some paths
-8   result = 0;      // unreachable
-9 }</code></pre>
-<ul><li><b>Structural — uninitialised variable</b>: if flag is neither 1 nor 2, <code>result</code> is returned uninitialised (def-use anomaly).</li>
-<li><b>Structural — dead code</b>: line 8 is unreachable.</li>
-<li><b>Coding standard</b>: int <code>flag</code> encoding a tri-state; missing braces.</li>
-<li><b>Metric</b>: 2 decisions → V(G) = 3 — complexity itself is fine.</li></ul>`,
- mn:[{hook:'Static analysis checks "SMS"', letters:[['S','Standards (coding)'],['M','Metrics'],['S','Structure']], text:'Static analysis sends you an SMS before the code ever runs.'},
-     {hook:'Metrics: "Lazy Cats Hate Cold Fish"', letters:[['L','LOC'],['C','Cyclomatic complexity'],['H','Halstead'],['C','Comment density'],['F','Fan-in / Fan-out']], text:''},
-     {hook:'Structure defects: "DUUI" — Dead code, Unused vars, Uninitialised use, Infinite loops', text:''}],
- dg:D.flow(['Source code','Static analyzer (SonarQube, PMD, Checkstyle, ESLint, detekt)','Violations / warnings','Review','Correction'],{cols:5,bw:130,bh:70,size:12}),
+{id:'fc-architecture', title:'FC Architecture: Protocol Stack, Addressing, WWN, Frames, Zoning',
+ sum:'FCP and its advantages, FC-0 to FC-4 layers, 24-bit FC address, WWNN/WWPN, FC frame structure, fabric login types and zoning.',
+ syl:'FC SAN architecture (configuration and tracing of FC SAN — T7)',
+ imp:'M', why:'Jul 2025 MCQ (which layer maps SCSI to FC frames: FC-4), May 2025 MCQs on port/identifier sizes; background for every FC long answer.',
+ L:{
+  simple:'Fibre Channel is built in <b>five layers</b>, FC-0 (physical cables and light) up to FC-4 (mapping SCSI commands into FC). Every port has a permanent 64-bit <b>World Wide Name</b> (like a MAC address) and gets a 24-bit <b>FC address</b> when it logs in to the fabric. <b>Zoning</b> decides which ports may talk to each other.',
+  terms:[['FCP','Fibre Channel Protocol — SCSI commands carried over FC.'],['WWN','World Wide Name — a unique 64-bit ID burned into each node (WWNN) and port (WWPN).'],['FC address (FC_ID)','24-bit address = Domain ID (switch) + Area ID (port group) + Port ID.'],['Zoning','Switch function that groups ports into zones; only members of the same zone can communicate.'],['FLOGI / PLOGI / PRLI','Fabric login, port login, process login — the three login steps.']],
+  analogy:'A WWN is like your phone\'s <b>IMEI</b> (never changes); the FC address is like the <b>IP address</b> the Wi-Fi gives you when you join (assigned at login). Zoning is like WhatsApp groups — you only see messages in groups you are in.',
+  keys:[
+   '<b>FCP advantages:</b> sustained high bandwidth over long distances, supports many devices, low latency, lossless, speeds up to 16 Gbps (16GFC) in your notes (32/64 GFC today).',
+   '<b>Protocol stack:</b> <b>FC-4</b> upper-layer protocol mapping (SCSI, IP, FICON → FC; "maps SCSI block I/O to FC frames"); <b>FC-3</b> common services (rarely used); <b>FC-2</b> framing, flow control, classes of service, routing (FC-2 is the "network" layer); <b>FC-1</b> encoding/decoding (8b/10b), link control; <b>FC-0</b> physical interface: cables, connectors, optics, signalling.',
+   '<b>Addressing:</b> 24-bit FC_ID = Domain (8 bits) + Area (8 bits) + Port (8 bits); 239 usable domains → 15,663,104 addresses.',
+   '<b>WWN:</b> 64-bit, assigned by manufacturer; WWNN identifies the node, WWPN each port. Used for zoning and LUN masking.',
+   '<b>FC frame:</b> Start of Frame (SOF) + frame header (24 bytes: source/destination ID, type, sequence info) + data field (0–2112 bytes) + CRC + End of Frame (EOF).',
+   '<b>Login types:</b> FLOGI (node logs in to fabric, gets FC_ID), PLOGI (port-to-port session), PRLI (process/ULP parameters).',
+   '<b>Zoning:</b> port zoning (hard, by switch port), WWN zoning (soft, by WWPN — survives cable moves), mixed. Benefits: security, limits RSCN traffic, isolates hosts of different OSes.'
+  ],
+  formula:[{f:'FC_ID = Domain ID (8) + Area ID (8) + Port ID (8) = 24 bits',sym:[],ex:'Max = 239 × 256 × 256 = <b>15,663,104</b> ports. Compare: WWN is 64 bits.'}],
+  mn:'Layers bottom-up <b>"Fibre Embraces Frames, Common Upper" (0-1-2-3-4)</b>: FC-0 <b>F</b>ibre/physical, FC-1 <b>E</b>ncoding, FC-2 <b>F</b>raming, FC-3 <b>C</b>ommon services, FC-4 <b>U</b>pper-layer mapping. Frame <b>"S-H-D-C-E" = "She Has Data, Check End"</b>.',
+  two:'FC architecture has five layers: FC-0 physical, FC-1 encode/decode, FC-2 framing and flow control, FC-3 common services and FC-4 upper-layer protocol mapping (SCSI to FC). Ports are identified by 64-bit WWNs and get 24-bit FC addresses (domain, area, port) at fabric login. An FC frame has SOF, header, data, CRC and EOF. Zoning controls which ports can communicate.',
+  long:[['FCP and its advantages','bandwidth, distance, many devices, lossless'],['Protocol stack','FC-0 to FC-4 table with function of each'],['Addressing and WWN','24-bit FC_ID breakdown; WWNN vs WWPN'],['Frame structure','SOF, header, data, CRC, EOF diagram'],['Login and zoning','FLOGI/PLOGI/PRLI; port vs WWN zoning'],['Tracing (T7)','fabric name server shows logged-in WWPNs; trace a frame from host to LUN']],
+  mistakes:[['FC-4 = physical layer','Reverse: FC-0 is physical, FC-4 maps SCSI (Jul 2025 MCQ).'],['WWN changes at login','The WWN is permanent; the FC address is assigned at login.'],['Zoning vs LUN masking','Zoning: on switches, port-to-port. Masking: on arrays, host-to-LUN.']],
+  check:[['Which FC layer maps block I/O SCSI commands into FC frames?','FC-4.'],['Size of a WWN?','64 bits.'],['Which zoning survives moving a cable to another switch port?','WWN (soft) zoning.']]
+ },
+ dg:[{svg:D.layers(['FC-4  Upper-layer protocol mapping (SCSI → FCP, IP, FICON)','FC-3  Common services','FC-2  Framing, flow control, classes of service (routing)','FC-1  Encode / decode (8b/10b), link control','FC-0  Physical: cables, connectors, optics, signalling'],{W:620,lh:42}),cap:'Fibre Channel protocol stack'},
+     {svg:D.layers([['SOF','Frame header (24 B)','Data field (0–2112 B)','CRC','EOF']],{W:620,lh:46}),cap:'FC frame structure'}],
  qs:[
-  {q:'What is static analysis? Explain coding standards, code metrics and code structure.', m:'Long', a:`<p>Examining code without executing it to find defects early. <b>Coding standards</b>: naming, indentation, comments, organisation, banning risky constructs (e.g. <code>x=10</code> → <code>first_number=10</code>). <b>Metrics</b>: LOC, cyclomatic complexity, Halstead, comment density, fan-in/out — flag risky modules (complexity 15 vs 2). <b>Structure</b>: modular, simple control flow; tools build CFG/call/data-flow graphs to detect dead code, uninitialised variables, infinite loops, unused variables. Tools: SonarQube, PMD, Checkstyle, ESLint. It complements, not replaces, testing.</p>`},
-  {q:'Perform static analysis on the calc(a,b,flag) function (result returned when flag is neither 1 nor 2; statement after return).', m:'Long', a:`<p>(1) Uninitialised use of <code>result</code> when flag∉{1,2} — structural/data-flow anomaly. (2) <code>result = 0;</code> after return is unreachable dead code. (3) Coding standard: tri-state int flag, missing braces. (4) Metric: V(G)=3, acceptable. Fix: initialise result, add else branch/default, remove dead code, use braces/enum.</p>`},
-  {q:'List four problems static analysis tools can detect.', m:'Short', a:`<p>Unused variables, unreachable (dead) code, variables used before initialisation, coding-standard violations, high complexity, duplicated code, potential null dereference/security issues.</p>`}
+  {q:'Explain FC architecture: protocol stack, addressing, WWN and frame structure.', m:'8 marks', a:`<p>Use the five headings in the long-answer plan; draw the stack and the frame; give the 24-bit address breakdown and the 15,663,104 calculation; finish with zoning types.</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'coverage-cfg', title:'Coverage and Control Flow Graphs',
- sum:'CFG components and construction; statement, branch, condition, MC/DC and path coverage.',
- body:`
-<h3>Control Flow Graph (CFG)</h3>
-<p>A directed graph of a program's execution logic. <b>Components:</b> <b>Node</b> — statement or basic block; <b>Edge</b> — flow of control; <b>Predicate/decision node</b> — contains a condition (≥2 outgoing edges); <b>Entry node</b>; <b>Exit node</b>. CFGs are the backbone of all white-box coverage criteria.</p>
-<p><b>Constructing a CFG:</b> (1) identify statements/basic blocks; (2) assign a node to each; (3) identify decisions and outcomes; (4) connect nodes by control flow; (5) identify entry and exit.</p>
-<h3>Code coverage</h3>
-<p>Measures how much of the code/structure a test set exercises: test cases → execute → measure covered code → identify uncovered areas.</p>
-<table><tr><th>Criterion (weakest → strongest)</th><th>Requirement</th></tr>
-<tr><td><b>Statement</b></td><td>Every statement (node) executed at least once</td></tr>
-<tr><td><b>Branch / decision</b></td><td>Every edge out of a decision taken (true and false)</td></tr>
-<tr><td><b>Condition</b></td><td>Every Boolean sub-condition evaluated true and false</td></tr>
-<tr><td><b>Condition/decision</b></td><td>Branch + condition coverage together</td></tr>
-<tr><td><b>MC/DC</b></td><td>Each condition shown to independently affect the outcome — avionics (DO-178B) standard</td></tr>
-<tr><td><b>Path</b></td><td>Every distinct path executed (infeasible with loops; approximated by basis-path)</td></tr></table>
-<p>Stronger criteria <b>subsume</b> weaker ones (Mathur).</p>
-<p class="formula">Statement coverage = statements executed ÷ total statements × 100<br>Branch coverage = branch outcomes exercised ÷ total outcomes × 100</p>
-<h3>Worked examples</h3>
-<p><b>Statement:</b> <code>if (x&gt;0) printf("Positive"); printf("Done");</code> with x = 5 executes both statements → 100% statement coverage, but the FALSE outcome is never taken → only 50% branch coverage. <b>Branch:</b> <code>if (x&gt;10) A; else B;</code> → x = 15 (TRUE→A) and x = 5 (FALSE→B) give 100% branch coverage.</p>
-<p><b>Condition example:</b> <code>if (a&gt;0 &amp;&amp; b&gt;0)</code> — condition coverage needs a&gt;0 true/false and b&gt;0 true/false: (a=1,b=-1) and (a=-1,b=1) achieve condition coverage but both make the decision FALSE — so condition coverage does not imply branch coverage.</p>
-<h3>CFG of a loop (textbook)</h3>
-<pre><code>1 for (i=0; i&lt;n; i++) {
-2   if (arr[i] &lt; 0) neg++;
-4   else if (arr[i] == 0) zero++;
-6   else pos++;
-8 }
-9 return pos;</code></pre>
-<p>3 decision nodes (N2 loop test, N3, N4) + one loop-back edge N8→N2. E = 11, N = 9 → V(G) = 4.</p>`,
- mn:[{hook:'Coverage ladder: "Students Bunk Classes, Copy Mates\' Papers"', letters:[['S','Statement'],['B','Branch/decision'],['C','Condition'],['C','Condition/decision'],['M','MC/DC'],['P','Path']], text:'Weakest → strongest. Each stronger one subsumes those before it (except condition vs branch).'},
-     {hook:'CFG parts: "NEPEE" — Node, Edge, Predicate, Entry, Exit', text:''}],
- dg:[{svg:cfgIf,cap:'CFG for if (x&gt;0) y=1; else y=−1; print(y)'},{svg:cfgLoop,cap:'CFG of the array-classification loop (dashed = loop-back)'}],
+{id:'ip-san', title:'IP SAN and iSCSI',
+ sum:'Why IP SAN; iSCSI components (initiator, target, IP network, gateway); host connectivity options; native vs bridged topologies; protocol stack; iSCSI names; discovery; securing iSCSI with one-way/two-way CHAP.',
+ syl:'IP-SAN, IPSAN-iSCSI components',
+ imp:'H', why:'May 2026 Q22a (overview of IP in SAN) and Q22b (FC components in iSCSI), Jul 2025 Q22a; 2018 papers (one-way/two-way security, native vs bridged recommendation); Nov 2025 MCQ on iSCSI gateway.',
+ L:{
+  simple:'An <b>IP SAN</b> carries block storage traffic over ordinary Ethernet/IP networks instead of Fibre Channel. <b>iSCSI</b> does this by wrapping SCSI commands inside TCP/IP packets. A server (the <b>initiator</b>) talks to a storage array (the <b>target</b>) using normal network switches.',
+  terms:[['Initiator','The host side that starts SCSI commands (software initiator, TOE NIC, or iSCSI HBA).'],['Target','The storage side that receives commands and holds LUNs.'],['TOE','TCP Offload Engine — a NIC that does TCP processing so the host CPU doesn\'t.'],['iSCSI gateway','A bridge that converts between iSCSI (IP) and FC, so iSCSI hosts can use FC storage.'],['IQN','iSCSI Qualified Name, e.g. <code>iqn.2008-02.com.example:storage.disk1</code>.'],['CHAP','Challenge-Handshake Authentication Protocol — password-based login check without sending the password.']],
+  analogy:'iSCSI is like <b>Retrofit sending requests over the normal internet</b> instead of a private leased line: the "payload" is SCSI disk commands, the transport is TCP/IP. CHAP is like an <b>OTP challenge</b>: the server sends a random number, you answer with a hash using a shared secret, so the secret itself never travels.',
+  keys:[
+   '<b>Why IP SAN:</b> uses existing Ethernet/IP infrastructure and skills, lower cost, long distances over IP, good for small/mid firms and for replication/DR.',
+   '<b>iSCSI components:</b> initiators (hosts), targets (arrays or gateways), IP network; an <b>iSCSI gateway</b> for FC–IP communication.',
+   '<b>Host connectivity options:</b> standard NIC + software initiator (cheapest, uses host CPU), TOE NIC (TCP offloaded), iSCSI HBA (iSCSI and TCP offloaded, can boot from SAN).',
+   '<b>Topologies:</b> <b>native</b> — initiators connect directly to iSCSI targets over IP (no FC); <b>bridged</b> — initiators use iSCSI to a gateway, which talks FC to FC storage. Gateway is configured as an FC initiator to the array.',
+   '<b>Protocol stack:</b> SCSI (commands) → iSCSI (session, login, PDU) → TCP (reliable delivery, flow control, retransmission) → IP (addressing, routing) → Ethernet (physical). Maps to OSI layers.',
+   '<b>Names:</b> IQN (iqn.date.reversed-domain:name), EUI (eui.0300732A32598D26, 64-bit), NAA (naa.+16/32 hex). <b>Discovery:</b> SendTargets or iSNS (Internet Storage Name Service).',
+   '<b>Security — one-way vs two-way CHAP:</b> one-way: target authenticates the initiator. Two-way (mutual): initiator also authenticates the target. Add VLANs/isolated network, IPsec for encryption, LUN masking.'
+  ],
+  formula:[],
+  mn:'Stack top-down <b>"Some Interesting Things In Ethernet"</b> = SCSI, iSCSI, TCP, IP, Ethernet. Host options <b>"NIC-TOE-HBA" = "Nice Toes Hurt"</b> (cheapest → most offloaded). Topologies <b>"Native = No FC; Bridged = Both"</b>.',
+  two:'IP SAN transports block storage over TCP/IP networks. In iSCSI, SCSI commands are encapsulated in TCP/IP between initiators (hosts using a software initiator, TOE NIC or iSCSI HBA) and targets. Topologies are native (pure IP to iSCSI storage) or bridged (through an iSCSI gateway to FC storage). Nodes use IQN/EUI names and are secured with one-way or mutual CHAP.',
+  long:[['Overview of IP in SAN','why IP SAN, protocols: iSCSI, FCIP (and FCoE)'],['iSCSI components','initiator, target, IP network, gateway'],['Host connectivity','NIC + SW initiator, TOE, iSCSI HBA table'],['Topologies','native vs bridged diagrams'],['Protocol stack + naming + discovery','layer diagram; IQN/EUI; SendTargets, iSNS'],['Security','one-way vs two-way CHAP sequence, VLAN, IPsec']],
+  mistakes:[['iSCSI "replaces" SCSI','It carries SCSI; the commands stay SCSI.'],['iSCSI gateway configured with initiator\'s IP','The <b>initiator</b> is configured with the <b>gateway\'s</b> IP; the gateway is an iSCSI target to hosts and an FC initiator to storage (Nov 2025 MCQ asks the false statement).'],['FCoE = iSCSI','FCoE carries FC frames in Ethernet with no TCP/IP.']],
+  check:[['Which iSCSI host option offloads both TCP and iSCSI processing?','iSCSI HBA.'],['A university has a good network and no existing storage. Native or bridged iSCSI?','Native — no FC exists, so a gateway adds cost with no benefit.'],['In mutual CHAP, who authenticates whom?','Target authenticates initiator and initiator authenticates target.']]
+ },
+ dg:[{svg:D.compare({title:'Native iSCSI',items:['Hosts (NIC/TOE/HBA) → IP switch','→ iSCSI storage array ports','No FC anywhere','Cheapest, simplest']},{title:'Bridged iSCSI',items:['Hosts → IP switch → iSCSI gateway','Gateway → FC switch → FC array','Reuses existing FC storage','Gateway = target to hosts, initiator to FC']},{mid:'vs'}),cap:'iSCSI topologies'},
+     {svg:D.graph({w:640,h:250,label:'CHAP',nodes:[{id:'i',x:110,y:125,shape:'rect',w:140,h:170,label:'Initiator (host)',f:1,bold:true},{id:'t',x:530,y:125,shape:'rect',w:140,h:170,label:'Target (array)',f:3,bold:true}],
+      edges:[['i','t','1. Login request',{bend:-60}],['t','i','2. Challenge (random)',{bend:-20}],['i','t','3. Hash(secret+challenge)',{bend:-20}],['t','i','4. Accept / reject',{bend:-60}]],
+      notes:[{x:320,y:240,t:'Two-way CHAP: repeat 2–4 in the other direction',max:60}]}),cap:'One-way CHAP; two-way adds the reverse check'}],
  qs:[
-  {q:'What is a control flow graph? Explain its components and how to construct one.', m:'Long', a:`<p>A directed graph representing flow of control. Nodes = statements/basic blocks; edges = control transfer; predicate nodes = conditions with ≥2 outgoing edges; entry and exit nodes. Construction: identify blocks → assign nodes → identify decisions/outcomes → connect per control flow → mark entry/exit. Draw an example (if-else: start → x&gt;0? → y=1 / y=−1 → print → end). CFGs are used for coverage, cyclomatic complexity and basis-path testing.</p>`},
-  {q:'Differentiate statement, branch and condition coverage with an example.', m:'Long', a:`<p><b>Statement</b>: each statement executed once. <b>Branch</b>: each decision outcome (T/F) taken. <b>Condition</b>: each atomic condition takes T and F. Example <code>if(x&gt;0) print("Positive"); print("Done");</code>: x=5 gives 100% statement but 50% branch; adding x=−5 gives 100% branch. For <code>if(a&gt;0 &amp;&amp; b&gt;0)</code>, (1,−1) and (−1,1) give 100% condition coverage but 0% TRUE branch. Hierarchy: statement &lt; branch &lt; condition/decision &lt; MC/DC &lt; path.</p>`},
-  {q:'What is MC/DC and where is it required?', m:'Short', a:`<p>Modified Condition/Decision Coverage: every condition in a decision must be shown to independently affect the decision's outcome (toggle it alone and the result changes). Mandated for the highest-criticality avionics software (DO-178B/C).</p>`}
+  {q:'Write down the overview of IP in SAN implementation.', m:'8 marks', a:`<p>See the <a href="solved.html?u=2">Unit 2 solved page</a> (May 2026 Q22a).</p>`},
+  {q:'Explain in detail one-way and two-way security implementation in IP SAN.', m:'12 marks (2018)', a:`<p>One-way CHAP: target stores initiator's secret; on login it sends a challenge; initiator returns hash(ID + secret + challenge); target compares → access. Two-way: after step 4 the initiator challenges the target with the target's secret, so a fake target can't capture data. Configure: set CHAP name/secret on target per initiator; enable mutual secret on initiator. Add isolated VLAN/physical network, IPsec for encryption in transit, LUN masking, iSNS discovery domains. Draw the 4-step sequence.</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'cyclomatic', title:'Cyclomatic Complexity — Calculation Activity',
- sum:"McCabe's V(G): three formulas, worked examples and risk thresholds.",
- body:`
-<p><b>Cyclomatic complexity</b> (Thomas McCabe) measures the number of <b>linearly independent paths</b> through a program's CFG — equivalently the <b>minimum number of test cases</b> needed for basis-path (and hence branch) coverage.</p>
-<p class="formula">1) V(G) = E − N + 2P &nbsp; (E edges, N nodes, P connected components; P = 1 for one program)<br>2) V(G) = π + 1 &nbsp; (π = number of predicate/decision nodes)<br>3) V(G) = number of regions R (bounded regions + 1 outer region)</p>
-<p>Count as decisions: <code>if</code>, <code>while</code>, <code>for</code>, each <code>case</code>, and each <code>&amp;&amp;</code>/<code>||</code> in a compound condition.</p>
-<h3>Activity A — grading function</h3>
-<pre><code>char grade(int marks){
-  if (marks &gt;= 90) return 'A';       // P1
-  else if (marks &gt;= 75) return 'B';  // P2
-  else if (marks &gt;= 60) return 'C';  // P3
-  else return 'F';
-}</code></pre>
-<p>Predicates = 3 → V(G) = 3 + 1 = <b>4</b>. CFG: N = 8, E = 10 → 10 − 8 + 2 = <b>4</b>. Test cases: 95 (A), 80 (B), 65 (C), 40 (F).</p>
-<h3>Activity B — slides</h3>
-<pre><code>int result(int x){
-  if (x &gt; 0) printf("Positive");
-  else printf("Negative");
-  if (x == 0) printf("Zero");
-  return 0;
-}</code></pre>
-<p>Decisions: x&gt;0, x==0 → P = 2 → V(G) = 2 + 1 = <b>3</b>. CFG (nodes 1–9): E = 10, N = 9 → 10 − 9 + 2 = 3.</p>
-<h3>Interpreting V(G)</h3>
-<table><tr><th>V(G)</th><th>Meaning</th></tr><tr><td>1–10</td><td>Simple, well structured, low risk, testable</td></tr><tr><td>11–20</td><td>Moderately complex, moderate risk</td></tr><tr><td>21–50</td><td>Complex, high risk</td></tr><tr><td>&gt; 50</td><td>Untestable, very high risk — refactor</td></tr></table>
-<p>Rule of thumb: V(G) ≤ 10 is reasonably testable; higher values are flagged by static-analysis tools for refactoring or extra structural testing.</p>
-<p><b>Exam tip:</b> always compute V(G) by <b>two</b> formulas and show they agree — it proves your CFG is right. Use the <a href="tools.html">calculator</a> to check.</p>`,
- mn:[{hook:'"Every Node Plus Two" → E − N + 2', text:'Then "<b>Predicates Plus One</b>" → P + 1, and "<b>Regions Rule</b>" → R. Three ways, one answer.'},
-     {hook:'"10 is the limit"', text:'V(G) ≤ 10 good · 11–20 moderate · 21–50 risky · 50+ untestable.'}],
- dg:{svg:cfgGrade,cap:'CFG for grade(marks): three predicate nodes (1, 3, 5) → V(G) = 4'},
+{id:'fcip-fcoe', title:'FCIP and FCoE',
+ sum:'FCIP tunnels FC over IP between distant SANs; FCoE carries FC frames directly in Ethernet using CNAs, FCoE switches and Converged Enhanced Ethernet.',
+ syl:'FCoE (and FCIP as part of IP SAN)',
+ imp:'M', why:'Nov 2025 MCQ (FCoE carries FC over Ethernet without separate cabling); the FCoE/FCIP/iSCSI difference is a common short note.',
+ L:{
+  simple:'<b>FCIP</b> joins two FC SANs that are far apart by tunnelling FC frames inside IP packets (used for disaster-recovery replication). <b>FCoE</b> puts FC frames straight into Ethernet frames inside one data centre, so the same cable carries both LAN and SAN traffic.',
+  terms:[['Tunnel','Wrapping one protocol\'s packets inside another\'s so they can cross a network the first can\'t.'],['CNA (Converged Network Adapter)','One card that acts as both NIC and FC HBA for FCoE.'],['CEE / DCB','Converged Enhanced Ethernet / Data Centre Bridging — Ethernet extensions that make it lossless (priority flow control) so FC can run on it.'],['FCoE switch','A switch with an Ethernet bridge and an FC forwarder (FCF) that can talk to both Ethernet and FC.']],
+  analogy:'<b>FCIP</b> is like a <b>VPN</b>: two office networks far apart connected through a tunnel over the internet. <b>FCoE</b> is like <b>USB-C</b> carrying both charging and data on one cable — one wire for LAN and SAN.',
+  keys:[
+   '<b>FCIP:</b> IP-based tunnelling of FC between FC SAN islands over long distances; FCIP gateway/router at each site; FC fabrics merge (or stay isolated with routing); used for remote replication and DR.',
+   '<b>FCoE:</b> encapsulates FC frames in Ethernet frames (no TCP/IP); needs lossless Ethernet (CEE/DCB: priority-based flow control, enhanced transmission selection, congestion notification).',
+   '<b>FCoE components:</b> CNA in hosts, Ethernet cables (copper twinax or optical), FCoE switch (Ethernet bridge + FCF), connection to existing FC SAN and LAN.',
+   '<b>Benefits of FCoE:</b> I/O consolidation — fewer adapters, cables and switch ports; lower power and cooling; keeps FC management model.',
+   '<b>Not routable:</b> FCoE works inside a data centre (layer 2); FCIP and iSCSI are routable over IP.'
+  ],
+  more:`<table><tr><th></th><th>iSCSI</th><th>FCIP</th><th>FCoE</th></tr>
+<tr><td>Carries</td><td>SCSI over TCP/IP</td><td>FC frames over TCP/IP</td><td>FC frames over Ethernet</td></tr>
+<tr><td>Purpose</td><td>Host ↔ storage over IP</td><td>Connect distant FC SANs</td><td>Converge LAN + SAN in a DC</td></tr>
+<tr><td>Uses TCP/IP?</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Routable over WAN?</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Host adapter</td><td>NIC / TOE / iSCSI HBA</td><td>FC HBA (gateway does IP)</td><td>CNA</td></tr></table>`,
+  formula:[],
+  mn:'<b>"iSCSI = I talk SCSI on IP; FCIP = FC In a Pipe (tunnel); FCoE = FC on Ethernet, no IP"</b>.',
+  two:'FCIP is a tunnelling protocol that carries FC frames over IP to connect geographically separated FC SANs, mainly for remote replication. FCoE encapsulates FC frames directly in lossless Ethernet frames, using CNAs and FCoE switches, so LAN and SAN traffic share one converged network inside a data centre.',
+  long:[['FCIP','definition, topology diagram (SAN A — FCIP gateway — IP WAN — gateway — SAN B), use in DR'],['FCoE','definition, why lossless Ethernet (CEE) is needed'],['FCoE components','CNA, cables, FCoE switch (FCF)'],['Benefits','fewer cables/adapters, power, management'],['Comparison table','iSCSI vs FCIP vs FCoE']],
+  mistakes:[['FCoE over the internet','FCoE is not IP-routable; it stays within a data centre.'],['FCIP connects hosts to storage','FCIP connects SAN to SAN; iSCSI connects hosts to storage.']],
+  check:[['Which allows FC traffic directly over Ethernet without separate cabling?','FCoE (Nov 2025 MCQ).'],['What card does a host need for FCoE?','A Converged Network Adapter (CNA).'],['Main use of FCIP?','Remote replication / connecting distant FC SANs for DR.']]
+ },
+ dg:[{svg:D.graph({w:720,h:200,label:'FCIP',nodes:[{id:'a',x:80,y:80,shape:'rect',w:120,h:56,label:'FC SAN (Site A)',f:2},{id:'g1',x:240,y:80,shape:'rect',w:110,h:50,label:'FCIP gateway',f:6},{id:'w',x:370,y:80,shape:'circle',r:44,label:'IP WAN',f:5},{id:'g2',x:500,y:80,shape:'rect',w:110,h:50,label:'FCIP gateway',f:6},{id:'b',x:650,y:80,shape:'rect',w:120,h:56,label:'FC SAN (Site B, DR)',f:3}],
+   edges:[['a','g1','',{noarrow:true}],['g1','w','',{noarrow:true}],['w','g2','',{noarrow:true}],['g2','b','',{noarrow:true}]],notes:[{x:360,y:170,t:'FC frames travel inside IP packets (tunnel) → remote replication',max:80}]}),cap:'FCIP connects distant FC SANs'},
+  {svg:D.graph({w:680,h:230,label:'FCoE',nodes:[{id:'h',x:90,y:115,shape:'rect',w:130,h:60,label:'Server with CNA',f:1},{id:'s',x:330,y:115,shape:'rect',w:150,h:80,label:'FCoE switch (Ethernet bridge + FCF)',f:2,bold:true},{id:'l',x:570,y:55,shape:'rect',w:140,h:46,label:'Ethernet LAN',f:5},{id:'f',x:570,y:175,shape:'rect',w:140,h:46,label:'FC SAN / storage',f:3}],
+   edges:[['h','s','one 10GbE cable (LAN + FC)'],['s','l'],['s','f']]}),cap:'FCoE converges LAN and SAN on one link'}],
  qs:[
-  {q:'Define cyclomatic complexity. Compute V(G) for the grade() function using two methods and derive test cases.', m:'Long', a:`<p>V(G) = number of linearly independent paths = minimum tests for basis-path coverage. Draw CFG: 1(≥90?)→2(A) / 3(≥75?)→4(B) / 5(≥60?)→6(C) / 7(F); 2,4,6,7 → 8(exit). N = 8, E = 10 → V(G) = 10 − 8 + 2 = 4. Predicates = 3 → 3 + 1 = 4. Regions = 4. Tests: marks 95→A, 80→B, 65→C, 40→F.</p>`},
-  {q:'Compute the cyclomatic complexity of result(x) which has "if (x&gt;0) … else …" followed by "if (x==0) …".', m:'Short', a:`<p>Two decisions (x&gt;0, x==0) → V(G) = 2 + 1 = 3. With the CFG of 9 nodes and 10 edges: 10 − 9 + 2 = 3. So 3 independent paths/test cases (e.g. x = 5, x = −5, x = 0).</p>`},
-  {q:'What does a cyclomatic complexity of 25 indicate?', m:'Short', a:`<p>The module is complex and high-risk (21–50 band): hard to understand and test, needs many test cases (≥25 basis paths), and should be refactored into smaller functions.</p>`}
+  {q:'Differentiate iSCSI, FCIP and FCoE.', m:'4–8 marks', a:`<p>Use the comparison table (what is carried, purpose, uses TCP/IP?, routable?, adapter) plus a small diagram of each.</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'basis-path', title:'Paths, Path Code Complexity & Basis Path Testing',
- sum:'Independent paths, basis sets, and deriving test cases from V(G).',
- body:`
-<p>An <b>execution path</b> is a sequence of nodes from entry to exit. With loops, the set of all paths is usually <b>infinite</b>, so path testing targets a <b>basis set</b> of V(G) <b>linearly independent paths</b> — every other path is a combination of basis paths, and covering the basis guarantees every node and edge is exercised.</p>
-<ul><li><b>Path</b> – sequence of execution nodes.</li>
-<li><b>Independent path</b> – introduces at least one <b>new edge</b> not in previously selected paths.</li>
-<li><b>Basis set</b> – set of independent paths used for systematic testing; its size = V(G).</li></ul>
-<p><i>Example:</i> <code>if (x&gt;0) A; else B; C;</code> → Path 1: Start → Condition → A → C → End; Path 2: Start → Condition → B → C → End.</p>
-<h3>Basis path testing procedure (McCabe)</h3>
-<ol><li>Draw the CFG from source code.</li><li>Compute V(G) — the path complexity and number of basis paths.</li><li>Identify V(G) independent paths, each adding a new edge.</li><li>Derive test inputs forcing each path.</li><li>Execute and verify results.</li></ol>
-<h3>Activity — nested if</h3>
-<pre><code>if (a &gt; 10) {
-  if (b &gt; 20) print("A");
-  else print("B");
-} else {
-  print("C");
-}</code></pre>
-<p>D1: a&gt;10, D2: b&gt;20 → V(G) = 2 + 1 = <b>3</b>.</p>
-<table><tr><th>Path</th><th>Route</th><th>Test input</th><th>Output</th></tr>
-<tr><td>P1</td><td>1 → 2 → 3 → 6</td><td>a = 15, b = 25</td><td>A</td></tr>
-<tr><td>P2</td><td>1 → 2 → 4 → 6</td><td>a = 15, b = 10</td><td>B</td></tr>
-<tr><td>P3</td><td>1 → 5 → 6</td><td>a = 5, b = any</td><td>C</td></tr></table>
-<h3>Activity — loop function (V(G) = 4)</h3>
-<table><tr><th>Path</th><th>Route</th><th>Input</th></tr>
-<tr><td>P1</td><td>N1→N2(F)→N9</td><td>n = 0 (loop not entered)</td></tr>
-<tr><td>P2</td><td>N1→N2(T)→N3(T)→N5→N8→N2(F)→N9</td><td>n=1, arr={−4}</td></tr>
-<tr><td>P3</td><td>N1→N2(T)→N3(F)→N4(T)→N6→N8→N2(F)→N9</td><td>n=1, arr={0}</td></tr>
-<tr><td>P4</td><td>N1→N2(T)→N3(F)→N4(F)→N7→N8→N2(F)→N9</td><td>n=1, arr={7}</td></tr></table>
-<p>Only 4 paths are needed even though the number of possible paths is unbounded — why basis-path testing is tractable. Mathur extends this with <b>DD-paths</b> (decision-to-decision) and data-flow criteria (all-defs, all-uses, all-du-paths).</p>`,
- mn:[{hook:'"Draw, Count, Find, Feed, Run"', text:'<b>Draw</b> CFG → <b>Count</b> V(G) → <b>Find</b> independent paths → <b>Feed</b> inputs (test cases) → <b>Run</b> &amp; verify.'},
-     {hook:'Independent path = "brings a NEW edge to the party"', text:''}],
- dg:[{svg:cfgNested,cap:'CFG of the nested-if activity: 3 independent paths'},{svg:D.flow(['Source code','Construct CFG','Calculate V(G)','Identify independent paths','Design test cases','Execute & verify'],{cols:3,bw:170}),cap:'Basis path testing procedure'}],
+{id:'nas', title:'NAS: Components, I/O Operations, Implementations & Protocols',
+ sum:'General-purpose server vs NAS device, benefits of NAS, file systems and sharing, NAS head and storage, NAS I/O, unified/gateway/scale-out NAS, NFS and CIFS, factors affecting NAS performance.',
+ syl:'NAS — NAS I/O operations — NAS implementations',
+ imp:'H', why:'Nov 2025 Q22b (GP server vs NAS + benefits), Nov 2024 Q22a (NAS vs SAN), May 2026 Part C (college mini-NAS), 2018 papers (NAS components, scale-up, file-sharing protocols) + MCQs.',
+ L:{
+  simple:'<b>NAS</b> is a dedicated file server appliance connected to the normal LAN. Clients ask for <b>files by name</b> using NFS (Unix/Linux) or CIFS/SMB (Windows). It is easier and cheaper than a SAN and is ideal for sharing files among many users.',
+  terms:[['NAS head','The "brain" of the NAS: CPU, memory, network ports, an optimised OS and file-sharing protocols.'],['NFS','Network File System — file-sharing protocol for UNIX/Linux (v2, v3 stateless, v4 stateful, v4.1 pNFS).'],['CIFS / SMB','Common Internet File System / Server Message Block — Windows file sharing; stateful.'],['Mount','Attaching a remote or local file system into the folder tree so it can be used.'],['Scale-out','Grow by adding more nodes (head + storage) to a cluster that acts as one system.']],
+  analogy:'NAS is like <b>Google Drive for your office LAN</b>: everyone opens files by name, the device handles permissions and folders. A general-purpose server is like a full laptop doing file sharing <i>and</i> email <i>and</i> apps; a NAS is like a dedicated Chromecast — does one job and does it efficiently.',
+  keys:[
+   '<b>GP server vs NAS device:</b> a general-purpose server runs a full OS for many apps (email, DB, print) and shares files as a side job; a NAS device has a stripped-down, optimised OS built only for file serving (single-purpose), so it is faster, more reliable and simpler to manage.',
+   '<b>Benefits of NAS:</b> comprehensive access (many-to-one, one-to-many), improved efficiency (dedicated OS), flexibility (UNIX and Windows clients), centralised storage, simplified management, scalability, high availability (clustering, replication), security (authentication, file locking, ACLs), low cost, ease of deployment.',
+   '<b>Components:</b> NAS head (CPU, memory, NICs, optimised OS, NFS/CIFS, network management) + storage (internal disks or external array, via FC/SCSI/SAS).',
+   '<b>NAS I/O operation:</b> (1) client sends a file request over TCP/IP; (2) NAS head receives it, converts it to a block request for the storage; (3) storage returns blocks; (4) NAS head converts them back into file data and sends to the client over the network.',
+   '<b>Implementations:</b> <b>unified</b> (NAS + SAN in one array: file + block), <b>gateway</b> (NAS head with no own disks; uses external SAN storage, can scale head and storage separately), <b>scale-out</b> (pool many nodes into a cluster with one file system; add nodes to grow capacity and performance).',
+   '<b>Protocols:</b> NFS (UNIX; RPC-based; v3 stateless, v4 stateful + security), CIFS/SMB (Windows; stateful, file/record locking, Unicode names, fault tolerance). Both support search, open/read/write/close, change attributes, links.',
+   '<b>Factors affecting NAS performance:</b> number of hops, authentication with directory services, retransmissions, over-utilised routers/switches, file/directory lookup and metadata requests, over-utilised NAS devices or clients.'
+  ],
+  more:`<table><tr><th></th><th>General-purpose server</th><th>NAS device</th></tr>
+<tr><td>OS</td><td>Full general OS</td><td>Optimised, single-purpose OS</td></tr>
+<tr><td>Jobs</td><td>Apps, email, DB, print + file sharing</td><td>File serving only</td></tr>
+<tr><td>Performance for files</td><td>Shared CPU/memory, slower</td><td>Tuned for file I/O</td></tr>
+<tr><td>Management</td><td>Complex, patch whole OS</td><td>Simple web/GUI</td></tr>
+<tr><td>Reliability</td><td>More software = more failure points</td><td>Fewer components, clustering</td></tr>
+<tr><td>Scaling</td><td>Limited</td><td>Gateway / scale-out options</td></tr></table>`,
+  formula:[],
+  mn:'NAS benefits <b>"A FISH CLEAN"</b>... simpler: <b>"CEF-CSSHS-LE"</b> is hard; use <b>"Cheap, Easy, Central, Scalable, Secure, Shared"</b>. Implementations <b>"U-G-S" = "Unified, Gateway, Scale-out" — "Use Good Storage"</b>. I/O steps <b>"Ask → Convert → Fetch → Return"</b>.',
+  two:'NAS is a dedicated, IP-based file-sharing device on the LAN with its own optimised OS. It consists of a NAS head (CPU, memory, NICs, file-sharing protocols NFS/CIFS) and storage. Unlike a general-purpose server it does only file serving, giving better efficiency, simple management and scalability. NAS can be implemented as unified, gateway or scale-out NAS.',
+  long:[['Definition','file-level access over IP; NFS/CIFS'],['GP server vs NAS','comparison table'],['Components and I/O operation','NAS head + storage diagram; 4-step I/O flow'],['Implementations','unified, gateway, scale-out with connectivity'],['Benefits','list 8–10 with one line each'],['Performance factors / protocols','as asked']],
+  mistakes:[['"NAS needs an HBA on each host"','NAS uses the normal NIC and TCP/IP. HBAs are for SAN (May 2026 MCQ statement iii is false).'],['Gateway NAS has its own disks','No — it uses external SAN storage.'],['NFS v3 is stateful','NFS v3 is stateless; v4 is stateful.']],
+  check:[['A NAS solution is most appropriate for which data environment?','Shared access (May 2025 MCQ).'],['Key advantage of NAS over DAS?','Easier file sharing across multiple devices (Nov 2024 MCQ).'],['Which NAS implementation has no storage of its own?','Gateway NAS.']]
+ },
+ dg:[{svg:D.graph({w:760,h:250,label:'NAS I/O',nodes:[
+   {id:'c',x:80,y:125,shape:'rect',w:120,h:60,label:'Clients (NFS / CIFS)',f:1},
+   {id:'l',x:230,y:125,shape:'rect',w:100,h:50,label:'IP LAN',f:5},
+   {id:'h',x:420,y:125,shape:'rect',w:170,h:130,label:'NAS head: CPU, memory, NICs, optimised OS, NFS/CIFS',f:2,bold:true},
+   {id:'s',x:660,y:125,shape:'rect',w:130,h:90,label:'Storage (disks / array)',f:3}],
+  edges:[['c','l','1 file request',{ly:-14}],['l','h','',{}],['h','s','2 block I/O',{ly:-14}],['s','h','3 blocks',{bend:40}],['h','c','4 file data back',{bend:70}]]}),cap:'NAS components and I/O operation'},
+  {svg:D.tree('NAS implementations',[{t:'Unified',leaves:['NAS + SAN in one box','File + block','One management']},{t:'Gateway',leaves:['NAS head only','Uses FC SAN storage','Scale head & storage separately']},{t:'Scale-out',leaves:['Cluster of nodes','One file system','Add nodes to grow']}]),cap:'Three NAS implementations'}],
  qs:[
-  {q:'Explain basis path testing. Apply it to the nested-if program (a&gt;10, b&gt;20).', m:'Long', a:`<p>Basis path testing uses the CFG to derive V(G) independent paths and one test per path. Steps: CFG → V(G) → independent paths → test inputs → execute. For the program: decisions a&gt;10, b&gt;20 → V(G)=3 (E=7, N=6 → 7−6+2=3). Paths: 1-2-3-6 (a=15,b=25 → A); 1-2-4-6 (a=15,b=10 → B); 1-5-6 (a=5 → C). These cover every node and edge.</p>`},
-  {q:'Define path, independent path and basis set.', m:'Short', a:`<p><b>Path</b>: sequence of nodes from entry to exit. <b>Independent path</b>: a path that introduces at least one edge not covered by earlier paths. <b>Basis set</b>: a set of V(G) independent paths from which every other path can be formed; covering it exercises every node and edge.</p>`},
-  {q:'Why is basis-path testing preferred over exhaustive path testing?', m:'Short', a:`<p>Loops make the number of paths unbounded, so exhaustive path coverage is infeasible. Basis-path testing needs only V(G) paths yet guarantees full statement and branch coverage.</p>`}
+  {q:'Discuss how a general-purpose server is different from a NAS device. List and detail the benefits of NAS.', m:'8 marks', a:`<p>See the <a href="solved.html?u=2">Unit 2 solved page</a> (Nov 2025 Q22b).</p>`},
+  {q:'Explain the components of NAS and the key benefits offered by NAS.', m:'12 marks (2018)', a:`<p>NAS head (CPU, memory, NICs, optimised OS, NFS/CIFS, management) + storage; I/O operation flow; implementations; benefits list.</p>`},
+  {q:'Compare the file-sharing protocols supported by NAS (NFS vs CIFS).', m:'4 marks', a:`<p>NFS: UNIX/Linux, RPC-based, v3 stateless, v4 stateful with Kerberos security, v4.1 pNFS. CIFS/SMB: Windows, stateful, file/record locking, Unicode file names, auto-reconnect (fault tolerance), user-level authentication.</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'adequacy', title:'Test Adequacy Criteria & Applying the Suitable White-Box Strategy',
- sum:'When is a test set "good enough"? Plus two case studies on choosing white-box strategies.',
- body:`
-<p>A <b>test adequacy criterion</b> is a rule that decides when a test set is <b>sufficient</b> (when to stop testing) relative to a measurable property of the code or spec. Burnstein: a criterion is useful only if it is computable and correlated with defect detection.</p>
-<table><tr><th>Family</th><th>Examples</th><th>"Adequate" means</th></tr>
-<tr><td><b>Control-flow</b></td><td>Statement, branch, condition, path coverage</td><td>Every structural element of that kind exercised</td></tr>
-<tr><td><b>Data-flow</b></td><td>All-defs, all-uses, all-du-paths</td><td>Every variable definition followed to its uses</td></tr>
-<tr><td><b>Fault-based</b></td><td>Mutation adequacy</td><td>Tests kill a required proportion of seeded faults (mutants)</td></tr>
-<tr><td><b>Specification</b></td><td>Requirements/traceability coverage</td><td>Every requirement has at least one test</td></tr></table>
-<p>No criterion is complete: 100% statement ≠ 100% branch, and full path coverage says nothing about missing logic. Choose and combine criteria by the <b>criticality</b> of the component.</p>
-<h3>Evaluating adequacy (slides)</h3>
-<pre><code>if (x &gt; 0) A; else B;
-C;</code></pre>
-<p>TC1: x = 5 → TRUE → A → C. Statement coverage: B not executed → not 100%. Branch: FALSE not executed → not 100%. Add <b>TC2: x = −5</b> → FALSE branch → now complete branch (and statement) coverage.</p>
-<h3>Case studies — applying the suitable white-box strategy</h3>
-<p><b>Case A — utility library function</b> (small, low-risk string-trim helper): quick <b>peer review</b> + statement and branch coverage from unit tests. Basis-path or MC/DC would be disproportionate.</p>
-<p><b>Case B — flight-control decision module</b> (safety-critical avionics): <b>formal inspection</b> with checklist, <b>static analysis</b> for data-flow anomalies, <b>MC/DC</b> coverage (DO-178B), plus basis-path testing to size the suite.</p>
-<p>Pattern: <b>choose the white-box strategy in proportion to the consequence of failure.</b></p>`,
- mn:[{hook:'Adequacy families: "Can Data Find Specs?" — Control-flow, Data-flow, Fault-based, Specification', text:''},
-     {hook:'"Risk decides the rigour"', text:'Low-risk helper → peer review + statement/branch. Life-critical → inspection + static analysis + MC/DC + basis path.'}],
- dg:D.tree('Test adequacy criteria',[{t:'Control-flow',leaves:['Statement','Branch','Condition','Path']},{t:'Data-flow',leaves:['All-defs','All-uses','All-du-paths']},{t:'Fault-based',leaves:['Mutation score']},{t:'Specification',leaves:['Requirement coverage','Traceability']}]),
+{id:'object-cas', title:'Object-Based Storage, CAS and Unified Storage',
+ sum:'Why object storage; objects = data + metadata + ID; OSD architecture and operations; CAS for fixed content (content address, features); unified storage combining block, file and object.',
+ syl:'NAS and object-based, and unified storage (CAS)',
+ imp:'H', why:'May 2025 Q22b (object-based storage for a college), May 2026 Part C (unified storage for a college NAS), 2018 papers (CAS features, OBS architecture).',
+ L:{
+  simple:'<b>Object storage</b> keeps data as <b>objects</b>: the data itself, rich <b>metadata</b>, and a unique <b>object ID</b> — in a flat address space (no folders). You fetch an object by its ID. <b>CAS</b> (Content-Addressed Storage) is object storage for data that never changes, where the ID is calculated from the content itself. <b>Unified storage</b> is one array that serves block (SAN), file (NAS) and object together.',
+  terms:[['Object ID (OID)','A unique identifier for an object, generated (often by hashing) when it is stored.'],['Flat address space','All objects live at one level, found by ID — no folder tree, so it scales to billions of objects.'],['Fixed content','Data that is not changed after creation: X-rays, scanned records, emails kept for compliance, videos.'],['Content address','An ID computed from the data (hash). If the data changed, the address would change.'],['Single-instance storage','Store identical content only once (same hash → same object).']],
+  analogy:'Object storage is like <b>Firebase Cloud Storage or S3</b>: you upload a file and get back a key/URL; you fetch it by key, attach metadata (contentType, owner), and there is no real folder tree. <b>CAS</b> is like a <b>Git commit hash</b>: the ID is computed from the content, so the same content always has the same ID and any change gives a new ID (tamper evident).',
+  keys:[
+   '<b>Why object storage:</b> unstructured data growth, need for rich metadata, scalability to billions of items, policy-based management, web/cloud access via REST (HTTP).',
+   '<b>Object = data + metadata + OID.</b> Metadata: system (size, dates) and user-defined (patient ID, course, retention).',
+   '<b>OSD architecture:</b> metadata service (generates OID, maps OID ↔ location) + storage service (stores objects on disks) + nodes connected by a private network; clients reach it over IP (REST/SOAP or an object API).',
+   '<b>Store:</b> app sends file → OSD splits into data + metadata → OID created (hash) → object stored, OID returned to app. <b>Retrieve:</b> app sends OID → metadata service finds location → object returned.',
+   '<b>Benefits of OBS:</b> security & reliability (integrity checks via hash), platform independence, scalability, easy management (policies), multi-tenancy.',
+   '<b>CAS features:</b> content authenticity (hash proves no change), content integrity, location independence, single-instance storage (dedup), retention enforcement (cannot delete before retention date), record-level protection and disposition, technology independence, fast record retrieval, load balancing.',
+   '<b>Unified storage:</b> one platform with unified controllers serving block (FC/iSCSI/FCoE), file (NFS/CIFS) and object (REST) to all hosts; one management interface; lower cost and simpler than three separate systems.'
+  ],
+  more:`<table><tr><th></th><th>Block (SAN)</th><th>File (NAS)</th><th>Object (OBS/CAS)</th></tr>
+<tr><td>Unit</td><td>Fixed-size block</td><td>File in folders</td><td>Object (data+metadata+ID)</td></tr>
+<tr><td>Addressing</td><td>LUN + LBA</td><td>Path name</td><td>Object ID (flat)</td></tr>
+<tr><td>Metadata</td><td>None</td><td>Basic (name, size, dates)</td><td>Rich, custom</td></tr>
+<tr><td>Access</td><td>FC / iSCSI</td><td>NFS / CIFS</td><td>REST/HTTP API</td></tr>
+<tr><td>Best for</td><td>Databases</td><td>Shared documents</td><td>Archives, media, cloud, fixed content</td></tr></table>`,
+  formula:[],
+  mn:'Object = <b>"D-M-ID"</b> ("Data, Metadata, ID" — like a parcel: contents, label, tracking number). CAS features <b>"A-I-L-S-R"</b> = "<b>A</b>uthentic, <b>I</b>ntegrity, <b>L</b>ocation-independent, <b>S</b>ingle-instance, <b>R</b>etention" — "<b>A</b>lways <b>I</b> <b>L</b>ock <b>S</b>afe <b>R</b>ecords".',
+  two:'Object-based storage stores data as objects, each with the data, metadata and a unique object ID in a flat address space; an OSD has metadata and storage services and is accessed over IP. CAS is object storage for fixed content in which the address is derived from the content (hash), giving authenticity, single-instance storage and retention enforcement. Unified storage combines block, file and object access in one system.',
+  long:[['Need for object storage','unstructured growth, metadata, scale'],['Object structure and OSD architecture','diagram: app → metadata service + storage service'],['Store and retrieve process','numbered steps'],['CAS','definition, content address, features list, use (X-rays, email archives)'],['Unified storage','diagram of one array with block, file, object access'],['Comparison/benefits','block vs file vs object table']],
+  mistakes:[['"Object storage uses folders"','It uses a flat address space; "folders" in S3 are just name prefixes.'],['CAS for frequently edited files','CAS is for fixed content; changing data changes its address.']],
+  check:[['What three parts make an object?','Data, metadata and object ID.'],['Why can CAS prove a record was not altered?','Its address is a hash of the content; any change gives a different hash.'],['What does unified storage combine?','Block, file and object access in one platform.']]
+ },
+ dg:[{svg:D.graph({w:760,h:250,label:'OSD',nodes:[
+   {id:'a',x:80,y:125,shape:'rect',w:120,h:60,label:'Application / client',f:1},
+   {id:'n',x:240,y:125,shape:'rect',w:90,h:50,label:'IP (REST)',f:5},
+   {id:'m',x:440,y:60,shape:'rect',w:190,h:56,label:'Metadata service: create OID, map OID → location',f:2},
+   {id:'s',x:440,y:190,shape:'rect',w:190,h:56,label:'Storage service: store object on disks',f:3},
+   {id:'o',x:670,y:125,shape:'rect',w:150,h:80,label:'Object = Data + Metadata + OID',f:6,bold:true}],
+  edges:[['a','n','',{noarrow:true}],['n','m'],['n','s'],['m','s','',{dash:true}],['s','o','',{noarrow:true,dash:true}]]}),cap:'Object-based storage device (OSD) architecture'},
+  {svg:D.layers([['Block hosts (FC / iSCSI / FCoE)','File clients (NFS / CIFS)','Object apps (REST)'],'Unified controllers (one OS, one management)','Shared storage pool (RAID groups, thin pools)'],{W:640,lh:48}),cap:'Unified storage'}],
  qs:[
-  {q:'What are test adequacy criteria? Explain the families with examples.', m:'Long', a:`<p>Rules that decide whether a test set is sufficient (stop criteria). Families: <b>control-flow</b> (statement, branch, condition, path coverage), <b>data-flow</b> (all-defs, all-uses, all-du-paths), <b>fault-based</b> (mutation adequacy — kill seeded mutants), <b>specification-based</b> (every requirement tested, traceability). Example: TC1 x=5 for <code>if(x&gt;0)A else B; C</code> is inadequate for statement and branch; adding x=−5 achieves both. Combine criteria per component criticality.</p>`},
-  {q:'Which white-box strategy suits (a) a small utility function and (b) a flight-control module? Justify.', m:'Long', a:`<p>(a) Low risk: peer review plus unit tests achieving statement and branch coverage — stronger criteria would be wasted effort. (b) Safety-critical: formal inspection with checklists, static analysis for data-flow anomalies, MC/DC coverage as mandated by DO-178B, supplemented by basis-path testing. Principle: rigour proportional to consequence of failure.</p>`}
+  {q:'Develop an object-based storage architecture for a college storage management system.', m:'8 marks', a:`<p>Objects: assignments, lecture videos, scanned certificates, ID photos. Metadata: student roll no, course, semester, retention years, access level. Architecture (draw): college apps/LMS → REST over campus IP network → OSD cluster (metadata nodes + storage nodes) with replication across two buildings. Store/retrieve steps with OID. Policies: lecture videos on cheaper tier after semester; certificates in CAS-style retention (no delete for N years). Benefits: scale to millions of files, search by metadata, integrity via hashes, multi-tenant per department.</p>`},
+  {q:'Demonstrate CAS, an object-based storage designed for secure online storage and retrieval of fixed content, with features and configuration.', m:'12 marks (2018)', a:`<p>Definition, content address (hash), store/retrieve flow, features list (authenticity, integrity, location independence, single-instance, retention enforcement, record-level protection, fast retrieval, load balancing), examples (X-rays, email archive, legal records).</p>`}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'requirements-random', title:'Requirements-Based Testing & Random Testing',
- sum:'Deriving tests traceably from the SRS; and sampling inputs randomly.',
- body:`
-<h3>Requirements-based testing (RBT)</h3>
-<p>Test cases are derived <b>directly and traceably from the Software Requirements Specification (SRS)</b>, independent of implementation. Each requirement is analysed for the behaviours, conditions and data it implies, and <b>at least one test</b> demonstrates it.</p>
-<p>The <b>Requirements Traceability Matrix (RTM)</b> maps requirement IDs ↔ test case IDs: proves every requirement is covered and that no test exists without a requirement.</p>
-<table><tr><th>Req ID</th><th>Requirement</th><th>Test cases</th></tr><tr><td>R1</td><td>Login with valid credentials</td><td>TC1, TC2</td></tr><tr><td>R2</td><td>Lock account after 3 failures</td><td>TC3</td></tr><tr><td>R3</td><td>Password ≥ 8 characters</td><td>TC4, TC5</td></tr></table>
-<p>Patton: <b>clear, testable requirements</b> are the biggest determinant — "the system shall be user friendly" cannot become an objective test.</p>
-<h3>Random (statistical) testing</h3>
-<p>Generates inputs by <b>sampling the input domain</b> according to some distribution instead of systematic analysis.</p>
-<div class="two"><div><b>Strengths</b><ul><li>Finds unanticipated input combinations</li><li>Cheap to generate in bulk; good for stress/fuzz testing</li><li>Unbiased by tester assumptions (systematic techniques share blind spots with developers)</li></ul></div>
-<div><b>Weaknesses</b><ul><li>Inefficient at finding boundary defects (the most common kind)</li><li>Hard to know when to stop; needs an oracle for every random input</li><li>Poor at structured, correlated inputs</li></ul></div></div>
-<p>Used as a <b>complement</b>, never a replacement, for systematic black-box techniques — especially in long-running reliability/stress testing.</p>`,
- mn:[{hook:'RBT = "Every requirement gets a test; every test has a requirement" (two-way RTM)', text:''},
-     {hook:'Random testing is a "lucky dip"', text:'Cheap, unbiased, finds surprises — but misses boundaries and needs an oracle.'}],
- dg:D.flow(['SRS requirement','Analyse behaviours, conditions, data','Write ≥1 test case per requirement','Map in RTM (Req ↔ TC)','Execute & report coverage'],{cols:5,bw:130,bh:72,size:12}),
+{id:'case-labs', title:'Lab Scenarios: College Mini-NAS (T5), Heterogeneous SAN (T6), FC & iSCSI Tracing (T7)',
+ sum:'Apply Unit 2 to the syllabus practice tasks: a USRobotics mini-NAS for a college office, a SAN in a mixed-vendor/OS environment, and configuring and tracing FC and iSCSI paths.',
+ syl:'T5 USRobotics Mini NAS for a college office; T6 SAN infrastructure in a heterogeneous environment; T7 configuration and tracing of FC SAN and iSCSI SAN',
+ imp:'M', why:'May 2026 Part C (college mini-NAS + unified storage), Nov 2024 Q22b (SAN in a heterogeneous environment).',
+ L:{
+  simple:'These are "apply it" questions. You are given a small real setup and asked to analyse its needs and recommend improvements, using the NAS, SAN and unified-storage ideas from this unit.',
+  terms:[['Heterogeneous environment','A data centre with mixed vendors, operating systems (Windows, Linux, UNIX) and storage types.'],['Interoperability','Different devices working together correctly (checked using vendor support matrices).'],['Multipathing','Using two or more paths between host and storage, with automatic failover.'],['Tracing','Following an I/O path end to end (host → HBA/NIC → switch → array port → LUN) to check or troubleshoot it.']],
+  analogy:'A mini-NAS in a college office is like a <b>shared Google Drive folder on a single external drive</b>: easy, but if that one box dies, everything is gone. Unified storage is like moving to a proper <b>Workspace setup</b> with redundancy, sharing for apps and documents, and admin controls.',
+  keys:[
+   '<b>T5 college mini-NAS — needs:</b> shared folders for staff, backup of office PCs, remote access for staff, simple management, low budget.',
+   '<b>Its weaknesses:</b> single point of failure (one box/one disk or simple RAID 1), limited capacity and performance, consumer-grade security, remote access exposed to the internet, no block storage for apps (fee DB, ERP).',
+   '<b>Improvements with unified storage:</b> one array giving file (NFS/CIFS shares for staff) + block (iSCSI LUN for the fee/ERP database) + object (archived certificates); RAID 6 + hot spare; dual controllers; snapshots and scheduled backup to cloud/off-site; AD-based access control and quotas; VPN for remote access instead of open ports; monitoring and alerts.',
+   '<b>T6 SAN in a heterogeneous environment — challenges:</b> different OS multipathing drivers, HBA/firmware/switch/array compatibility, zoning per OS, LUN masking, mixed FC speeds, vendor support, management across tools.',
+   '<b>T6 strategies:</b> check vendor interoperability (support) matrices; standardise HBA firmware; separate zones per OS/application (single-initiator zoning); use host-group LUN masking; NPIV for VMs; one SAN management tool (SMI-S standard); plan with dual fabrics; test before production.',
+   '<b>T7 configure & trace FC:</b> install HBA → note WWPN → cable to switch → FLOGI (check name server) → create zone (host WWPN + array port) → array: host group + LUN masking → host rescan → multipath check → trace with switch port stats and host logs.',
+   '<b>T7 configure & trace iSCSI:</b> configure NIC/VLAN → set initiator IQN → add discovery address (SendTargets/iSNS) → CHAP → login → LUN appears → format/mount → trace with ping/traceroute, iSCSI session list, packet capture of TCP 3260.'
+  ],
+  formula:[],
+  mn:'Case answer shape <b>"N-W-R"</b>: <b>N</b>eeds → <b>W</b>eaknesses → <b>R</b>ecommendations (with diagram). iSCSI port <b>3260</b> ("three-two-six-zero: 3 friends, 2 phones, 6 apps, 0 sleep").',
+  two:'For a college office using a mini-NAS for backup and remote access, the needs are shared files, backups and remote access on a low budget; the weaknesses are a single point of failure, limited capacity and weak security. A unified storage system with RAID, dual controllers, snapshots, off-site backup, access control and VPN-based remote access gives file, block and object storage in one manageable platform.',
+  long:[['Current setup and needs','describe the mini-NAS and what the office uses it for'],['Analysis','capacity, performance, availability, security, backup gaps'],['Recommendation: unified storage','diagram; file + block + object; RAID 6, snapshots, replication'],['Security and remote access','AD/LDAP, quotas, VPN, encryption'],['Implementation steps / cost','phased plan'],['Conclusion','benefits over the mini-NAS']],
+  mistakes:[['Writing generic NAS theory only','Marks need scenario-specific analysis: what the college stores, who uses it, what fails.'],['Ignoring remote access security','The question mentions remote access — address VPN/authentication.']],
+  check:[['Default TCP port for iSCSI?','3260.'],['What document confirms HBA/switch/array compatibility?','The vendor interoperability (support) matrix.'],['One reason a mini-NAS is risky for a college office?','It is a single point of failure with limited protection and backup.']]
+ },
+ dg:[{svg:D.compare({title:'Today: USRobotics mini-NAS',items:['One small box, 1–2 disks','File shares + simple backup','Remote access via open port','Single point of failure','No block storage for apps']},{title:'Recommended: unified storage',items:['Dual controllers, RAID 6 + spare','File (CIFS/NFS) + block (iSCSI) + object','AD access control, quotas','Snapshots + off-site/cloud backup','Remote access only via VPN']},{mid:'→'}),cap:'T5: improving a college office mini-NAS'}],
  qs:[
-  {q:'Explain requirements-based testing and the role of the traceability matrix.', m:'Long', a:`<p>Tests derived directly from SRS statements, independent of the code; each requirement analysed for behaviours/conditions/data and given ≥1 test. The RTM links requirement IDs to test IDs, showing coverage both ways (no untested requirement, no orphan test) and supporting audits and impact analysis on change. Vague requirements ("user friendly") must be made measurable first. Example table R1–R3 → TC1–TC5.</p>`},
-  {q:'Give two strengths and two weaknesses of random testing.', m:'Short', a:`<p>Strengths: finds unanticipated combinations; cheap to automate in bulk and unbiased. Weaknesses: poor at boundary defects; hard to define an oracle and a stopping point.</p>`}
- ]},
-/* ------------------------------------------------------------------ */
-{id:'ecp-bva', title:'Equivalence Class Partitioning & Boundary Value Analysis',
- sum:'Partition inputs into classes; test at and around each boundary. Loan example.',
- body:`
-<h3>Equivalence Class Partitioning (ECP)</h3>
-<p>Divide the input domain into <b>classes</b> where the software should behave the <b>same</b> for every member — so <b>one representative</b> stands in for the whole class. Turns an infinite input space into a few classes.</p>
-<ul><li><b>Valid classes</b> — acceptable inputs processed normally.</li><li><b>Invalid classes</b> — inputs to reject; usually more than one (too low, too high, wrong type).</li></ul>
-<p><b>Running example — Loan Eligibility:</b> eligible if Age 21–60 (inclusive), Monthly income ≥ ₹25,000, Credit score ≥ 650.</p>
-<table><tr><th>Input</th><th>Valid class</th><th>Invalid classes</th></tr>
-<tr><td>Age</td><td>21–60</td><td>&lt; 21 · &gt; 60 · non-numeric</td></tr>
-<tr><td>Monthly income</td><td>≥ 25,000</td><td>&lt; 25,000 · negative</td></tr>
-<tr><td>Credit score</td><td>650–900</td><td>&lt; 650 · &gt; 900 · non-numeric</td></tr></table>
-<p>Guidelines: range → 1 valid + 2 invalid; specific value → 1 valid + 2 invalid; set of values → 1 valid + 1 invalid; Boolean → 1 valid + 1 invalid.</p>
-<h3>Boundary Value Analysis (BVA)</h3>
-<p>Refinement of ECP: defects <b>cluster at the edges</b> of classes, so test <b>at, just below and just above</b> each boundary. For [min, max]: <b>min−1, min, min+1, nominal, max−1, max, max+1</b>.</p>
-<table><tr><th>Point</th><th>Age</th><th>Expected</th></tr><tr><td>min−1</td><td>20</td><td>Reject</td></tr><tr><td>min</td><td>21</td><td>Accept</td></tr><tr><td>min+1</td><td>22</td><td>Accept</td></tr><tr><td>nominal</td><td>40</td><td>Accept</td></tr><tr><td>max−1</td><td>59</td><td>Accept</td></tr><tr><td>max</td><td>60</td><td>Accept</td></tr><tr><td>max+1</td><td>61</td><td>Reject</td></tr></table>
-<p class="formula">Normal BVA (n variables): 4n + 1 tests · Robust BVA: 6n + 1 · Worst-case: 5ⁿ · Robust worst-case: 7ⁿ</p>
-<p><b>ECP vs BVA:</b> ECP picks any representative from inside a class; BVA picks the edges. Use them together.</p>
-<p><i>Other examples:</i> ATM amount 100–20,000 (multiples of 100): BVA 0, 100, 200, 19,900, 20,000, 20,100. Password length 8–16: 7, 8, 9, 15, 16, 17.</p>`,
- mn:[{hook:'ECP: "One from every room"', text:'Each class is a room; send one guest (test) into every valid AND every invalid room.'},
-     {hook:'BVA: "Below, On, Above — at both doors"', text:'min−1, min, min+1 … max−1, max, max+1 (+ one nominal). Formula: <b>4n+1</b> normal, <b>6n+1</b> robust.'}],
- dg:{svg:D.numberline({lo:21,hi:60,validLabel:'VALID AGE 21–60',points:[{v:20,l:'min−1',ok:false},{v:21,l:'min',ok:true},{v:22,l:'min+1',ok:true},{v:40,l:'nominal',ok:true},{v:59,l:'max−1',ok:true},{v:60,l:'max',ok:true},{v:61,l:'max+1',ok:false}]}),cap:'BVA points for Age (valid 21–60). Green = accept, red = reject.'},
- qs:[
-  {q:'Explain ECP and BVA. Design test cases for Age (21–60), Income (≥ 25,000) and Credit score (≥ 650).', m:'Long', a:`<p><b>ECP</b>: partition into valid/invalid classes; one test per class. Age: valid 21–60; invalid &lt;21, &gt;60, non-numeric. Income: valid ≥25,000; invalid &lt;25,000, negative. Credit: valid 650–900; invalid &lt;650, &gt;900.</p><p><b>BVA</b>: test edges. Age 20, 21, 22, 40, 59, 60, 61. Income 24,999 (reject), 25,000, 25,001. Credit 649 (reject), 650, 651, 900, 901 (reject).</p><p>Sample cases: (20, 30k, 700)→Age not eligible; (21, 30k, 700)→Approve; (61, 30k, 700)→reject; (35, 24,999, 700)→financial reject; (35, 25,000, 649)→financial reject; (35, 25,000, 650)→Approve.</p>`},
-  {q:'How many test cases does normal BVA need for a function with 3 input variables? Robust BVA?', m:'Short', a:`<p>Normal: 4n + 1 = 4(3) + 1 = <b>13</b>. Robust: 6n + 1 = 6(3) + 1 = <b>19</b>.</p>`},
-  {q:'A field accepts a password of 8–16 characters. Write ECP classes and BVA values.', m:'Short', a:`<p>ECP: valid 8–16; invalid &lt;8; invalid &gt;16 (also empty). BVA: 7, 8, 9, 12 (nominal), 15, 16, 17.</p>`}
- ]},
-/* ------------------------------------------------------------------ */
-{id:'cause-effect', title:'Cause-Effect Graphing & Decision Tables',
- sum:'Turn a natural-language spec into Boolean logic and a decision table of test cases.',
- body:`
-<p><b>Cause-effect graphing</b> converts a natural-language specification into a <b>Boolean graph</b> linking <b>causes</b> (input conditions) to <b>effects</b> (output actions) via AND, OR, NOT, then translates it into a <b>decision table</b> whose columns become test cases. Its benefit: it forces <b>combinations of conditions</b> to be explicit.</p>
-<h3>Steps</h3>
-<ol><li>Identify and number <b>causes</b> and <b>effects</b> from the spec.</li><li>Build the <b>Boolean graph</b> with AND/OR/NOT nodes and any <b>constraints</b> between causes.</li><li>Convert into a <b>limited-entry decision table</b> (one column per distinct combination).</li><li>Each column (rule) becomes <b>one test case</b>.</li></ol>
-<p><b>Graph symbols:</b> Identity (C→E), NOT (~), AND (∧), OR (∨). <b>Constraints:</b> E (exclusive — at most one), I (inclusive — at least one), O (one and only one), R (requires), M (masks, on effects).</p>
-<h3>Decision tables</h3>
-<p>Four quadrants: <b>condition stubs</b> | condition entries; <b>action stubs</b> | action entries. Each column = a rule. Full table has 2ⁿ rules for n Boolean conditions; "–" (don't care) entries reduce it.</p>
-<h3>Activity — Loan Eligibility</h3>
-<p>Spec: approve when Age 21–60 AND Income ≥ ₹25,000 AND Credit ≥ 650. If Age out of range → reject "Age not eligible". Otherwise, if Income or Credit fails → reject "Financial criteria not met".</p>
-<p><b>Causes:</b> C1 Age in [21,60]; C2 Income ≥ 25,000; C3 Credit ≥ 650. <b>Effects:</b> E1 Approve; E2 Reject — age; E3 Reject — financial.</p>
-<p class="formula">E1 = C1 ∧ C2 ∧ C3 &nbsp;·&nbsp; E2 = ¬C1 &nbsp;·&nbsp; E3 = C1 ∧ (¬C2 ∨ ¬C3)</p>
-<table><tr><th>Rule</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>R5</th></tr>
-<tr><td>C1 Age in range</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
-<tr><td>C2 Income ≥ 25k</td><td>–</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
-<tr><td>C3 Credit ≥ 650</td><td>–</td><td>–</td><td>T</td><td>F</td><td>T</td></tr>
-<tr><td><b>Effect</b></td><td>E2</td><td>E3</td><td>E3</td><td>E3</td><td>E1</td></tr></table>
-<p>"–" reduces 2³ = 8 combinations to 5 rules. (R2 and R3 can be merged as C2 = F, C3 = –.)</p>
-<h3>Resulting test cases (combining BVA + ECP + CEG)</h3>
-<table><tr><th>TC</th><th>Age</th><th>Income</th><th>Credit</th><th>Technique</th><th>Expected</th></tr>
-<tr><td>TC1</td><td>20</td><td>30,000</td><td>700</td><td>BVA min−1</td><td>Age not eligible</td></tr>
-<tr><td>TC2</td><td>21</td><td>30,000</td><td>700</td><td>BVA min + ECP valid</td><td>Approve</td></tr>
-<tr><td>TC3</td><td>60</td><td>30,000</td><td>700</td><td>BVA max</td><td>Approve</td></tr>
-<tr><td>TC4</td><td>61</td><td>30,000</td><td>700</td><td>BVA max+1</td><td>Age not eligible</td></tr>
-<tr><td>TC5</td><td>35</td><td>24,999</td><td>700</td><td>BVA income</td><td>Financial criteria not met</td></tr>
-<tr><td>TC6</td><td>35</td><td>25,000</td><td>649</td><td>ECP invalid credit</td><td>Financial criteria not met</td></tr>
-<tr><td>TC7</td><td>35</td><td>25,000</td><td>650</td><td>CEG rule R5</td><td>Approve</td></tr></table>
-<p>BVA gives boundary precision, ECP gives class representatives, and cause-effect/decision tables guarantee <b>combinations</b> are covered systematically.</p>`,
- mn:[{hook:'"Causes go IN, Effects come OUT, the Table hands you Tests"', text:'4 steps: <b>C</b>auses & effects → <b>G</b>raph → <b>T</b>able → <b>T</b>ests ("<b>CGTT</b> — Can Graphs Teach Testing?").'},
-     {hook:'Constraints "EIORM" — "Every Idiot Owns Red Mangoes"', letters:[['E','Exclusive'],['I','Inclusive'],['O','One & only one'],['R','Requires'],['M','Masks']], text:''}],
- dg:[{svg:ceg,cap:'Cause-effect graph for the loan eligibility specification'},
-     {svg:D.layers([['Condition stubs (C1, C2, C3)','Condition entries (T / F / –)'],['Action stubs (E1, E2, E3)','Action entries (X per rule)']],{W:560,lh:56}),cap:'Decision table structure: four quadrants; each column = a rule = a test case'}],
- qs:[
-  {q:'Explain cause-effect graphing. Draw the graph and decision table for the loan eligibility specification and derive test cases.', m:'Long', a:`<p>Steps: identify causes/effects → Boolean graph → decision table → one test per rule. Causes: C1 age 21–60, C2 income ≥ 25k, C3 credit ≥ 650. Effects: E1 approve, E2 age reject, E3 financial reject. Logic: E1 = C1∧C2∧C3; E2 = ¬C1; E3 = C1∧(¬C2∨¬C3). Table rules: R1 (F,–,–)→E2; R2 (T,F,–)→E3; R3 (T,F,T)→E3; R4 (T,T,F)→E3; R5 (T,T,T)→E1. Tests: (20,30k,700)→E2; (35,24,999,700)→E3; (35,25k,649)→E3; (35,25k,650)→E1; plus BVA (21, 60, 61).</p>`},
-  {q:'What are the four parts of a decision table? Why use "don\'t care" entries?', m:'Short', a:`<p>Condition stubs, condition entries, action stubs, action entries. "Don't care" (–) marks conditions that do not affect the outcome in a rule, collapsing redundant columns (8 → 5 for the loan example) and reducing test cases.</p>`},
-  {q:'List the constraints used in cause-effect graphs.', m:'Short', a:`<p>On causes: E (exclusive – at most one true), I (inclusive – at least one true), O (one and only one), R (requires – a implies b). On effects: M (masks – one effect suppresses another).</p>`}
+  {q:'A college office uses a USRobotics Mini NAS for backup and remote access. Analyse its storage needs and recommend improvements using unified storage concepts.', m:'15 marks', a:`<p>See the <a href="solved.html?u=2">Unit 2 solved page</a> (May 2026 Q27).</p>`},
+  {q:'Analyse the significance of implementing a SAN infrastructure in a heterogeneous environment. Discuss the challenges and strategies for ensuring compatibility and interoperability.', m:'8 marks', a:`<p>See the <a href="solved.html?u=2">Unit 2 solved page</a> (Nov 2024 Q22b).</p>`}
  ]}
 ],
 flashcards:[
- ['White box vs black box','White = internal code ("how"); Black = specification ("what").'],
- ['Most formal review','Inspection (Fagan) — moderator, checklist, defined roles, metrics.'],
- ['Who leads a walkthrough?','The author.'],
- ['Inspection roles','MARIS: Moderator, Author, Reader, Inspector, Scribe.'],
- ['Comparative / back-to-back testing','Same inputs to independently built versions; compare outputs; mismatch → investigate.'],
- ['Static analysis','Examining code without executing it — standards, metrics, structure.'],
- ['Static analysis tools','SonarQube, PMD, Checkstyle, ESLint (Kotlin: detekt, ktlint, Android Lint).'],
- ['Code metrics mnemonic','"Lazy Cats Hate Cold Fish": LOC, Cyclomatic, Halstead, Comment density, Fan-in/out.'],
- ['CFG components','Node, Edge, Predicate node, Entry, Exit.'],
- ['Coverage ladder','Statement < Branch < Condition < Condition/Decision < MC/DC < Path.'],
- ['MC/DC','Each condition independently affects the decision outcome; required by DO-178B avionics.'],
- ['V(G) formulas','E − N + 2P; predicates + 1; number of regions.'],
- ['V(G) of 3 decisions','4.'],
- ['V(G) risk bands','1–10 low, 11–20 moderate, 21–50 high, >50 untestable.'],
- ['Independent path','A path introducing at least one new edge.'],
- ['Basis set size','Equals V(G).'],
- ['Basis path steps','CFG → V(G) → independent paths → test inputs → execute.'],
- ['Adequacy criteria families','Control-flow, Data-flow, Fault-based (mutation), Specification-based.'],
- ['Mutation adequacy','Proportion of seeded faults (mutants) killed by the test set.'],
- ['RTM','Requirements Traceability Matrix — maps requirement IDs ↔ test case IDs.'],
- ['Weakness of random testing','Poor at boundary defects; oracle and stopping are hard.'],
- ['ECP','Partition inputs into valid/invalid classes; test one representative per class.'],
- ['BVA 7 points','min−1, min, min+1, nominal, max−1, max, max+1.'],
- ['BVA test count','Normal 4n+1; robust 6n+1; worst-case 5ⁿ.'],
- ['Cause-effect steps','Causes/effects → Boolean graph → decision table → test cases.'],
- ['CEG constraints','E, I, O, R (causes) and M (effects).'],
- ['Decision table quadrants','Condition stub, condition entry, action stub, action entry.'],
- ['Loan E3 logic','E3 = C1 ∧ (¬C2 ∨ ¬C3).'],
- ['100% statement ⇒ 100% branch?','No. e.g. if without else, x=5 covers all statements but not the FALSE branch.'],
- ['White-box choice principle','Rigour proportional to consequence of failure.']
+ ['SAN vs NAS access type','SAN = block; NAS = file.'],
+ ['SAN I/O is called','Block I/O.'],
+ ['FC SAN components','Node ports, cables & connectors, interconnect devices (hub, switch, director), management software.'],
+ ['MMF vs SMF','MMF: many modes, modal dispersion, short distance. SMF: one mode, long distance, costlier.'],
+ ['FC connectors','SC, LC, ST.'],
+ ['Three FC connectivity options','Point-to-point, arbitrated loop (FC-AL), switched fabric (FC-SW).'],
+ ['FC-AL limits','Shared bandwidth, max 126 nodes, adding/removing a node disrupts the loop.'],
+ ['FC switch port types','N, NL, E (ISL), F, FL, G.'],
+ ['FC layer mapping SCSI to FC','FC-4.'],
+ ['FC address size and parts','24 bits = domain + area + port.'],
+ ['WWN size','64 bits (WWNN for node, WWPN for port).'],
+ ['FC frame parts','SOF, header, data, CRC, EOF.'],
+ ['Zoning types','Port (hard), WWN (soft), mixed.'],
+ ['iSCSI components','Initiator, target, IP network, (gateway for FC).'],
+ ['iSCSI host connectivity','NIC + software initiator, TOE NIC, iSCSI HBA.'],
+ ['Native vs bridged iSCSI','Native: pure IP to iSCSI storage. Bridged: via gateway to FC storage.'],
+ ['iSCSI name formats','IQN, EUI, NAA.'],
+ ['One-way vs two-way CHAP','One-way: target checks initiator. Two-way: both check each other.'],
+ ['FCIP purpose','Tunnel FC over IP to connect distant FC SANs (DR replication).'],
+ ['FCoE needs','CNA, lossless Ethernet (CEE/DCB), FCoE switch.'],
+ ['NAS components','NAS head (CPU, memory, NIC, optimised OS, NFS/CIFS) + storage.'],
+ ['NAS implementations','Unified, gateway, scale-out.'],
+ ['NFS vs CIFS','NFS: UNIX, v3 stateless/v4 stateful. CIFS/SMB: Windows, stateful.'],
+ ['Object = ?','Data + metadata + object ID (flat address space).'],
+ ['CAS key idea','Address computed from content (hash); fixed content, retention, single-instance.'],
+ ['Unified storage','Block + file + object in one platform.']
 ],
 quiz:[
- {q:'Which review technique is led by the author?',o:['Walkthrough','Inspection','Peer review','Audit'],a:0,why:'In an inspection the moderator leads; in a walkthrough the author leads.'},
- {q:'Which review is the most formal?',o:['Inspection','Walkthrough','Peer review','Pair programming'],a:0,why:'Inspection has defined roles, checklists, entry/exit criteria and metrics.'},
- {q:'In a Fagan inspection, who paraphrases the artefact?',o:['Reader','Scribe','Moderator','Author'],a:0,why:'The reader paraphrases; the scribe records.'},
- {q:'Static analysis is performed:',o:['Without executing the code','Only during system testing','By end users','Only on binaries at run time'],a:0,why:'Static = no execution.'},
- {q:'A variable used before it is assigned is which kind of static-analysis finding?',o:['Structural / data-flow anomaly','Coding standard','Metric','Performance'],a:0,why:'Def-use anomaly found by data/control-flow analysis.'},
- {q:'V(G) for a CFG with 11 edges and 9 nodes is:',o:['4','2','3','20'],a:0,why:'11 − 9 + 2 = 4.'},
- {q:'A function has 3 if-statements (no compound conditions). V(G) =',o:['4','3','5','6'],a:0,why:'Predicates + 1 = 4.'},
- {q:'V(G) represents:',o:['Number of linearly independent paths','Number of statements','Number of loops only','Lines of code'],a:0,why:'Also the minimum number of basis-path test cases.'},
- {q:'Which coverage is required for highest-criticality avionics software?',o:['MC/DC','Statement','Random','Path'],a:0,why:'DO-178B mandates MC/DC for Level A software.'},
- {q:'Which is the weakest coverage criterion?',o:['Statement','Branch','MC/DC','Path'],a:0,why:'Statement < branch < condition/decision < MC/DC < path.'},
- {q:'For "if (x>0) A; else B; C;", test x=5 alone achieves:',o:['Neither 100% statement nor 100% branch','100% branch','100% statement and branch','100% path'],a:0,why:'B is not executed and the FALSE branch is not taken.'},
- {q:'An independent path must:',o:['Introduce at least one new edge','Be the longest path','Contain a loop','Start at the exit node'],a:0,why:'That is the definition used in basis-path testing.'},
- {q:'Mutation testing belongs to which adequacy family?',o:['Fault-based','Control-flow','Data-flow','Specification-based'],a:0,why:'Seeded faults (mutants) must be killed.'},
- {q:'For valid range 21–60, which set is the standard BVA?',o:['20,21,22,40,59,60,61','21,40,60','0,21,60,100','20,40,61'],a:0,why:'min−1, min, min+1, nominal, max−1, max, max+1.'},
- {q:'Normal BVA for 2 variables needs how many test cases?',o:['9','5','13','25'],a:0,why:'4n + 1 = 9.'},
- {q:'ECP for a range input typically produces:',o:['1 valid and 2 invalid classes','Only valid classes','7 classes','1 class'],a:0,why:'Below range, in range, above range.'},
- {q:'Random testing is weakest at finding:',o:['Boundary defects','Crash bugs','Unexpected combinations','Stress failures'],a:0,why:'Randomly chosen values rarely land exactly on boundaries.'},
- {q:'A requirements traceability matrix maps:',o:['Requirements to test cases','Defects to developers','Nodes to edges','Testers to schedules'],a:0,why:'Shows coverage both ways.'},
- {q:'In a decision table, each column represents:',o:['A rule / test case','A cause','An effect','A tester'],a:0,why:'Each rule column becomes one test case.'},
- {q:'In the loan example, E2 ("Age not eligible") equals:',o:['NOT C1','C1 AND C2','C2 OR C3','C1 AND NOT C3'],a:0,why:'Age out of range triggers immediate rejection.'},
- {q:'Which cause-effect constraint means "exactly one must be true"?',o:['O','E','I','M'],a:0,why:'O = one and only one; E = at most one; I = at least one.'},
- {q:'Comparative analysis found code checking len ≥ 6 while the spec says 8. This compares:',o:['Implementation against specification','Two test suites','Two testers','Runtime logs'],a:0,why:'Compare what exists with what is expected.'}
+ {p:'N25',no:5,q:'Modal dispersion occurs in',o:['Lucent connector','Straight tip connector','Multimode fibre','Standard connector'],a:2,why:'Many light modes in MMF arrive at different times.'},
+ {p:'N25',no:6,q:'Fibre Channel Arbitrated Loop occurs when ___ are used.',o:['Routers','Hubs','Directors','Switches'],a:1,why:'FC-AL is built with hubs (shared loop).'},
+ {p:'N25',no:7,q:'Identify the FALSE statement about iSCSI gateways.',o:['Enables communication between iSCSI host and FC storage','Is configured as an FC target','Works as a bridge between FC and IP','iSCSI initiator is configured with the gateway\'s IP address'],a:1,why:'Towards FC storage the gateway acts as an FC <b>initiator</b>, not a target (it is an iSCSI target to the hosts).'},
+ {p:'N25',no:8,q:'Which allows Fibre Channel traffic to be transported directly over Ethernet without separate cabling?',o:['iSCSI','FCoE','FCIP','CIFS'],a:1,why:'FCoE puts FC frames in Ethernet frames.'},
+ {p:'M26',no:5,q:'Identify the data storage technology used in the data centre.',o:['SAN','DAS','NAS','iSCSI'],a:0,why:'SAN is the shared block storage network of a data centre (May 2025 Q2 asks the same).'},
+ {p:'M26',no:6,q:'Which three statements describe differences between SAN and NAS? (i) SAN is more expensive but faster (ii) NAS uses TCP/IP between hosts and NAS server (iii) NAS requires an HBA on the host (iv) SAN uses proprietary protocols between hosts and the fabric',o:['iii, ii, iv','i, ii, iv','ii, iii, iv','i, iii, iv'],a:1,why:'(iii) is false — NAS uses a normal NIC; HBAs are for SAN.'},
+ {p:'M26',no:7,q:'I/O requests to disk storage on a SAN are called',o:['File I/Os','SAN I/Os','Block I/Os','Disk I/Os'],a:2,why:'SAN gives block-level access.'},
+ {p:'M26',no:8,q:'FC SAN uses ___ for communication.',o:['Wi-Fi','Ethernet','Bluetooth','Fibre Channel'],a:3,why:'By definition.'},
+ {p:'M25',no:1,q:'The most basic level of storage is',o:['SAN','DAS','NAS','iSCSI'],a:1,why:'DAS is direct, non-networked storage.'},
+ {p:'M25',no:7,q:'A NAS solution is most appropriate for what type of data environment?',o:['Secured access','Shared access','Remote access','Parallel access'],a:1,why:'NAS is built for file sharing.'},
+ {p:'M25',no:8,q:'In the SAN storage model, the operating system views storage resources as',o:['SCSI devices','SAN','NAS','FC'],a:0,why:'LUNs appear as local SCSI disks.'},
+ {p:'M25',no:10,q:'A SAS port identifier is',o:['8 bit','16 bit','32 bit','64 bit'],a:3,why:'SAS addresses are 64-bit, WWN-style.'},
+ {p:'M25',no:17,q:'Length of a (SCSI) Logical Unit Number is',o:['8 bit','16 bit','32 bit','64 bit'],a:3,why:'SAM defines an 8-byte (64-bit) LUN field.'},
+ {p:'J25',no:6,q:'SAS inherited the multi-channel concept from',o:['IDE','iSCSI','InfiniBand','Fibre Channel'],a:3,why:'SAS borrowed multi-channel/serial ideas from FC.'},
+ {p:'J25',no:8,q:'In the FC stack, which layer maps block I/O SCSI commands into FC frames?',o:['FC-4','FC-3','FC-1','FC-0'],a:0,why:'FC-4 is the upper-layer protocol mapping layer.'},
+ {p:'J25',no:13,q:'Network-level virtualisation in a SAN fabric can be implemented with the virtualisation engine running in the',o:['HBA','RAID array','FC switch','FC channel'],a:2,why:'Fabric-based (network) virtualisation lives in the switch/appliance.'},
+ {p:'N24',no:5,q:'The primary objective of a SAN is',o:['Connecting PCs to a shared printer','Managing internet connections','Wireless networking','Providing high-speed networked storage to multiple servers'],a:3,why:'Definition of SAN.'},
+ {p:'N24',no:6,q:'In FC-SAN setups, the most widely used protocol for data transfer is',o:['FCoE','Fibre Channel','iSCSI','NFS'],a:1,why:'FC SAN = Fibre Channel (FCP).'},
+ {p:'N24',no:7,q:'Key advantage of NAS over DAS is',o:['Higher capacity','Lower cost per GB','Easier file sharing across multiple devices','Better compression'],a:2,why:'NAS shares files over the LAN.'},
+ {p:'N24',no:8,q:'In which system is centralised storage management NOT possible?',o:['NAS','DAS','FC-SAN','IP-SAN'],a:1,why:'DAS is tied to individual servers.'},
+ {q:'Maximum nodes in an FC arbitrated loop?',o:['64','126','239','256'],a:1,why:'127 addresses, 126 nodes.'},
+ {q:'Which iSCSI name format starts with a date and a reversed domain?',o:['EUI','NAA','IQN','WWN'],a:2,why:'iqn.yyyy-mm.reversed.domain:name.'},
+ {q:'Which NAS implementation uses external SAN storage and has no disks of its own?',o:['Unified NAS','Gateway NAS','Scale-out NAS','Integrated NAS'],a:1,why:'Gateway NAS = head only.'},
+ {q:'In CAS, the object address is derived from',o:['The disk LBA','The file path','The content (hash)','The WWN'],a:2,why:'Content address = hash of the content.'}
 ],
-revision:`
-<div class="two"><div>
-<h3>White box — static</h3><ul>
-<li>Peer review (informal) → Walkthrough (author leads) → Inspection (moderator, checklist; roles MARIS).</li>
-<li>Inspection: Prepare → Inspect → Identify → Record → Correct → Follow-up.</li>
-<li>Comparative / back-to-back: same input, N versions, compare.</li>
-<li>Static analysis = SMS: Standards, Metrics (LOC, V(G), Halstead, comment density, fan-in/out), Structure (dead code, uninitialised vars, infinite loops, unused).</li></ul>
-<h3>White box — structural</h3><ul>
-<li>CFG: nodes, edges, predicate, entry, exit.</li>
-<li>Coverage: Statement &lt; Branch &lt; Condition &lt; C/D &lt; MC/DC &lt; Path.</li>
-<li>Basis path: CFG → V(G) → paths → inputs → run.</li>
-<li>Adequacy: control-flow, data-flow, fault (mutation), spec.</li></ul>
-</div><div>
-<h3>Formulas</h3>
-<p class="formula">V(G) = E − N + 2P = π + 1 = Regions</p>
-<p class="formula">Statement cov = executed ÷ total × 100</p>
-<p class="formula">BVA: 4n+1 · Robust 6n+1 · Worst 5ⁿ</p>
-<p>V(G): ≤10 ok · 11–20 moderate · 21–50 high · &gt;50 untestable.</p>
-<h3>Black box</h3><ul>
-<li>Requirements-based + RTM.</li><li>Random: cheap, unbiased; misses boundaries.</li>
-<li>ECP: valid + each invalid class.</li><li>BVA: min−1, min, min+1, nom, max−1, max, max+1.</li>
-<li>Cause-effect: causes/effects → graph → decision table → tests. Constraints E, I, O, R, M.</li></ul>
-</div></div>
-<h3>Must-practise worked examples</h3><ul>
-<li>grade(): 3 predicates → V(G)=4 (N=8, E=10). Tests 95/80/65/40.</li>
-<li>Nested if a&gt;10, b&gt;20: V(G)=3; (15,25)→A, (15,10)→B, (5,–)→C.</li>
-<li>Loop classifier: E=11, N=9 → 4 paths: n=0, {−4}, {0}, {7}.</li>
-<li>Loan: E1=C1∧C2∧C3, E2=¬C1, E3=C1∧(¬C2∨¬C3); 5 rules.</li></ul>`
+revision:`<h3>Three columns to remember</h3><table><tr><th>FC SAN</th><th>IP SAN</th><th>File / object</th></tr>
+<tr><td>Block over FC. Components: node ports, cables (MMF/SMF), SC/LC/ST, hub/switch/director, software. P2P / FC-AL (126, shared, hubs) / FC-SW. FC-0..4 (FC-4 maps SCSI). 24-bit address, 64-bit WWN. SOF-hdr-data-CRC-EOF. Zoning.</td>
+<td>iSCSI = SCSI over TCP/IP: initiator, target, IP network, gateway. NIC/TOE/HBA. Native vs bridged. IQN/EUI/NAA. CHAP one-way/two-way. FCIP = SAN-to-SAN tunnel. FCoE = FC in Ethernet with CNA + CEE.</td>
+<td>NAS = files over LAN: head + storage; I/O 4 steps; unified/gateway/scale-out; NFS vs CIFS. Object = data + metadata + OID, flat. CAS = hash address, fixed content, retention. Unified = block + file + object.</td></tr></table>`
 });
-})();

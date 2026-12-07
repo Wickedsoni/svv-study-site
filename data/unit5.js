@@ -1,356 +1,510 @@
-SVV.units.push({
-n:5, short:'Test Automation', color:'var(--u5)',
-title:'Software Test Automation',
-blurb:'Automation skills and scope, framework architecture and types, tool requirements, the automation process model, tool selection (Pugh matrix), Selenium / PyTest / JUnit / TestRail demonstrations, challenges and the future of QA.',
-map: D.tree('Unit 5 — Test Automation',[
-  {t:'Design',leaves:['Skills','Scope','Architecture','Framework types']},
-  {t:'Tooling',leaves:['Tool requirements','Process model','Tool selection','Pugh matrix']},
-  {t:'Demonstrations',leaves:['Functional (Selenium)','Web (WebDriverWait)','Unit (PyTest/JUnit)','Test management (TestRail)']},
-  {t:'Outlook',leaves:['Challenges','Future of SQA']}],{cw:190}),
+/* Unit 5 — Cloud Storage */
+const GAP5='<p class="saved"><b>Note:</b> this 2021 syllabus item (lab/tutorial topic) is not in your unit slides. Written from the syllabus textbooks (Erl, <i>Cloud Computing</i>; EMC <i>ISM</i> 2e) and vendor documentation.</p>';
+ISM.units.push({
+n:5, short:'Cloud storage', color:'var(--u5)',
+title:'Cloud Storage',
+blurb:'Cloud key characteristics, enabling technologies and benefits; service models (IaaS, PaaS, SaaS) and deployment models (public, private, community, hybrid); cloud infrastructure mechanisms (virtual server, cloud storage device, logical network perimeter, cloud usage monitor, resource replication, ready-made environment); cloud challenges and adoption; cloud storage gateways; building and deploying cloud apps; open-source cloud tools (OpenStack, Eucalyptus, OpenNebula).',
+big:{
+ line:'Unit 5 has 11 syllabus phrases but only three ideas: <b>what a cloud is</b> (5 characteristics, 3 service models, 4 deployment models), <b>what a cloud is built from</b> (Erl\'s six infrastructure mechanisms), and <b>how you actually use one</b> (adoption choices, gateways, deploying apps, open-source platforms). Every Part B Q25 in your 21-reg papers is one of: deployment model choice, LNP, usage monitor, service models, gateways or open-source tools.',
+ groups:[
+  {name:'What a cloud is', idea:'NIST definition → 5 essential characteristics (self-service, network access, pooling, elasticity, metering) made possible by 4 enabling technologies. Then two independent choices: <b>what</b> you rent (IaaS/PaaS/SaaS) and <b>where/for whom</b> it runs (public/private/community/hybrid).', topics:['cloud-basics','service-models','deployment-models']},
+  {name:'What a cloud is built from (infrastructure mechanisms)', idea:'Six building blocks: virtual server (compute), cloud storage device (storage), logical network perimeter (isolation), cloud usage monitor (metering), resource replication (availability), ready-made environment (PaaS platform). Containers are a lighter alternative to virtual servers.', topics:['cloud-infra','cloud-storage-device','lnp','usage-monitor']},
+  {name:'Using the cloud in practice', idea:'Decide whether and how to adopt (challenges, deployment fit, TCO/ROI, provider, SLA); connect on-premises storage to it (gateways); build and deploy an app on it; or build your own cloud with open-source platforms.', topics:['adoption','gateways','deploy-apps','open-source']}
+ ],
+ overlaps:[
+  {ids:['service-models','deployment-models'], note:'Students mix these up. <b>Service model = WHAT layer you rent</b> (infrastructure, platform or software). <b>Deployment model = WHERE it runs and WHO shares it</b> (public, private, community, hybrid). Any service model can run in any deployment model: e.g. a private IaaS.'},
+  {ids:['cloud-basics','usage-monitor'], note:'The characteristic <b>measured service</b> is implemented by the <b>cloud usage monitor</b> mechanism. Mention one when you write the other.'},
+  {ids:['cloud-basics','cloud-infra'], note:'<b>Resource pooling</b> and <b>rapid elasticity</b> are made real by <b>virtual servers</b> (virtualization) and <b>resource replication</b>. Enabling technology → mechanism → characteristic is one chain.'},
+  {ids:['lnp','deploy-apps'], note:'May 2026 Q25a asks to <b>deploy an app inside a logical network perimeter</b>: the deployment steps come from deploy-apps, the VPC/subnet/firewall/VPN part comes from LNP.'},
+  {ids:['deployment-models','adoption'], note:'"Which deployment model suits company X" (Nov 2025 Q25a, MCQ on SMBs) is an <b>adoption consideration</b>: risk vs convenience → individuals/start-ups public, SMBs hybrid, large enterprises private.'},
+  {ids:['gateways','cloud-storage-device'], note:'A gateway speaks the <b>old</b> interfaces (NFS/SMB files, iSCSI blocks, tape) on-premises and the <b>cloud storage device</b> interface (object/REST) towards the cloud. Same storage levels, translated.'},
+  {ids:['open-source','cloud-infra'], note:'Open-source platforms implement the same mechanisms: OpenStack Nova = virtual server, Swift/Cinder = cloud storage device, Neutron = logical network perimeter, Ceilometer = usage monitor. Use this mapping in any "compare tools" answer.'},
+  {ids:['usage-monitor','cloud-basics'], note:'Unit 4 "monitoring parameters" (accessibility, capacity, performance, security) are <b>what</b> you watch; Unit 5 usage-monitor agents are <b>how</b> a cloud collects it. May 2025 Q25b mixes both.'}
+ ]},
+map: D.tree('Unit 5 — Cloud storage',[
+  {t:'What a cloud is',leaves:['NIST + 5 traits','Grid, utility, virt., SOA','IaaS / PaaS / SaaS','Public, private, community, hybrid']},
+  {t:'Mechanisms',leaves:['Virtual server','Cloud storage device','Logical network perimeter','Usage monitor','Replication, ready-made env']},
+  {t:'Practice',leaves:['Challenges & adoption','Storage gateways','Deploying apps','OpenStack, Eucalyptus, OpenNebula']}
+]),
 topics:[
 /* ------------------------------------------------------------------ */
-{id:'skills-scope', title:'Automation: Skills and Scope Design',
- sum:'The technical and soft skills an automation team needs, and how to decide what to automate.',
- body:`
-<p><b>Test automation</b> uses software tools to execute tests, compare actual with expected results and report outcomes with minimal manual effort. Designing for automation means defining <b>the skills of the team</b> and a clear <b>scope</b> of what will be automated.</p>
-<h3>Skills</h3>
-<div class="two"><div><b>Technical skills</b><ul><li>Programming (Python, Java, JavaScript, C#, Kotlin).</li><li>Automation frameworks &amp; tools (Selenium, Playwright, Cypress, Appium) and test management tools (Jira, TestRail).</li><li>SDLC and methodologies — Agile, DevOps, CI/CD.</li><li>API testing and database knowledge.</li><li>Version control (Git).</li><li>Cloud and containers (Docker, Kubernetes).</li></ul></div>
-<div><b>Soft skills</b><ul><li>Analytical thinking &amp; problem solving.</li><li>Communication &amp; collaboration.</li><li>Attention to detail.</li><li>Adaptability &amp; continuous learning.</li><li>User-centric mindset.</li></ul></div></div>
-<p><b>Generations of automation (Desikan &amp; Ramesh)</b> and the skill each needs: <b>1st — record &amp; playback</b> (tool usage skills); <b>2nd — data-driven</b> (scripting + test data design); <b>3rd — action/keyword-driven</b> (framework design and programming).</p>
-<h3>Scope design</h3>
-<ol><li><b>Identify automation candidates:</b> repetitive and time-consuming tests (regression, smoke); <b>stable</b> functionality; <b>critical workflows</b>; <b>data-driven</b> tests.</li>
-<li><b>Define in-scope and out-of-scope:</b> what will be automated; what stays manual (needs human judgment, exploratory, too complex or unstable).</li>
-<li><b>Establish goals &amp; objectives:</b> quantifiable (reduce test time, increase coverage/frequency) and aligned with business objectives.</li>
-<li><b>Test data management:</b> how data is generated, manipulated and reset.</li>
-<li><b>Integration into SDLC:</b> CI/CD pipelines; automated reporting and analysis.</li></ol>
-<p>Desikan also lists: identify the <b>types of testing amenable</b> to automation (stress, reliability, performance, regression, functional); automate <b>areas less prone to change</b>; automate <b>tests pertaining to standards</b>; and consider <b>management aspects</b> (cost, effort, ROI).</p>
-<p><b>Good candidates:</b> regression, smoke, data-heavy, performance/load, cross-browser. <b>Poor candidates:</b> exploratory, usability/look-and-feel, one-off tests, rapidly changing UI.</p>`,
- mn:[{hook:'Candidates "RSCD" — Repetitive, Stable, Critical, Data-driven', text:'"<b>R</b>eal <b>S</b>oldiers <b>C</b>arry <b>D</b>ata".'},
-     {hook:'Scope steps: "Choose, Divide, Goal, Data, Pipeline"', text:'Candidates → In/out of scope → Goals → Test data → CI/CD integration.'},
-     {hook:'Generations: Record → Data → Keyword ("RDK")', text:''}],
- dg:D.compare({title:'Automate ✓',items:['Regression & smoke suites','Stable features','Critical business flows','Data-driven (many inputs)','Load/performance','Cross-browser runs']},{title:'Keep manual ✗',items:['Exploratory testing','Usability / look & feel','One-off or rarely run tests','Frequently changing UI','Tests needing human judgment']},{mid:'vs'}),
+{id:'cloud-basics', title:'Cloud Computing: Definition, Enabling Technologies, Characteristics and Benefits',
+ sum:'NIST definition, business drivers, the four enabling technologies (grid, utility, virtualization, SOA), the five essential characteristics and the key benefits of cloud computing.',
+ syl:'Key characteristics (of cloud computing)',
+ imp:'H', why:'May 2025 Q25a (benefits of cloud computing), Jul 2025 Q25b (characteristics in open-source tools); MCQs in every 21-reg paper (Nov 2025 Q17 grid computing, May 2026 Q17–Q20, Jul 2025 Q17–Q18, May 2025 Q18); 18-reg Jun 2023 / Nov 2024 / Jun 2025 long questions.',
+ L:{
+  simple:'<b>Cloud computing</b> means renting computing resources (servers, storage, networks, software) over the internet <b>when you need them</b>, getting them in minutes, and paying only for what you use — instead of buying and running your own machines. NIST, the US standards body, defines it as on-demand network access to a <b>shared pool</b> of configurable resources that can be <b>rapidly provisioned and released</b> with minimal management effort.',
+  terms:[['NIST','National Institute of Standards and Technology (USA); its cloud definition is the one examiners expect.'],['Provisioning','Giving a consumer a resource (a VM, a disk, an IP) so they can use it.'],['Multi-tenancy','Many customers (tenants) share the same physical hardware, each isolated from the others.'],['CAPEX / OPEX','Capital expenditure (buying hardware up front) vs operational expenditure (paying monthly to use).'],['Elasticity','Ability to grow and shrink resources automatically with demand.'],['SOA','Service-Oriented Architecture: software built as small services that talk to each other over a network.']],
+  analogy:'Think of <b>Firebase</b> for your Android app. You don\'t buy a server for your login system or database — you open the console, click, and it works (<b>on-demand self-service</b>); the app reaches it from any phone or laptop (<b>broad network access</b>); Google runs thousands of apps on the same machines (<b>resource pooling</b>); when your app goes viral, it scales up on its own (<b>rapid elasticity</b>); and the bill shows exact reads/writes (<b>measured service</b>).',
+  keys:[
+   '<b>Business drivers:</b> do more with less; better agility and availability at lower cost; reduced time-to-market; faster innovation. IT challenge: serve customers worldwide 24×7 and refresh technology quickly at low cost — cloud addresses this.',
+   '<b>NIST definition:</b> "a model for enabling ubiquitous, convenient, on-demand network access to a shared pool of configurable computing resources (e.g., servers, storage, networks, applications and services) that can be rapidly provisioned and released with minimal management effort or service provider interaction."',
+   '<b>Enabling technologies:</b> <b>Grid computing</b> — distributed computing where many networked computers work on one task at the same time; enables parallel computing, best for large workloads (Nov 2025 MCQ). <b>Utility computing</b> — resources offered as a metered service and charged by usage ("computing as a utility", like electricity). <b>Virtualization</b> — abstracts physical resources, pools them and creates virtual resources from the pool. <b>SOA</b> — a set of services that communicate to perform work or pass data.',
+   '<b>Five essential characteristics:</b> (1) <b>On-demand self-service</b> — consumer provisions server time/storage through a web service catalogue, no human interaction with the provider. (2) <b>Broad network access</b> — available over the network from desktops, laptops, tablets, mobiles. (3) <b>Resource pooling</b> — provider resources serve many consumers in a multi-tenant model, assigned dynamically; location independence (you may only choose country/region). (4) <b>Rapid elasticity</b> — scale out/in quickly with demand (double web servers for a sale, then release). (5) <b>Measured service</b> — metering monitors, controls and reports usage for transparency to both sides.',
+   '<b>Benefits:</b> <b>reduced IT cost</b> (pay-per-use/subscription, less CAPEX); <b>business agility</b> (provision in minutes instead of months, faster time-to-market); <b>flexible scaling</b> (scale up/down/out/in without asking the provider — feels unlimited); <b>high availability</b> (redundant servers, paths, storage and clustering, often across geographic regions so a regional failure does not stop service). Also: global reach, focus on core business, easier collaboration.',
+   '<b>Core idea:</b> cloud is an <b>abstraction</b> based on pooling physical resources and presenting them as a <b>virtual</b> resource (May 2025 / May 2026 MCQ). Abstraction and virtualization are the essential concepts (Jul 2025, May 2026 MCQs). The <b>Internet</b> itself had many cloud-like characteristics (Jul 2025 MCQ).'
+  ],
+  more:'<p><b>Cloud Cube Model</b> (Jericho Forum, appears in MCQs): classifies clouds on four dimensions — internal/external, proprietary/open, <b>perimeterised/de-perimeterised</b> (the 2 security-boundary values asked in Jul 2025), and insourced/outsourced. Its message: the old idea that the firewall is the network boundary no longer applies in the cloud.</p>',
+  formula:[],
+  mn:'Characteristics <b>"O-B-R-R-M" = "On Board, Rocket Ready, Mission"</b>: On-demand, Broad access, Resource pooling, Rapid elasticity, Measured service. Enabling tech <b>"GUVS" = "Good Universities Value Skills"</b>: Grid, Utility, Virtualization, SOA. Benefits <b>"CASH"</b>: Cost, Agility, Scaling, High availability.',
+  two:'Cloud computing (NIST) is a model for on-demand network access to a shared pool of configurable resources that can be rapidly provisioned and released with minimal management effort. Its five essential characteristics are on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service; it is enabled by grid computing, utility computing, virtualization and SOA.',
+  long:[['Definition','NIST definition + drivers'],['Enabling technologies','grid, utility, virtualization, SOA — one line each'],['Five characteristics','each with an example (diagram: hub of 5)'],['Benefits','cost, agility, flexible scaling, high availability'],['Example','Firebase / Google Cloud / AWS used by an Android app'],['Conclusion','cloud = pooled, metered, elastic IT as a service']],
+  mistakes:[['Listing "scalability" or "security" as a NIST essential characteristic','The five are exactly: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.'],['Calling grid computing "the same as cloud"','Grid joins many computers for one big job; cloud rents pooled, metered resources to many consumers.'],['Writing benefits without explaining how they arise','Link each benefit to a characteristic: elasticity → flexible scaling, metering → pay-per-use.']],
+  check:[['Which computing enables parallel computing and is best for large workloads?','Grid computing (Nov 2025 Q17).'],['Pooling physical resources and presenting them as a ___ resource?','Virtual (May 2025 / May 2026 MCQ).'],['"___ as a utility" is an old dream of the computing industry. Fill the blank.','Computing (May 2026 Q20).'],['Which characteristic gives transparency of usage to both provider and consumer?','Measured service.']]
+ },
+ dg:[{svg:D.hub('Cloud computing (NIST)',['On-demand self-service','Broad network access','Resource pooling (multi-tenant)','Rapid elasticity','Measured service']),cap:'The five essential characteristics'},
+     {svg:D.layers(['Benefits: lower cost · agility · flexible scaling · high availability','Five essential characteristics',['Grid computing','Utility computing','Virtualization','SOA']],{W:640}),cap:'Enabling technologies make the characteristics possible, which give the benefits'}],
  qs:[
-  {q:'Explain the skills required for test automation and how the scope of automation is designed.', m:'Long', a:`<p><b>Skills</b> — technical: programming, frameworks/tools (Selenium, Playwright, Cypress, Appium, Jira, TestRail), SDLC/Agile/DevOps/CI-CD, API and DB testing, Git, cloud/containers; soft: analytical thinking, communication, attention to detail, adaptability, user-centric mindset. Generations: record-playback → data-driven → keyword/action-driven.</p><p><b>Scope</b> — identify candidates (repetitive, stable, critical, data-driven); define in-scope/out-of-scope (manual for exploratory, judgment-based, unstable); set measurable goals aligned with business; plan test data management; integrate with CI/CD and automated reporting. Desikan: automate test types amenable (regression, stress, performance), areas less prone to change, standards-related tests, considering management aspects (ROI).</p>`},
-  {q:'Which tests should not be automated? Why?', m:'Short', a:`<p>Exploratory tests, usability/look-and-feel checks, one-off tests, features whose UI changes frequently, and tests needing human judgment — they either can't be scripted meaningfully or the maintenance cost outweighs the benefit.</p>`}
+  {q:'List the essential characteristics of cloud computing.', m:'2 marks', a:'<p>On-demand self-service, broad network access, resource pooling, rapid elasticity and measured service (NIST).</p>'},
+  {q:'Discuss in detail the enabling technologies of cloud computing.', m:'8 marks (18-reg Jun 2023)', a:'<p>Grid computing (parallel, many computers on one task), utility computing (metered pay-per-use), virtualization (abstract + pool physical resources into virtual ones), SOA (services communicating to perform activities). Draw the layered diagram; explain how each leads to a characteristic: virtualization → pooling/elasticity, utility → measured service, SOA → self-service catalogues, grid → large-scale parallel workloads.</p>'},
+  {q:'Compare the cloud service models and list the benefits of cloud computing in Google Cloud.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (May 2025 Q25a).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'architecture', title:'Architecture for Automation & Framework Types',
- sum:'What a test automation framework is, its architecture components, and the six framework types.',
- body:`
-<p>A <b>test automation framework</b> is a combination of guidelines, concepts, processes, best practices, coding standards, project hierarchy, modularity and reporting mechanisms for efficient development and execution of test scripts. Choose <b>one</b> framework that suits your needs and apply it consistently (mixing increases confusion and errors).</p>
-<p><b>Benefits:</b> ease of scripting, scalability, modularity, reusability, maximum coverage, recovery scenarios, minimal manual intervention, ready reporting, low maintenance; cloud frameworks run anywhere without owning devices.</p>
-<h3>Generic automation architecture (Desikan &amp; Ramesh)</h3>
-<ul><li><b>External modules</b> — TCDB and defect DB (test cases in, defects out).</li>
-<li><b>Scenario and configuration file modules</b> — scenarios (which test cases run, in what order/combination) and configuration parameters (environment, data, iterations).</li>
-<li><b>Test cases and test framework modules</b> — automated test cases and the framework engine that sets up, executes and cleans up.</li>
-<li><b>Tools and results modules</b> — automation tools that drive the application; results stored for analysis.</li>
-<li><b>Report generator and reports/metrics modules</b> — reports and metrics for stakeholders.</li></ul>
-<h3>Criteria for choosing a framework</h3>
-<p>Reusability, communication with other tools, multi-logic scenarios, data from multiple stores, CI readiness, extensibility, logs, error handlers, custom report messages, parallel execution, re-runs for failures, result presentation.</p>
-<h3>Types of frameworks</h3>
-<table><tr><th>Type</th><th>Idea</th><th>Pros</th><th>Cons</th></tr>
-<tr><td><b>Linear scripting</b> (record &amp; playback)</td><td>Sequential scripts per test case</td><td>Very quick to create; supported by most tools</td><td>Not reusable; hard to maintain</td></tr>
-<tr><td><b>BDD</b></td><td>Specs in plain language (Given/When/Then) validated by tests</td><td>Readable by BAs, devs, testers; non-programmers can edit</td><td>Needs much communication; impractical for short projects</td></tr>
-<tr><td><b>Data-driven</b></td><td>Test data kept in external sources (Excel, CSV, DB), separate from scripts</td><td>Fewer scripts; flexible; maintainable</td><td>Complex; needs programming skill</td></tr>
-<tr><td><b>Keyword-driven</b></td><td>Extends data-driven: actions as keywords (e.g. <i>login</i>, <i>click</i>) in tables</td><td>Keywords reused across scripts</td><td>Grows complicated as keywords multiply</td></tr>
-<tr><td><b>Library architecture</b></td><td>Common tasks grouped into reusable functions in a library</td><td>High reusability, flexibility</td><td>Slower to write; data embedded in scripts</td></tr>
-<tr><td><b>Hybrid</b></td><td>Combines two or more (usually data + keyword)</td><td>Works for any app; reusable; productive</td><td>Requires strong automation knowledge</td></tr></table>`,
- mn:[{hook:'Framework types: "Lazy Bears Drink Kiwi Lemonade Happily"', letters:[['L','Linear (record & playback)'],['B','BDD'],['D','Data-driven'],['K','Keyword-driven'],['L','Library architecture'],['H','Hybrid']], text:''},
-     {hook:'Architecture layers: "Every Scenario Tests Tools, Reports" (ESTTR)', text:'<b>E</b>xternal (TCDB, defect DB) → <b>S</b>cenario &amp; config files → <b>T</b>est cases &amp; framework → <b>T</b>ools &amp; results → <b>R</b>eport generator &amp; metrics.'}],
- dg:[{svg:D.layers(['External modules: TCDB · Defect DB',['Scenario files','Configuration files'],['Test cases','Test framework (setup · run · cleanup)'],['Automation tools','Results'],['Report generator','Reports & metrics']],{W:600}),cap:'Generic test automation architecture (top to bottom = flow of a run)'},
-     {svg:D.tree('Automation frameworks',[{t:'Linear',leaves:['Record & playback']},{t:'BDD',leaves:['Given / When / Then']},{t:'Data-driven',leaves:['External data']},{t:'Keyword',leaves:['Action words']},{t:'Library',leaves:['Reusable functions']},{t:'Hybrid',leaves:['Data + keyword']}],{cw:120}),cap:''}],
+{id:'service-models', title:'Cloud Service Models: IaaS, PaaS and SaaS',
+ sum:'The three NIST service models, what the consumer controls in each, examples, and how responsibility shifts from consumer to provider.',
+ syl:'Services (of cloud computing)',
+ imp:'H', why:'May 2025 Q25a (compare service models); Nov 2025 Q18 MCQ (Hardware-as-a-Service is not a model); 18-reg Jun 2023 / 2022-23 long question; Nov 2023 Q23 (consumer on IaaS, PaaS, SaaS).',
+ L:{
+  simple:'A <b>service model</b> says <b>which layer</b> of IT you rent from the provider. With <b>IaaS</b> you rent raw machines (virtual servers, storage, network) and install your own OS and apps. With <b>PaaS</b> you rent a ready platform (runtime, database, tools) and only upload your code. With <b>SaaS</b> you just use a finished application through a browser or app.',
+  terms:[['IaaS','Infrastructure-as-a-Service: compute, storage and network as a service; consumer controls OS and apps.'],['PaaS','Platform-as-a-Service: a programming platform (runtime, middleware, DB) as a service; consumer controls only the deployed app.'],['SaaS','Software-as-a-Service: a complete application as a service; consumer at most changes some settings.'],['Shared responsibility','Split of security/management duties between provider and consumer, which changes with the model.']],
+  analogy:'Building an Android app\'s backend: <b>IaaS</b> = renting a Compute Engine / EC2 VM, installing Linux, JDK and your Ktor server yourself; <b>PaaS</b> = pushing the same Ktor app to App Engine or Cloud Run — Google handles OS, JVM and scaling; <b>SaaS</b> = you skip building auth altogether and just use Gmail, Google Drive or Salesforce. Food version: IaaS = rent a kitchen, PaaS = meal kit, SaaS = restaurant.',
+  keys:[
+   '<b>IaaS:</b> consumers deploy their own software, including OS and applications, on the provider\'s infrastructure; processing, memory, storage and networking are offered as a service. Consumer controls the OS and deployed apps (not the hardware). Examples: <b>Amazon EC2</b>, Google Compute Engine, Azure VMs, Amazon S3/EBS for storage.',
+   '<b>PaaS:</b> consumers deploy consumer-created or acquired applications onto the provider\'s computing platform (OS, runtime, middleware, DB). Consumer controls only the deployed applications (and maybe app-hosting settings). Examples: <b>Google App Engine</b>, <b>Microsoft Azure</b> platform, Heroku, Firebase. Erl\'s <b>ready-made environment</b> mechanism is the heart of PaaS.',
+   '<b>SaaS:</b> consumers use the provider\'s applications running on cloud infrastructure; the provider manages all infrastructure and software; consumers may change a few configuration settings. Examples: <b>EMC Mozy</b> (backup), <b>Salesforce.com</b>, Gmail, Microsoft 365, Google Workspace.',
+   '<b>Control stack</b> (networking, storage, servers, virtualization, OS, middleware, runtime, data, application): on-premises you manage all; IaaS — provider manages up to virtualization; PaaS — provider manages up to runtime; SaaS — provider manages everything.',
+   '<b>Other "XaaS" terms</b> (marketing, not NIST models): Storage-as-a-Service (STaaS), Database-aaS, Backup-aaS, Disaster-Recovery-aaS, Function-aaS / serverless. <b>"Hardware-as-a-Service" is not one of the typical (NIST) models</b> (Nov 2025 Q18).',
+   '<b>Choosing:</b> IaaS for most control (legacy apps, custom OS); PaaS for fastest development; SaaS for standard business functions (email, CRM). Trade-off: <b>control ↔ convenience</b>.'
+  ],
+  formula:[],
+  mn:'<b>"I-P-S" = "I Pick Software"</b>: going down the list you pick less and the provider does more — <b>I</b>aaS = you manage OS up; <b>P</b>aaS = you manage code; <b>S</b>aaS = you manage nothing but settings. Pizza: <b>I</b>ngredients (home-made), <b>P</b>ick-up (take-and-bake), <b>S</b>it-down (restaurant).',
+  two:'NIST defines three cloud service models. IaaS provides compute, storage and network so consumers run their own OS and applications (e.g. Amazon EC2); PaaS provides a platform on which consumers deploy their applications (e.g. Google App Engine, Azure); SaaS provides complete applications that consumers simply use (e.g. Salesforce.com, EMC Mozy). The consumer\'s control decreases from IaaS to SaaS.',
+  long:[['Intro','service model = which layer is rented'],['Diagram','stack table: on-prem vs IaaS vs PaaS vs SaaS'],['IaaS','definition, control, examples'],['PaaS','definition, control, examples, ready-made env'],['SaaS','definition, control, examples'],['Comparison table','control, flexibility, skills needed, cost, use case'],['Conclusion','control vs convenience trade-off']],
+  mistakes:[['Mixing service and deployment models ("public is a service model")','Service = IaaS/PaaS/SaaS (what). Deployment = public/private/community/hybrid (where).'],['Saying PaaS consumers manage the OS','PaaS consumers manage only their applications and data.'],['Giving Gmail as an IaaS example','Gmail is SaaS; EC2 / Compute Engine are IaaS.']],
+  check:[['Which is not a typical service model: HaaS, SaaS, PaaS, IaaS?','Hardware-as-a-Service (Nov 2025 Q18).'],['In which model does the consumer control the OS?','IaaS.'],['Ready-made environment is a component of which model?','PaaS.']]
+ },
+ dg:[{svg:D.graph({w:760,h:330,label:'service model stack',nodes:[
+   {id:'h0',x:110,y:22,shape:'rect',w:140,h:30,label:'On-premises',bold:true,f:0},
+   {id:'h1',x:290,y:22,shape:'rect',w:140,h:30,label:'IaaS',bold:true,f:1},
+   {id:'h2',x:470,y:22,shape:'rect',w:140,h:30,label:'PaaS',bold:true,f:2},
+   {id:'h3',x:650,y:22,shape:'rect',w:140,h:30,label:'SaaS',bold:true,f:3},
+   {id:'a0',x:110,y:110,shape:'rect',w:140,h:110,label:'You manage: apps, data, runtime, OS, servers, storage, network',f:4},
+   {id:'a1',x:290,y:75,shape:'rect',w:140,h:44,label:'You: apps, data, runtime, OS',f:4},
+   {id:'b1',x:290,y:175,shape:'rect',w:140,h:90,label:'Provider: virtualization, servers, storage, network',f:5},
+   {id:'a2',x:470,y:68,shape:'rect',w:140,h:32,label:'You: apps, data',f:4},
+   {id:'b2',x:470,y:160,shape:'rect',w:140,h:120,label:'Provider: runtime, middleware, OS, virtualization, hardware',f:5},
+   {id:'b3',x:650,y:130,shape:'rect',w:140,h:170,label:'Provider manages everything (you change settings)',f:5}],
+  edges:[],notes:[{x:110,y:250,t:'e.g. own data centre',size:11},{x:290,y:290,t:'e.g. Amazon EC2',size:11},{x:470,y:300,t:'e.g. Google App Engine',size:11},{x:650,y:315,t:'e.g. Salesforce, Mozy',size:11}]}),cap:'Who manages which layer in each service model (green = you, blue = provider)'}],
  qs:[
-  {q:'What is a test automation framework? Explain the types with pros and cons.', m:'Long', a:`<p>A set of guidelines, standards, structure, reusable components and reporting for building and running automated tests. Types: <b>Linear</b> (record/playback — fast, not reusable); <b>BDD</b> (Given/When/Then, readable, needs collaboration, not for short projects); <b>Data-driven</b> (external data, fewer scripts, needs programming); <b>Keyword-driven</b> (reusable keywords, grows complex); <b>Library architecture</b> (reusable function library, slower to write, data embedded); <b>Hybrid</b> (combines data + keyword, flexible, needs expertise).</p>`},
-  {q:'Draw and explain a generic architecture for test automation.', m:'Long', a:`<p>Layers: (1) External modules — TCDB supplies test cases, defect DB receives defects; (2) Scenario and configuration file modules — which tests run in what combination and with what parameters; (3) Test cases and test framework — framework sets up, executes, cleans up the automated cases; (4) Tools and results — tools drive the application, results are stored; (5) Report generator and reports/metrics — summarise results for stakeholders. Draw as stacked layers.</p>`},
-  {q:'List criteria for choosing an automation framework.', m:'Short', a:`<p>Reusability, integration with other tools, multi-logic scenarios, multiple data sources, CI readiness, extensibility, logging, error handling, custom report messages, parallel execution, re-run of failures, result presentation.</p>`}
+  {q:'Outline the cloud service models with examples.', m:'8 marks', a:'<p>IaaS, PaaS, SaaS with definition, consumer control, examples and the stack diagram; end with a comparison table (control, flexibility, skill, examples). See the <a href="solved.html?u=5">solved page</a> (May 2025 Q25a).</p>'},
+  {q:'A cloud consumer uses a virtual server in IaaS, a second consumer accesses a ready-made PaaS environment and a third uses SaaS. Discuss what each controls.', m:'4 marks (18-reg Nov 2023)', a:'<p>IaaS consumer: controls OS, runtime, apps on the virtual server (provider: hardware, hypervisor). PaaS consumer: controls only the app deployed into the ready-made environment (provider: OS, runtime, DB, SDK). SaaS consumer: only uses the app and some settings; provider controls everything.</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'tool-requirements', title:'Requirements for a Test Tool',
- sum:'The six groups of requirements an automation tool must meet.',
- body:`
-<table><tr><th>Group</th><th>Requirements</th></tr>
-<tr><td><b>1. Functionality &amp; features</b></td><td><b>Technology coverage</b> (web, mobile, desktop, APIs, DB); <b>test types</b> (functional, regression, performance, security); <b>scripting flexibility</b> (languages or codeless); <b>data-driven</b> support; <b>reporting &amp; analytics</b>; robust <b>object recognition</b>.</td></tr>
-<tr><td><b>2. Ease of use &amp; maintenance</b></td><td>Intuitive interface; easy script creation and maintenance (record &amp; playback, self-healing); reusable components.</td></tr>
-<tr><td><b>3. Integration &amp; compatibility</b></td><td>CI/CD integration; version control (Git); test management and bug tracking integration.</td></tr>
-<tr><td><b>4. Scalability &amp; performance</b></td><td>Handles growing suites and complex apps; <b>parallel execution</b>; stable under load.</td></tr>
-<tr><td><b>5. Support &amp; community</b></td><td>Vendor support and documentation; active user community.</td></tr>
-<tr><td><b>6. Cost &amp; licensing</b></td><td>Licence model (purchase, maintenance, training); open-source (flexible, cheap) vs commercial (support, advanced features).</td></tr></table>
-<h3>Framework-level requirements (Desikan &amp; Ramesh)</h3>
-<p>No hard-coding (use config files) · test case/suite expandability · reuse of code across test types · automatic setup and cleanup · independent test cases · test case dependency support · insulating test cases during execution · coding standards and directory structure · selective and random execution · parallel execution on multiple systems · looping · grouping · execution based on previous results · remote execution · automatic archival of test data · reporting scheme · independence from languages · portability across platforms.</p>`,
- mn:[{hook:'Six groups: "Five Engineers Install Software Super Cheaply"', letters:[['F','Functionality & features'],['E','Ease of use & maintenance'],['I','Integration & compatibility'],['S','Scalability & performance'],['S','Support & community'],['C','Cost & licensing']], text:''},
-     {hook:'Feature checklist: "TT-SDRO" — Technology, Test types, Scripting, Data-driven, Reporting, Object recognition', text:''}],
- dg:D.hub('Test tool requirements',['Functionality & features','Ease of use & maintenance','Integration & compatibility','Scalability & performance','Support & community','Cost & licensing'],{bw:150,bh:52}),
+{id:'deployment-models', title:'Cloud Deployment Models: Public, Private, Community and Hybrid',
+ sum:'The four NIST deployment models, on-premise vs externally hosted private clouds, pros and cons, which organisation fits which model, and their remote-storage behaviour.',
+ syl:'Deployment models',
+ imp:'H', why:'Nov 2025 Q25a (e-commerce scenario → hybrid), May 2026 Q25b (deployment models and remote storage); MCQs Nov 2025 Q19 (SMBs), May 2025 Q15 & Q19; 18-reg May 2022 / Nov 2022 / Nov 2024 / Jun 2025.',
+ L:{
+  simple:'A <b>deployment model</b> says <b>who the cloud is built for and where it lives</b>. A <b>public</b> cloud is open to anyone and run by a provider; a <b>private</b> cloud serves only one organisation; a <b>community</b> cloud is shared by organisations with common needs; a <b>hybrid</b> cloud joins two or more of these so data and apps can move between them.',
+  terms:[['On-premise private cloud','Private cloud in the organisation\'s own data centre (also called internal cloud).'],['Externally hosted private cloud','Private cloud for one organisation run by a third party at its site.'],['Cloud bursting','Running normally in private cloud and "bursting" extra load into public cloud at peaks.'],['Tier-1 application','Mission-critical app (e.g. OLTP payments) whose failure hurts the business badly.'],['OLTP','Online Transaction Processing — many small, critical transactions (orders, payments).']],
+  analogy:'Transport: <b>public</b> cloud = city bus (anyone pays per ride, cheap, no control over route); <b>private</b> = your own car (full control, you pay for it all — or a chauffeured car from a rental company = externally hosted); <b>community</b> = a college bus shared by students of a few colleges; <b>hybrid</b> = your car for daily commute plus a bus pass for when the car is full. An Android banking app: keep transaction data on a private cloud, serve marketing images from a public CDN — hybrid.',
+  keys:[
+   '<b>Public cloud:</b> infrastructure provisioned for open use by the general public; owned/operated by a business, academic or government body; on the provider\'s premises; consumers use it over the internet with metered or subscription charges. <b>+</b> low capital cost, enormous scalability. <b>−</b> no control over resources, confidentiality of data, network performance, interoperability. Examples: Amazon, Google, Salesforce.com.',
+   '<b>Private cloud:</b> for exclusive use of a single organisation with many consumers (business units); owned/managed by the organisation, a third party or both; on or off premises. <b>On-premise</b> (internal): in the organisation\'s own data centres; standardised processes and full control of security, but limited size/scalability and the organisation pays CAPEX + OPEX; best when complete control is needed. <b>Externally hosted</b>: run by a third party that gives an exclusive environment with guaranteed privacy and confidentiality.',
+   '<b>Community cloud:</b> exclusive to a community of organisations with shared concerns (mission, security, policy, compliance); costs spread over fewer consumers than public → more expensive but higher privacy, security and compliance. Example: government agencies sharing infrastructure under the same guidelines; hospitals sharing a HIPAA-compliant cloud.',
+   '<b>Hybrid cloud:</b> two or more distinct clouds (private, community, public) that remain unique but are bound by technology allowing data/application portability. Less critical apps and data go to public cloud (cost, scalability); mission-critical apps/data stay on private cloud (security). Enables <b>cloud bursting</b>.',
+   '<b>Who prefers what (adoption):</b> individuals and start-ups → <b>public</b> (cost saving outweighs risk); <b>small and medium businesses → hybrid</b> (tier-1 apps such as OLTP on private, backup/archive/testing on public); large enterprises with strict security → <b>private</b>.',
+   '<b>Remote-storage view</b> (May 2026 Q25b): public — data on the provider\'s shared storage, reached over the internet via object/REST APIs, pay per GB; private — storage on own (or dedicated hosted) arrays, reached over LAN/WAN with full control; community — shared storage with common compliance controls; hybrid — on-premises primary storage tiered/backed-up/archived to public storage (often via a <b>cloud storage gateway</b>).'
+  ],
+  formula:[],
+  mn:'<b>"PPCH" = "Public Private Community Hybrid" → "People Prefer Cheap Housing"</b>: Public = everyone, Private = one owner, Community = a few similar owners, Hybrid = a mix. Who uses what: <b>"Start-ups Public, SMBs Hybrid, Enterprises Private"</b> = "SP-SH-EP".',
+  two:'NIST defines four deployment models: public cloud (open to the general public, on the provider\'s premises, pay-per-use), private cloud (exclusive to one organisation, on-premise or externally hosted), community cloud (shared by organisations with common concerns such as compliance) and hybrid cloud (a composition of two or more distinct clouds, keeping critical workloads private and less critical ones public).',
+  long:[['Intro','deployment model = ownership, location, who shares'],['Diagram','four models side by side'],['Public','definition, pros, cons, examples'],['Private','on-premise vs externally hosted, pros/cons'],['Community','definition + government example'],['Hybrid','definition + bursting + example'],['Comparison/choice','table of cost, control, security, scalability; who fits which']],
+  mistakes:[['Saying private cloud must be on-premises','It may be externally hosted by a third party (still exclusive to one organisation).'],['Choosing public cloud for any scenario with sensitive data and peaks','Sensitive data + full control + peak scaling + third-party services = hybrid.'],['Calling "distributed cloud" a standard NIST model','The NIST four are public, private, community, hybrid (Jun 2025 MCQ).']],
+  check:[['Small and medium businesses usually prefer?','Hybrid cloud (tier-1 on private, rest on public) — Nov 2025 Q19.'],['"___ refers to the location and management of the cloud\'s infrastructure."','Deployment (model) — May 2025 Q19.'],['A private cloud managed by a third party for one organisation is called?','Externally hosted private cloud.']]
+ },
+ dg:[{svg:D.graph({w:780,h:300,label:'deployment models',nodes:[
+   {id:'pub',x:120,y:90,shape:'rect',w:180,h:80,label:'PUBLIC: provider premises, open to all, pay-per-use',f:1},
+   {id:'pri',x:390,y:90,shape:'rect',w:180,h:80,label:'PRIVATE: one organisation (on-premise or hosted)',f:3},
+   {id:'com',x:650,y:90,shape:'rect',w:180,h:80,label:'COMMUNITY: orgs with shared concerns',f:4},
+   {id:'hyb',x:390,y:235,shape:'rect',w:260,h:70,label:'HYBRID: private + public (or community), linked for data/app portability',f:2,bold:true}],
+  edges:[['pub','hyb','burst / non-critical',{bend:30}],['pri','hyb','critical stays'],['com','hyb','',{dash:true,bend:-30}]],
+  notes:[{x:120,y:22,t:'Start-ups, individuals',bold:true,color:'var(--u1)'},{x:390,y:22,t:'Large enterprises',bold:true,color:'var(--u3)'},{x:650,y:22,t:'Govt, hospitals',bold:true,color:'var(--u4)'},{x:680,y:250,t:'SMBs → hybrid',bold:true,color:'var(--u2)'}]}),cap:'Four deployment models and who typically uses each'},
+     {svg:D.compare({title:'On-premise private cloud',items:['In own data centre (internal cloud)','Full control of config and security','Limited size and scalability','Org pays CAPEX + OPEX']},{title:'Externally hosted private cloud',items:['Hosted and managed by a third party','Exclusive environment for one org','Privacy/confidentiality guaranteed by contract','Less CAPEX, less direct control']}),cap:'Two variations of private cloud'}],
  qs:[
-  {q:'Explain the requirements for a test automation tool.', m:'Long', a:`<p>(1) <b>Functionality</b>: technology coverage, test types, scripting flexibility, data-driven support, reporting, object recognition. (2) <b>Ease of use/maintenance</b>: intuitive UI, easy script maintenance (self-healing), reusability. (3) <b>Integration</b>: CI/CD, Git, test management/bug tracking. (4) <b>Scalability</b>: large suites, parallel execution, stability under load. (5) <b>Support</b>: vendor and community. (6) <b>Cost</b>: licensing model, open-source vs commercial. Framework needs: no hard-coding, auto setup/cleanup, independent cases, selective/parallel/remote execution, archival, reporting, portability.</p>`}
+  {q:'An e-commerce company with sensitive customer data, privacy compliance, peak-season scaling, full control of critical data and third-party services for non-sensitive work: which deployment model? Justify.', m:'8 marks', a:'<p>Hybrid cloud. See the <a href="solved.html?u=5">Unit 5 solved page</a> (Nov 2025 Q25a).</p>'},
+  {q:'Classify the various cloud deployment models with respect to their remote storage functionality.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (May 2026 Q25b).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'process-model', title:'Process Model for Automation',
- sum:'Six phases from identifying candidates to maintaining scripts, aligned with the STLC.',
- body:`
-<p>A process model gives a <b>systematic</b> way to implement and maintain automated tests, following or integrating with the Software Testing Life Cycle (STLC).</p>
-<table><tr><th>Phase</th><th>Activities</th></tr>
-<tr><td><b>1. Requirement analysis &amp; test case identification</b></td><td>Understand the application; identify automation candidates — repetitive, critical, good ROI.</td></tr>
-<tr><td><b>2. Test planning &amp; strategy</b></td><td>Tool selection; framework design (modularity, reusability, reporting); scope (in/out); resource allocation.</td></tr>
-<tr><td><b>3. Test design &amp; development</b></td><td>Write, review and refine scripts to coding standards; prepare test data; set up the environment.</td></tr>
-<tr><td><b>4. Test execution</b></td><td>Run scripts in the prepared environment; monitor execution for stability and technical issues.</td></tr>
-<tr><td><b>5. Result analysis &amp; reporting</b></td><td>Compare actual vs expected; generate reports (status, defects, coverage); log and track defects with developers.</td></tr>
-<tr><td><b>6. Maintenance &amp; continuous improvement</b></td><td>Update scripts as the app changes; enhance the framework; integrate with CI/CD; optimise speed and reliability.</td></tr></table>
-<p>Phase 6 loops back to phase 1 as new features arrive — automation is a continuous cycle, not a one-time project.</p>`,
- mn:[{hook:'"Real Programmers Design, Execute, Report, Maintain" (RPDERM)', letters:[['R','Requirement analysis'],['P','Planning & strategy'],['D','Design & development'],['E','Execution'],['R','Result analysis & reporting'],['M','Maintenance']], text:''}],
- dg:D.cycle(['Requirement analysis & candidates','Planning & strategy (tool, framework)','Design & development (scripts, data, env)','Execution & monitoring','Result analysis & reporting','Maintenance & CI/CD'],{center:'Automation process',R:175,bw:150}),
+{id:'cloud-infra', title:'Components of Cloud Infrastructure and Infrastructure Mechanisms (Virtual Server, Resource Replication, Ready-Made Environment, Containers)',
+ sum:'Physical, virtual, applications/platform, cloud service and management layers; Erl\'s six infrastructure mechanisms; virtual server, resource replication, ready-made environment and containers vs VMs.',
+ syl:'Infrastructure components of a cloud computing; Cloud Infrastructure Mechanism',
+ imp:'M', why:'Nov 2024 Q27 (Part C, future trends in infrastructure mechanisms and services); 18-reg MCQs on virtual server, resource replication (virtualization), ready-made environment (Nov 2023, Nov 2024, Jun 2023).',
+ L:{
+  simple:'A cloud is built in layers: <b>physical</b> hardware at the bottom, a <b>virtualization</b> layer that pools it, then platforms and applications, and a <b>management</b> layer that automates provisioning and metering. Thomas Erl names six <b>infrastructure mechanisms</b> — the basic building blocks found in every cloud: logical network perimeter, virtual server, cloud storage device, cloud usage monitor, resource replication and ready-made environment.',
+  terms:[['Hypervisor','Software that runs many virtual machines on one physical server (VMware ESXi, KVM, Hyper-V).'],['Virtual server (VM)','Software that emulates a physical server; the basic unit of IaaS.'],['VM image','A saved template of a virtual server from which new instances are created quickly.'],['Container','An isolated group of processes sharing the host OS kernel, with its own root file system and resource limits (Docker).'],['SDK','Software development kit — libraries and tools for programming against a platform.']],
+  analogy:'An <b>Android emulator</b> is a virtual server: it pretends to be a phone on your laptop, and you can run several at once (pooling). Saving an AVD snapshot and starting three copies is <b>resource replication</b>. <b>Android Studio with SDK, Gradle and emulator pre-installed</b> on a cloud workstation is a <b>ready-made environment</b>. A <b>container</b> is like an app\'s sandbox in Android — isolated, but sharing the same Linux kernel, so it starts in seconds.',
+  keys:[
+   '<b>Cloud infrastructure layers (EMC):</b> <b>physical</b> (servers, storage, network), <b>virtual</b> (hypervisors, virtual networks and storage pools), <b>applications and platform software</b>, <b>cloud management and service creation tools</b> (physical/virtual infrastructure management, unified management, user access/self-service portal with service catalogue, metering and billing).',
+   '<b>Six Erl infrastructure mechanisms:</b> (1) logical network perimeter, (2) virtual server, (3) cloud storage device, (4) cloud usage monitor, (5) resource replication, (6) ready-made environment. They are core components common to cloud platforms, not separate layers.',
+   '<b>Virtual server:</b> virtualization software that emulates a physical server; providers share one physical server among many consumers by giving each its own VM instance (e.g. 3 VMs on 2 physical servers). It is the most foundational building block; created rapidly and on-demand from image files; each consumer can customise its own VM independently even on shared hardware. A VM can host a cloud service for one consumer while another consumer administers it directly.',
+   '<b>Resource replication:</b> creating multiple instances of the same IT resource to improve <b>availability and performance</b>; implemented with <b>virtualization</b> — the hypervisor creates several VM instances from a stored VM image (18-reg MCQ answer: virtualization).',
+   '<b>Ready-made environment:</b> the defining component of <b>PaaS</b>: a predefined cloud platform with already-installed resources (databases, middleware, development and governance tools) that consumers customise to develop and deploy their own services; usually comes with a full SDK; may offer runtime instances with different performance/billing (front-end instance for time-sensitive requests vs back-end instance).',
+   '<b>Containers:</b> OS-level virtualization ("isolated area of an OS with resource limits applied"; an isolated group of processes with a private root file system and process namespace). Implementations: Docker, LXC, rkt; orchestrated by Kubernetes. <b>Process vs container vs VM:</b> a process shares everything; a container shares the host kernel but has its own file system/namespace; a VM has its own full guest OS on a hypervisor → containers are lighter and start in seconds, VMs give stronger isolation.'
+  ],
+  more:'<p><b>Trends to quote in a "future of cloud" answer (Nov 2024 Q27):</b> serverless/FaaS (no servers to manage, pay per call); containers + Kubernetes everywhere; edge computing (process near the user/IoT device for low latency, e.g. 5G edge zones); AI/ML-as-a-service and GPU clouds; multi-cloud and hybrid management; sustainability (green data centres); confidential computing; AIOps for automated monitoring.</p>',
+  formula:[],
+  mn:'Erl\'s six mechanisms <b>"L-V-C-U-R-R" = "Let Very Cool Users Run Rockets"</b>: Logical network perimeter, Virtual server, Cloud storage device, Usage monitor, Resource replication, Ready-made environment.',
+  two:'Cloud infrastructure mechanisms are the foundational building blocks of cloud environments. Erl lists six: logical network perimeter, virtual server, cloud storage device, cloud usage monitor, resource replication and ready-made environment. For example, a virtual server emulates a physical server so several consumers can share one machine, and resource replication uses virtualization to create multiple instances of a resource for availability and performance.',
+  long:[['Intro','what infrastructure mechanisms are'],['Layers diagram','physical → virtual → platform/apps → management'],['Six mechanisms','one line each'],['Virtual server','definition + figure (3 VMs, 2 hosts)'],['Resource replication','hypervisor + image → instances'],['Ready-made environment','PaaS, SDK, example'],['Containers vs VMs','comparison']],
+  mistakes:[['Saying containers each have their own OS kernel','Containers share the host kernel; VMs have their own guest OS.'],['Writing "replication is done by backup software" here','Erl\'s resource replication is done by virtualization (hypervisor + VM image).'],['Listing only four mechanisms','There are six (LNP, virtual server, storage device, usage monitor, replication, ready-made environment).']],
+  check:[['Which technology implements the resource replication mechanism?','Virtualization (18-reg MCQ).'],['A ___ hosts an active cloud service and is further accessed by a consumer for administration.','Virtual server (18-reg MCQ).'],['Ready-made environment belongs to which service model?','PaaS.']]
+ },
+ dg:[{svg:D.layers(['Cloud management & service creation: portal, catalogue, metering, orchestration','Applications & platform software (ready-made environments)',['Virtual servers','Virtual storage pools','Virtual networks / LNP'],'Virtualization layer (hypervisor)',['Physical servers','Storage arrays','Network switches']],{W:640}),cap:'Layers of cloud infrastructure'},
+     {svg:D.graph({w:760,h:250,label:'replication',nodes:[
+   {id:'img',x:110,y:125,shape:'rect',w:150,h:60,label:'Stored VM image',f:6},
+   {id:'hv',x:340,y:125,shape:'rect',w:140,h:60,label:'Hypervisor',f:5,bold:true},
+   {id:'v1',x:590,y:45,shape:'rect',w:180,h:44,label:'VM instance 1',f:1},
+   {id:'v2',x:590,y:125,shape:'rect',w:180,h:44,label:'VM instance 2',f:1},
+   {id:'v3',x:590,y:205,shape:'rect',w:180,h:44,label:'VM instance 3',f:1}],
+  edges:[['img','hv','read'],['hv','v1'],['hv','v2'],['hv','v3']]}),cap:'Resource replication: the hypervisor creates several virtual servers from one stored image'}],
  qs:[
-  {q:'Explain the process model for test automation.', m:'Long', a:`<p>(1) Requirement analysis and identification of candidates (repetitive, critical, high ROI). (2) Planning and strategy — tool selection, framework design, scope, resources. (3) Design and development — scripts per standards, test data, environment. (4) Execution and monitoring. (5) Result analysis and reporting — compare results, reports, defect tracking. (6) Maintenance and continuous improvement — update scripts, enhance framework, CI/CD integration, optimise performance; loops back to phase 1. Draw as a cycle.</p>`}
+  {q:'List the cloud infrastructure mechanisms.', m:'2 marks', a:'<p>Logical network perimeter, virtual server, cloud storage device, cloud usage monitor, resource replication, ready-made environment.</p>'},
+  {q:'Evaluate the future of cloud computing by analysing current trends in infrastructure mechanisms and services; discuss how AI, edge computing and serverless may influence adoption.', m:'15 marks (Part C)', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (Nov 2024 Q27).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'tool-selection', title:'Selecting the Test Tool (Pugh Matrix)',
- sum:'Four steps, key criteria, and a worked Pugh-matrix comparison.',
- body:`
-<h3>Steps</h3>
-<ol><li><b>Understand project requirements</b> — app type (web, desktop, mobile), size, team's languages, how many tests to automate. No one-size-fits-all tool.</li>
-<li><b>Use the existing tool as a benchmark</b> — e.g. Selenium: compare cost, ease of use, language support, app types.</li>
-<li><b>Identify key criteria</b> — easy to write/maintain tests; anyone can run them; works for all your apps (web, desktop, mobile); clear reports for managers; cross-browser; flexible as the project grows; vendor support; coding options in multiple languages; integration with your dev process; cost.</li>
-<li><b>Use the Pugh matrix</b> — a structured scorecard comparing free and paid tools on the criteria.</li></ol>
-<p>Desikan &amp; Ramesh group selection criteria into: <b>meeting requirements</b>, <b>technology expectations</b>, <b>training/skills</b> and <b>management aspects</b> (cost, ROI, vendor).</p>
-<h3>Pugh matrix (decision matrix)</h3>
-<p>Pick a <b>baseline</b> (datum) option. Score every other option per criterion as <b>+1 (better)</b>, <b>0 (same)</b>, <b>−1 (worse)</b> than the baseline; optionally multiply by criterion <b>weights</b>; sum; highest total wins.</p>
-<table><tr><th>Criterion (weight)</th><th>Selenium (baseline)</th><th>Playwright</th><th>Commercial tool X</th></tr>
-<tr><td>Ease of scripting/maintenance (3)</td><td>0</td><td>+1</td><td>+1</td></tr>
-<tr><td>Cross-browser / platform (3)</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td>Reporting (2)</td><td>0</td><td>+1</td><td>+1</td></tr>
-<tr><td>CI/CD integration (2)</td><td>0</td><td>+1</td><td>0</td></tr>
-<tr><td>Vendor support (1)</td><td>0</td><td>0</td><td>+1</td></tr>
-<tr><td>Cost (3)</td><td>0</td><td>0</td><td>−1</td></tr>
-<tr><td><b>Weighted total</b></td><td><b>0</b></td><td><b>3 + 2 + 2 = 7</b></td><td><b>3 + 2 + 1 − 3 = 3</b></td></tr></table>
-<p>Result: Playwright scores highest for this (hypothetical) project. The point is the <b>method</b>: objective, criteria-based and weighted.</p>`,
- mn:[{hook:'4 steps: "Know, Benchmark, Criteria, Pugh" — "Kids Bake Cakes Perfectly"', text:''},
-     {hook:'Pugh scoring "+1 better, 0 same, −1 worse than the baseline; × weight; add up"', text:''}],
- dg:D.flow(['Understand project requirements','Benchmark existing tool (e.g. Selenium)','Identify key criteria + weights','Pugh matrix score (+1 / 0 / −1)','Select tool & pilot'],{cols:5,bw:130,bh:80,size:12}),
+{id:'cloud-storage-device', title:'Cloud Storage Device: Storage Levels and Interfaces',
+ sum:'The cloud storage device mechanism, storage levels (files, blocks, datasets, objects), network/object/database storage interfaces, relational vs NoSQL, and key concerns.',
+ syl:'Cloud Infrastructure Mechanism (cloud storage device)',
+ imp:'M', why:'Core of "Cloud Storage" unit; 18-reg Nov 2022 / 2022-23 long question on cloud storage levels; MCQ "lowest level of storage closest to hardware = blocks" (May 2022, Nov 2023); feeds May 2026 Q25b remote storage.',
+ L:{
+  simple:'A <b>cloud storage device</b> is storage built for cloud-style provisioning: it can be virtualised, handed out in fixed-size increments so you pay per use, and reached remotely through cloud storage services (APIs). Data in it is organised at one of four <b>levels</b> — files, blocks, datasets or objects — and each level has its own kind of <b>interface</b>.',
+  terms:[['Block','Smallest individually accessible unit of storage; closest to the hardware.'],['Dataset','Data organised as tables, delimited or record format.'],['Object','Data plus its metadata, stored as a web resource with a unique ID/URL.'],['REST','A web API style using HTTP verbs (GET, PUT, DELETE) on URLs — how object storage is accessed.'],['NoSQL','Non-relational databases with a looser structure, easy horizontal scaling (MongoDB, Firestore, DynamoDB).'],['CDMI','Cloud Data Management Interface — SNIA standard reference model for cloud storage.']],
+  analogy:'Your Android app touches all four levels: <b>files</b> — images saved to internal storage; <b>blocks</b> — the phone\'s flash partition underneath; <b>datasets</b> — a Room (SQLite) table or Firestore collection; <b>objects</b> — a profile photo uploaded to Firebase Storage / Google Cloud Storage and fetched by a URL with metadata like content-type.',
+  keys:[
+   '<b>Mechanism:</b> storage devices designed for cloud provisioning; can be virtualised; <b>fixed-increment capacity allocation</b> to support pay-per-use; exposed for remote access via cloud storage services. Concerns: <b>security, integrity and confidentiality</b> of data, and <b>performance of large databases</b> over WAN (LANs give better reliability and latency than WANs).',
+   '<b>Storage levels:</b> <b>Files</b> (data grouped into files in folders); <b>Blocks</b> (lowest level, closest to hardware, smallest individually accessible unit); <b>Datasets</b> (table-based, delimited or record format); <b>Objects</b> (data + metadata organised as web resources).',
+   '<b>Network storage interfaces</b> (legacy): SCSI for blocks; SMB, CIFS and NFS for files. Files in folders/subfolders; modified files often replace originals. Search/extraction performance tends to be suboptimal; block storage (LUN or virtual volume) performs better than file storage.',
+   '<b>Object storage interfaces:</b> many data and media types stored as web resources; accessed via <b>REST</b>/web-service APIs over <b>HTTP</b> (e.g. Amazon S3, Google Cloud Storage, OpenStack Swift).',
+   '<b>Database storage interfaces:</b> support a query language besides basic storage. <b>Relational</b> (RDBMS: tables, rows/columns, relationships, normalization, SQL — IBM DB2, Oracle, SQL Server, MySQL); challenges: scaling (vertical scaling is complex and costly) and latency with complex relations/large volumes when accessed remotely. <b>Non-relational (NoSQL)</b>: looser structure, less normalization, avoids processing overhead, more <b>horizontally scalable</b>; no joins/transactions in many; exported data becomes denormalized (bigger); often proprietary → limits portability.',
+   '<b>Link to earlier units:</b> blocks ≈ SAN (Unit 2 FC/iSCSI), files ≈ NAS (NFS/CIFS), objects ≈ object-based storage/CAS (Unit 2).'
+  ],
+  formula:[],
+  mn:'Levels <b>"F-B-D-O" = "Fresh Bread Daily Only"</b>: Files, Blocks, Datasets, Objects. Interfaces <b>"NOD"</b>: Network (SCSI/NFS/CIFS), Object (REST/HTTP), Database (SQL / NoSQL).',
+  two:'The cloud storage device mechanism represents storage designed for cloud provisioning; it can be virtualised, allocates capacity in fixed increments for pay-per-use and is accessed remotely via cloud storage services. It provides four storage levels — files, blocks, datasets and objects — exposed through network storage interfaces (SCSI, NFS, CIFS), object storage interfaces (REST over HTTP) or database interfaces (relational SQL or NoSQL).',
+  long:[['Intro','definition of the mechanism'],['Storage levels','files, blocks, datasets, objects (diagram)'],['Interfaces','network, object, database'],['Relational vs NoSQL','table'],['Concerns','security, integrity, confidentiality, WAN performance'],['Example','Firebase Storage / S3 for an Android app']],
+  mistakes:[['Saying objects are the lowest storage level','Blocks are the lowest level, closest to hardware.'],['Claiming NoSQL scales vertically better','NoSQL is designed for horizontal scaling; relational vertical scaling is costly.']],
+  check:[['In cloud storage levels, which is the lowest level, closest to hardware?','Blocks.'],['Object storage is normally accessed using which protocol/API style?','REST over HTTP.'],['One drawback of non-relational cloud storage?','Proprietary formats can limit portability; no joins/transactions; data becomes denormalized.']]
+ },
+ dg:[{svg:D.graph({w:780,h:300,label:'storage levels and interfaces',nodes:[
+   {id:'c1',x:110,y:50,shape:'rect',w:170,h:44,label:'File-based consumer',f:1},
+   {id:'c2',x:300,y:50,shape:'rect',w:170,h:44,label:'Block-based consumer',f:1},
+   {id:'c3',x:490,y:50,shape:'rect',w:170,h:44,label:'Database app',f:1},
+   {id:'c4',x:680,y:50,shape:'rect',w:170,h:44,label:'Web / mobile app',f:1},
+   {id:'i1',x:110,y:150,shape:'rect',w:170,h:44,label:'NFS / CIFS / SMB',f:2},
+   {id:'i2',x:300,y:150,shape:'rect',w:170,h:44,label:'SCSI / iSCSI (LUN)',f:2},
+   {id:'i3',x:490,y:150,shape:'rect',w:170,h:44,label:'SQL / NoSQL query',f:2},
+   {id:'i4',x:680,y:150,shape:'rect',w:170,h:44,label:'REST over HTTP',f:2},
+   {id:'d',x:395,y:255,shape:'rect',w:720,h:50,label:'Virtualised cloud storage device — files · blocks · datasets · objects (fixed-increment, pay-per-use)',f:3,bold:true}],
+  edges:[['c1','i1'],['c2','i2'],['c3','i3'],['c4','i4'],['i1','d'],['i2','d'],['i3','d'],['i4','d']]}),cap:'Different consumers use different interfaces to the same virtualised cloud storage (after the CDMI reference model)'}],
  qs:[
-  {q:'How do you select a test automation tool? Explain the Pugh matrix with an example.', m:'Long', a:`<p>Steps: (1) understand project requirements (app type, size, team skills, number of tests); (2) benchmark against the current tool (e.g. Selenium); (3) identify criteria — easy scripting/maintenance, usable by non-technical staff, multi-platform, clear reports, cross-browser, scalability, vendor support, language options, integration, cost; (4) Pugh matrix: choose a baseline, score others +1/0/−1 per weighted criterion, sum; highest wins. Example: baseline Selenium 0; Playwright +7; commercial X +3 → choose Playwright.</p>`},
-  {q:'What criteria groups does Desikan suggest for tool selection?', m:'Short', a:`<p>Meeting requirements, technology expectations, training/skills required, and management aspects (cost, ROI, vendor support).</p>`}
+  {q:'Describe the different cloud storage levels.', m:'8 marks (18-reg Nov 2022)', a:'<p>Define the mechanism; explain files, blocks, datasets, objects; map each to its interface (network storage, object storage, database storage — relational and NoSQL); draw the CDMI-style diagram; mention concerns (security, integrity, WAN performance).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'functional-web-tool', title:'Demonstration of a Functional Testing Tool & a Web Testing Tool (Selenium)',
- sum:'Automating a login test with Selenium WebDriver — steps, locators, waits and assertions.',
- body:`
-<p>A functional testing tool automates verifying an application's features against its requirements. <b>Selenium</b> is a popular open-source framework for web applications (WebDriver drives a real browser).</p>
-<h3>Demonstration steps</h3>
-<ol><li><b>Identify a functionality</b> — e.g. user login, add to cart, submit a form.</li>
-<li><b>Set up the environment</b> — install Selenium WebDriver (<code>pip install selenium</code>) and a browser driver (ChromeDriver); choose a language (Python/Java); import libraries.</li>
-<li><b>Write the script</b> — <b>launch</b> browser; <b>locate elements</b> by ID, name, XPath or CSS selector; <b>perform actions</b> (type, click, select); <b>assert</b> expected outcomes (redirect to dashboard, "Welcome" message).</li>
-<li><b>Execute</b> — the tool opens the browser, performs actions and reports pass/fail.</li>
-<li><b>Analyse results</b> — a failed assertion indicates a defect.</li></ol>
-<h3>Functional test script (Python)</h3>
-<pre><code>from selenium import webdriver
-from selenium.webdriver.common.by import By
-import time
-
-driver = webdriver.Chrome()
-try:
-    driver.get("https://example.com/login")
-    driver.find_element(By.ID, "username").send_keys("testuser")
-    driver.find_element(By.ID, "password").send_keys("password123")
-    driver.find_element(By.XPATH, "//button[@type='submit']").click()
-    time.sleep(3)
-    assert "dashboard" in driver.current_url.lower() or "welcome" in driver.page_source.lower()
-    print("Login test passed!")
-except Exception as e:
-    print(f"Login test failed: {e}")
-finally:
-    driver.quit()</code></pre>
-<h3>Web testing tool demo — improved with explicit waits</h3>
-<pre><code>from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
-username = WebDriverWait(driver, 10).until(
-    EC.presence_of_element_located((By.ID, "username")))
-username.send_keys("testuser")
-driver.find_element(By.ID, "password").send_keys("testpass")
-driver.find_element(By.ID, "loginButton").click()
-WebDriverWait(driver, 10).until(EC.url_contains("/dashboard"))</code></pre>
-<p><b>Explanation:</b> initialise Chrome → navigate to login → <b>WebDriverWait + expected_conditions</b> wait until elements are ready (more stable than <code>time.sleep</code>, avoids flaky tests) → locate fields by ID and type credentials → click login → verify by waiting for the dashboard URL → <code>try/except</code> handles errors → <code>finally: driver.quit()</code> always cleans up.</p>
-<p><b>Locator strategies:</b> ID (fastest, most stable), name, class name, tag, link text, CSS selector, XPath.</p>
-<p><i>Android parallel (for you as a Kotlin dev):</i> Espresso / Compose UI tests do the same locate → act → assert on mobile UIs, and Appium extends WebDriver to mobile apps.</p>`,
- mn:[{hook:'Script anatomy "LLPAQ" — "Launch, Locate, Perform, Assert, Quit"', text:'"<b>L</b>ittle <b>L</b>ambs <b>P</b>lay <b>A</b>nd <b>Q</b>uit".'},
-     {hook:'"Wait, don\'t sleep"', text:'Explicit waits (WebDriverWait) instead of time.sleep make web tests stable.'}],
- dg:D.flow(['Launch browser (WebDriver)','Navigate to URL','Locate elements (ID / XPath / CSS)','Perform actions (type, click)','Wait for expected condition','Assert outcome','Quit browser (finally)'],{cols:4,bw:160,bh:66}),
+{id:'lnp', title:'Logical Network Perimeter',
+ sum:'Isolating a group of cloud IT resources with a virtual network boundary: purposes, virtual firewall and virtual network (VLAN), consumer–provider perimeters joined by VPN, and how it is built in a real cloud (VPC, subnets, security groups).',
+ syl:'Logical Network Perimeter',
+ imp:'H', why:'Nov 2025 Q25b (LNP between provider and consumer, with illustration), May 2026 Q25a (deploy an app in an LNP); Nov 2024 MCQs Q17 (virtualised security boundary) and Q18; 18-reg Jun 2025 MCQ (VPC).',
+ L:{
+  simple:'A <b>logical network perimeter (LNP)</b> is a <b>virtual fence</b> drawn around a group of related cloud resources, even if they are physically spread across many machines. Everything inside can talk; traffic in and out is filtered. It is built from a <b>virtual firewall</b> (filters traffic) and a <b>virtual network</b> (usually a VLAN that isolates the segment). The consumer\'s office network and the provider\'s cloud each sit in their own perimeter, joined by an encrypted <b>VPN</b>.',
+  terms:[['Perimeter','The boundary between "inside" (trusted) and "outside" (untrusted) networks.'],['Virtual firewall','A software firewall that filters traffic to and from the isolated network and controls its interaction with the internet.'],['VLAN','Virtual LAN — a logical network on shared switches, separated by tags.'],['VPN','Virtual Private Network — encrypted point-to-point tunnel across the internet.'],['VPC','Virtual Private Cloud — the provider\'s product that implements an LNP (AWS VPC, Google VPC, Azure VNet).'],['Security group','Instance-level virtual firewall rules in a VPC.']],
+  analogy:'Think of an <b>Android work profile</b>: work apps and their data live inside a separate, badge-marked container on the same phone; personal apps can\'t see inside, and the company VPN app only routes work traffic. In the cloud, the LNP is that work profile for servers — the same physical hardware is shared, but your resources sit in their own logical box.',
+  keys:[
+   '<b>Definition:</b> isolation of a network environment from the rest of a communications network; establishes a <b>virtual network boundary</b> that can encompass and isolate a group of related cloud IT resources that may be physically distributed. Drawn with a <b>dashed line</b> in Erl\'s diagrams.',
+   '<b>Purposes</b> — isolate IT resources in a cloud from: <b>non-authorised users</b>; <b>non-users</b>; <b>other cloud consumers</b> (tenants); and <b>control the bandwidth</b> available to the isolated resources.',
+   '<b>Implementation:</b> established through network devices that supply and control data-centre connectivity, usually deployed as virtualised IT: <b>virtual firewall</b> (actively filters traffic to/from the isolated network, controls interaction with the internet) and <b>virtual network</b> (usually via <b>VLANs</b>, isolates the network inside the data centre).',
+   '<b>Provider–consumer scenario:</b> one LNP contains the consumer\'s on-premise environment; another contains the provider\'s cloud environment; they are connected through a <b>VPN</b> that protects communication using point-to-point encryption of packets between endpoints.',
+   '<b>Real-world mapping:</b> AWS/Google <b>VPC</b> (private IP range) → <b>subnets</b> (public for load balancer, private for app/DB) → <b>security groups / firewall rules</b> (allow 443 from internet to LB only; DB port only from app subnet) → <b>NAT gateway</b> for outbound updates → <b>site-to-site VPN or Direct Connect/Cloud Interconnect</b> to on-premises → <b>flow logs</b> for monitoring. Bandwidth limits via QoS / instance network caps.',
+   '<b>Why it matters:</b> in a multi-tenant cloud, the physical firewall at the edge of your building no longer protects your servers (Cloud Cube "de-perimeterised" idea) — the LNP recreates a perimeter in software, per application.'
+  ],
+  formula:[],
+  mn:'LNP isolates from <b>"U-N-C" + B</b> = "<b>Unauthorised, Non-users, Consumers</b>, plus <b>Bandwidth</b> control" → "<b>UNCle Bob</b>". Built from <b>"FV"</b> = <b>F</b>irewall (virtual) + <b>V</b>LAN (virtual network), joined by <b>VPN</b>: "<b>F-V-V</b>".',
+  two:'A logical network perimeter is a cloud infrastructure mechanism that isolates a group of related, possibly physically distributed cloud IT resources inside a virtual network boundary. It isolates them from unauthorised users, non-users and other consumers and controls their bandwidth; it is built with a virtual firewall and a virtual network (VLAN), and consumer and provider perimeters are usually connected by a VPN.',
+  long:[['Definition','virtual boundary around related resources'],['Diagram','consumer LNP — VPN — provider LNP, each with virtual firewall + VLAN'],['Purposes','4 isolation/bandwidth uses'],['Components','virtual firewall, virtual network'],['Deployment between consumer and provider','steps: VPC, subnets, firewall rules, VPN, monitoring'],['Benefits','multi-tenant security, compliance, controlled bandwidth']],
+  mistakes:[['Describing physical isolation (separate cables)','LNP is a virtualised security boundary on shared hardware (Nov 2024 MCQ).'],['Drawing only a firewall','Show both perimeters, the virtual firewall, the virtual network and the VPN link.'],['Confusing LNP with cloud usage monitor','LNP isolates/controls access and bandwidth; usage monitor measures usage.']],
+  check:[['A key characteristic of an LNP?','Virtualised security boundary (Nov 2024 Q17).'],['Two virtualised components that make an LNP?','Virtual firewall and virtual network (VLAN).'],['What connects the consumer and provider perimeters securely?','A VPN with point-to-point encryption.']]
+ },
+ dg:[{svg:D.graph({w:800,h:300,label:'logical network perimeter',nodes:[
+   {id:'u',x:95,y:120,shape:'rect',w:130,h:50,label:'Consumer users & on-prem servers',f:1},
+   {id:'f1',x:250,y:120,shape:'rect',w:100,h:50,label:'Virtual firewall',f:6},
+   {id:'vpn',x:400,y:120,shape:'diamond',w:110,h:70,label:'VPN (encrypted)',f:4},
+   {id:'f2',x:545,y:120,shape:'rect',w:100,h:50,label:'Virtual firewall',f:6},
+   {id:'vl',x:690,y:70,shape:'rect',w:150,h:46,label:'Virtual network (VLAN)',f:2},
+   {id:'vm',x:690,y:170,shape:'rect',w:150,h:60,label:'Virtual servers + cloud storage',f:3,bold:true},
+   {id:'x',x:400,y:255,shape:'rect',w:150,h:40,label:'Internet / other tenants',f:0}],
+  edges:[['u','f1'],['f1','vpn'],['vpn','f2'],['f2','vl'],['vl','vm','',{noarrow:true}],['x','f2','blocked',{dash:true}]],
+  notes:[{x:160,y:30,t:'Consumer LNP (on-premise)',bold:true,color:'var(--u1)'},{x:650,y:20,t:'Provider LNP (cloud)',bold:true,color:'var(--u3)'}]}),cap:'Two logical network perimeters (consumer and provider) joined by a VPN; each has a virtual firewall and virtual network'},
+     {svg:D.flow(['Create VPC (private IP range)','Public + private subnets','Firewall rules / security groups','Site-to-site VPN to office','Flow logs + bandwidth limits'],{cols:5,bw:140,bh:66}),cap:'Building an LNP in a real cloud'}],
  qs:[
-  {q:'Demonstrate functional testing of a login page using Selenium. Write the script and explain.', m:'Long', a:`<p>Steps: identify functionality (login) → set up Selenium + ChromeDriver → write script → execute → analyse. Script: create <code>webdriver.Chrome()</code>; <code>driver.get(url)</code>; locate username/password by ID and <code>send_keys</code>; locate submit button by XPath and <code>click()</code>; wait (preferably <code>WebDriverWait(...).until(EC.url_contains("/dashboard"))</code>); <code>assert</code> dashboard URL or welcome text; <code>except</code> prints failure; <code>finally: driver.quit()</code>. A failed assertion signals a functional defect. Benefits: repeatable, consistent, objective.</p>`},
-  {q:'Why are explicit waits preferred over time.sleep() in web testing?', m:'Short', a:`<p>Explicit waits poll until a condition (element present, URL contains) is met, up to a timeout — tests run as fast as the page allows and don't fail when the page is slow. Fixed sleeps either waste time or are too short, causing flaky tests.</p>`}
+  {q:'With an illustration, discuss how the logical network perimeter is deployed between cloud provider and cloud service consumer.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (Nov 2025 Q25b).</p>'},
+  {q:'Build a program to deploy suitable cloud applications for a safety home-automation mechanism in a logical network perimeter.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (May 2026 Q25a).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'unit-tool', title:'Demonstration of a Unit Testing Tool (PyTest / JUnit)',
- sum:'Arrange-Act-Assert with PyTest, and the same idea in Kotlin with JUnit.',
- body:`
-<p>A <b>unit test</b> verifies a small, isolated block of code (function/method) behaves as the developer intended. Unit testing tools provide a framework to write, discover and run such tests and report results. Pattern: <b>Arrange → Act → Assert (AAA)</b>.</p>
-<h3>PyTest demonstration</h3>
-<pre><code># calculator.py
-def add(a, b):
-    return a + b
-
-# test_calculator.py
-from calculator import add
-
-def test_add_positive_numbers():
-    assert add(2, 3) == 5
-
-def test_add_negative_numbers():
-    assert add(-1, -1) == -2
-
-def test_add_mixed_numbers():
-    assert add(-1, 1) == 0</code></pre>
-<ol><li><b>Arrange</b> — prepare inputs/environment (here nothing; complex cases create mocks or data, e.g. pytest fixtures).</li>
-<li><b>Act</b> — call the function (inside the assert).</li>
-<li><b>Assert</b> — compare actual with expected.</li></ol>
-<p><b>Run:</b> <code>pytest</code> in the terminal. PyTest discovers files named <code>test_*.py</code> and functions <code>test_*</code>, runs them and reports passes, or failures with details of the discrepancy.</p>
-<h3>Same idea in Kotlin (JUnit)</h3>
-<pre><code>class Calculator { fun add(a: Int, b: Int) = a + b }
-
-class CalculatorTest {
-    private val calc = Calculator()          // Arrange
-
-    @Test fun addsPositiveNumbers() {
-        val result = calc.add(2, 3)          // Act
-        assertEquals(5, result)              // Assert
-    }
-    @Test fun addsNegativeNumbers() = assertEquals(-2, calc.add(-1, -1))
-}</code></pre>
-<p>Run with <code>./gradlew test</code>. Other xUnit tools: JUnit 5, TestNG (Java), NUnit (C#), unittest (Python), Jest (JS). Mocking: MockK/Mockito (fakes = modern <b>stubs</b>; the test runner is the <b>driver</b>).</p>
-<p><b>Benefits:</b> isolates and verifies units, early defect detection, safe refactoring, documentation of intended behaviour, fast feedback in CI.</p>`,
- mn:[{hook:'"AAA — Arrange, Act, Assert"', text:'Like a cricket shot: <b>Arrange</b> your stance, <b>Act</b> (hit), <b>Assert</b> (check the scoreboard).'},
-     {hook:'PyTest discovery: "test_ files, test_ functions"', text:''}],
- dg:D.flow(['Arrange: set up inputs, mocks, data','Act: call the unit','Assert: compare actual vs expected','Runner reports pass / fail'],{cols:4,bw:160,bh:70}),
+{id:'usage-monitor', title:'Cloud Usage Monitor (Monitoring, Resource and Polling Agents)',
+ sum:'The cloud usage monitor mechanism, its three agent types with their flows, what is collected and why (billing, SLA, scaling), and cloud monitoring compared with monitoring a physical server.',
+ syl:'Cloud Usage Monitor',
+ imp:'H', why:'Jul 2025 Q25a (cloud usage monitor and its characteristics), May 2025 Q25b (cloud monitoring vs physical server of a university system); Nov 2024 MCQ options; links to Unit 4 monitoring (May 2025 Part C).',
+ L:{
+  simple:'A <b>cloud usage monitor</b> is a small, self-running program that <b>collects and processes data about how much each IT resource is used</b> — CPU hours, storage GB, requests, uptime. That data goes to a <b>log database</b> and feeds billing, reports, SLA checks and auto-scaling. It comes in three forms: a <b>monitoring agent</b> that sits on the network path and watches messages, a <b>resource agent</b> that listens to events from resource software, and a <b>polling agent</b> that asks resources for their status at regular intervals.',
+  terms:[['Agent','A small program that acts on behalf of a system (here: collects usage data).'],['Event-driven','Reacts when something happens (a message, a scale-up event) instead of checking on a timer.'],['Polling','Asking a resource for its status repeatedly at fixed intervals.'],['Log database','Central store of collected usage records for post-processing and reporting.'],['Pay-per-use','Billing based on measured consumption.']],
+  analogy:'Android Studio\'s profilers map neatly: <b>Network Inspector</b> = <b>monitoring agent</b> (sits on the app\'s network path and records each request without changing it); a <b>lifecycle observer</b> logging onStart/onStop/onPause = <b>resource agent</b> (reacts to events raised by the resource); a <b>WorkManager periodic job</b> that pings your server every 15 minutes and records up/down = <b>polling agent</b>.',
+  keys:[
+   '<b>Definition:</b> a lightweight, autonomous software program responsible for collecting and processing IT resource usage data. Each agent type can forward data to a <b>log database</b> for post-processing and reporting. It implements the <b>measured service</b> characteristic and supports pay-per-use billing.',
+   '<b>1. Monitoring agent:</b> an intermediary, <b>event-driven</b> program that exists as a service agent on existing communication paths and <b>transparently monitors and analyses dataflows</b>; used to measure <b>network traffic and message metrics</b>. Flow: consumer sends request (1) → agent intercepts it and collects usage data (2) → request continues to the cloud service (3a) and data is stored in the log DB (3b) → service responds (4) → response returns to the consumer without interception (5).',
+   '<b>2. Resource agent:</b> a processing module that collects usage data through <b>event-driven interactions with specialised resource software</b> (e.g. the hypervisor / resource manager); monitors predefined, observable events at the resource level such as <b>initiating, suspending, resuming and vertical scaling</b>. Flow: agent watches a VM, detects increased usage (1) → receives notification that the VM is being scaled up and stores the data in the log DB (2).',
+   '<b>3. Polling agent:</b> a processing module that collects usage data by <b>polling IT resources</b> periodically; used to monitor status such as <b>uptime and downtime</b>. Flow: sends periodic polling requests, receives status "A" for several cycles, then status "B" (1) → records the new status in the log DB (2).',
+   '<b>Characteristics:</b> lightweight, autonomous, transparent to consumers, event-driven or periodic, per-resource and per-consumer granularity, centralised logging, feeds billing, SLA monitoring, capacity planning, auto-scaling and audit. Real tools: AWS CloudWatch, Google Cloud Monitoring, Azure Monitor, OpenStack Ceilometer, Prometheus.',
+   '<b>Cloud vs physical-server monitoring:</b> physical — fixed hardware, agent/SNMP on one box, metrics are hardware health (CPU, disk, fans, RAID), alerts to an admin, no per-tenant billing, scaling means buying hardware. Cloud — resources appear/disappear dynamically, monitoring is a service, metrics per VM/tenant/service, usage feeds billing and SLA, alerts trigger <b>auto-scaling</b>, logs from many regions aggregated centrally; hardware health is the provider\'s job.'
+  ],
+  formula:[],
+  mn:'Agents <b>"M-R-P" = "Messages, Resource events, Polls"</b> → "<b>M</b>y <b>R</b>ecords <b>P</b>ay": the monitor\'s records decide what you pay. Monitoring agent = <b>on the wire</b>; Resource agent = <b>on events</b>; Polling agent = <b>on a timer</b>.',
+  two:'A cloud usage monitor is a lightweight, autonomous program that collects and processes IT resource usage data and forwards it to a log database for reporting and billing. It has three agent-based forms: a monitoring agent (event-driven, sits on communication paths to measure network traffic and messages), a resource agent (reacts to resource software events such as start, suspend, resume and scaling) and a polling agent (periodically polls resources for status such as uptime/downtime).',
+  long:[['Definition','purpose + log database + measured service'],['Monitoring agent','definition + 5-step figure'],['Resource agent','definition + figure'],['Polling agent','definition + figure'],['Characteristics/uses','billing, SLA, scaling, audit'],['Comparison','cloud monitoring vs physical server (table) — May 2025']],
+  mistakes:[['Describing the monitoring agent as "polling"','Monitoring agent intercepts messages on the path; polling agent queries on a timer.'],['Forgetting the log database','Every agent forwards collected data to a log DB — show it in the figure.'],['Mixing up the response path','In Erl\'s figure the response goes back without passing through the monitoring agent.']],
+  check:[['Which agent measures network traffic and message metrics?','Monitoring agent.'],['Which agent detects start/suspend/resume/vertical scaling events?','Resource agent.'],['Which agent records uptime/downtime by periodic requests?','Polling agent.']]
+ },
+ dg:[{svg:D.graph({w:780,h:260,label:'monitoring agent',nodes:[
+   {id:'c',x:90,y:90,shape:'rect',w:130,h:50,label:'Cloud service consumer',f:1},
+   {id:'m',x:330,y:90,shape:'rect',w:140,h:50,label:'Monitoring agent',f:4,bold:true},
+   {id:'s',x:620,y:90,shape:'rect',w:150,h:50,label:'Cloud service',f:3},
+   {id:'db',x:330,y:215,shape:'rect',w:140,h:46,label:'Log database',f:6}],
+  edges:[['c','m','1 request'],['m','s','3a forward'],['m','db','2–3b usage data'],['s','c','4–5 response (not intercepted)',{bend:-60,ly:-6}]]}),cap:'Monitoring agent: intercepts requests on the path and logs usage'},
+     {svg:D.compare({title:'Resource agent',f:2,items:['Event-driven, talks to resource software (hypervisor)','Events: start, suspend, resume, vertical scaling','e.g. VM scaled up → logged']},{title:'Polling agent',f:5,items:['Periodic requests to the resource','Tracks status: uptime / downtime','Status A, A, A… then B → logged']}),cap:'Resource agent vs polling agent (both write to the log database)'}],
  qs:[
-  {q:'Demonstrate a unit testing tool with an example using the Arrange-Act-Assert pattern.', m:'Long', a:`<p>Using PyTest for <code>add(a,b)</code>: write <code>test_add_positive_numbers</code> (assert add(2,3)==5), <code>test_add_negative_numbers</code> (add(−1,−1)==−2), <code>test_add_mixed_numbers</code> (add(−1,1)==0) in <code>test_calculator.py</code>. Arrange = prepare inputs/mocks; Act = call function; Assert = verify output. Run <code>pytest</code>; it discovers test_ files/functions, executes them and reports pass/fail with discrepancy details. Benefits: isolation, early defect detection, regression safety. (Equivalent in JUnit with @Test and assertEquals.)</p>`},
-  {q:'What does PyTest report when an assertion fails?', m:'Short', a:`<p>It marks the test as failed and shows the file, test name, line, the assertion expression and the actual vs expected values (introspection), plus a summary of passed/failed counts.</p>`}
+  {q:'Narrate a note on the cloud usage monitor with its characteristics in cloud storage.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (Jul 2025 Q25a).</p>'},
+  {q:'Analyze cloud monitoring and compare its functioning with a physical server of a university data management system.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (May 2025 Q25b).</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'test-mgmt-tool', title:'Demonstration of a Test Management Tool (TestRail / Zephyr / Jira)',
- sum:'Centralising test cases, runs, defects and reports in one tool.',
- body:`
-<p>Test management tools let teams <b>create test plans, design and execute tests</b>, track progress and identify issues quickly. Examples: <b>TestRail</b>, <b>Zephyr</b> (Jira plugin), Xray, qTest, TestLink.</p>
-<h3>Key aspects of a demonstration</h3>
-<table><tr><th>Aspect</th><th>What to show</th></tr>
-<tr><td><b>Test case creation</b></td><td>Lightweight cases from templates; web UI for steps, expected results and test data; organise into sections/suites; <b>link cases to requirements/user stories</b> for traceability.</td></tr>
-<tr><td><b>Test planning &amp; execution</b></td><td>Group cases into <b>test runs/cycles</b>; assign to team members; track status — <b>passed, failed, blocked, retest, in progress</b>; run manually or link to automated suites (results pushed via API/CI).</td></tr>
-<tr><td><b>Defect management</b></td><td>Report a defect directly from a failed case; link defect ↔ test case; track defect status alongside test progress.</td></tr>
-<tr><td><b>Reporting &amp; analytics</b></td><td>Real-time dashboards; coverage, execution status, defect trends; detailed reports for stakeholders.</td></tr>
-<tr><td><b>Integration</b></td><td>Jira for issue tracking; CI tools (Jenkins, GitHub Actions); automation frameworks — continuous feedback and collaboration.</td></tr></table>
-<h3>Typical demo flow</h3>
-<p>Create project → add requirements/stories → write test cases (steps, expected) → build a test run for release 2.3 → assign testers → execute and mark results → on failure, push a bug to Jira (auto-linked) → view dashboard (pass %, defects by priority) → export summary report.</p>`,
- mn:[{hook:'"CPDRI" — "Create, Plan & run, Defects, Reports, Integrate"', text:'"<b>C</b>ats <b>P</b>lay <b>D</b>aily, <b>R</b>arely <b>I</b>dle".'}],
- dg:D.flow(['Create & organise test cases (link to stories)','Plan test run / cycle & assign','Execute: pass / fail / blocked','Raise defect in Jira (linked)','Dashboards & reports'],{cols:5,bw:130,bh:84,size:12}),
+{id:'adoption', title:'Cloud Challenges and Cloud Adoption Considerations',
+ sum:'Challenges from the consumer\'s and provider\'s side, then the adoption checklist: deployment-model fit (risk vs convenience), choosing applications, financial analysis (TCO, ROI, CAPEX/OPEX), choosing a provider and the SLA; plus future trends.',
+ syl:'Cloud Adoption Considerations',
+ imp:'H', why:'Nov 2025 MCQs Q19 (SMBs → hybrid) and Q20 (vendor lock-in); Nov 2025 Q25a scenario is an adoption decision; 18-reg Nov 2022 (challenges + adoption), Nov 2024 Q32a and Jul 2024 Q32a (adoption considerations); Nov 2024 Q27 (future of cloud adoption).',
+ L:{
+  simple:'Moving to the cloud is not free of problems. <b>Consumers</b> worry about security and regulation, network latency, support for their systems and <b>vendor lock-in</b>. <b>Providers</b> struggle with service warranties and cost, licensing vendor software and the lack of a standard interface. So before adopting, an organisation checks: which <b>deployment model</b> fits its risk, which <b>applications</b> can move, whether it <b>saves money</b> (TCO/ROI), which <b>provider</b> to trust and what the <b>SLA</b> promises.',
+  terms:[['Vendor lock-in','Being unable to switch providers easily because of proprietary formats/APIs.'],['SLA','Service Level Agreement — contract stating the QoS (uptime, throughput, support) the provider promises.'],['QoS','Quality of Service attributes like throughput and uptime.'],['TCO','Total Cost of Ownership — all costs of owning and running a system over its life.'],['ROI','Return on Investment — gain relative to the money spent.'],['Network latency','Delay for data to travel across the network.']],
+  analogy:'Choosing a backend for your Android app is the same decision: <b>Firebase</b> is fast to start (convenience), but Firestore\'s data model and APIs make it hard to move later (<b>vendor lock-in</b>); a real-time game suffers if the region is far away (<b>latency</b>); a health app must keep data in India for regulation (<b>security & regulation</b>); and you compare the monthly bill against running your own VPS (<b>TCO/ROI</b>) and read the uptime promise (<b>SLA</b>).',
+  keys:[
+   '<b>Consumer challenges:</b> <b>security and regulation</b> — hesitant to hand over sensitive data; regulation may forbid some cloud use; <b>network latency</b> — real-time apps suffer from latency and limited bandwidth; <b>supportability</b> — provider may not support proprietary environments; incompatible hypervisors hinder VM migration; <b>vendor lock-in</b> — lack of standardisation restricts consumers from changing providers (Nov 2025 Q20).',
+   '<b>Provider challenges:</b> <b>service warranty and service cost</b> — keep resources ready for unpredictable demand; heavy penalties if SLAs are missed; <b>complexity of deploying vendor software</b> — many vendors lack cloud-ready licences, which cost more; <b>no standard cloud access interface</b> — consumers want open APIs; providers must agree on standards.',
+   '<b>Selecting a deployment model — risk vs convenience:</b> individuals and start-ups → public (cost reduction outweighs risk); <b>SMBs → hybrid</b> (won\'t put tier-1 OLTP in public; tier-1 on private, backup/archive/testing on public); enterprises with global customers and strict policies → private (financially able to build it).',
+   '<b>Choosing applications for public cloud — ask:</b> is it compatible with the cloud platform or a legacy app? is it proprietary and mission-critical / a competitive advantage? is the workload network-intensive and latency-sensitive? does it talk to other data-centre resources?',
+   '<b>Financial advantage:</b> compare <b>TCO</b> and <b>ROI</b>; weigh CAPEX + OPEX of own infrastructure against cloud adoption cost (subscription, migration, egress, training).',
+   '<b>Selecting a provider — ask:</b> track record; meets current and future requirements; ease of adding/removing services; ease of moving to another provider (exit plan); forced upgrades or own schedule; required security services; legal and privacy compliance; customer support quality.',
+   '<b>SLA:</b> providers state QoS attributes (throughput, uptime) in the SLA, the service contract that forms the foundation of expected service; consumers must check that QoS meets their needs before adopting.'
+  ],
+  more:'<p><b>Future of cloud adoption (Nov 2024 Q27):</b> AI/ML services and GPU clouds push adoption (no one buys GPUs for a short training job); <b>edge computing</b> moves processing next to users/IoT for low latency, solving the latency challenge; <b>serverless</b> removes server management and bills per invocation, lowering entry cost; <b>multi-cloud + open standards</b> (Kubernetes, Terraform, S3-compatible APIs) reduce lock-in; sovereign clouds and data-residency rules address regulation; FinOps practices control spend.</p>',
+  formula:[],
+  mn:'Consumer challenges <b>"S-L-S-V" = "Some Lazy Students Vanish"</b>: Security & regulation, Latency, Supportability, Vendor lock-in. Provider challenges <b>"W-C-S" = "Warranty, Complex licensing, Standards"</b>. Adoption checklist <b>"D-A-F-P-S" = "Do All Final Papers Smartly"</b>: Deployment model, Applications, Financials, Provider, SLA.',
+  two:'Cloud adoption faces consumer-side challenges (security and regulation, network latency, supportability, vendor lock-in) and provider-side challenges (service warranty and cost, complex licensing of vendor software, lack of standard interfaces). Before adopting, an organisation should select a suitable deployment model based on risk versus convenience, choose which applications to move, analyse TCO/ROI, select a reliable provider and check that the SLA meets its QoS needs.',
+  long:[['Intro','why adoption needs planning'],['Consumer challenges','4 points'],['Provider challenges','3 points'],['Deployment model selection','start-up / SMB / enterprise (diagram)'],['Application selection','4 questions'],['Financial analysis','TCO, ROI, CAPEX vs OPEX'],['Provider + SLA','checklist'],['Conclusion','balanced decision / future trends']],
+  mistakes:[['Saying SMBs prefer public cloud','The textbook says SMBs fit hybrid (tier-1 private, rest public); start-ups/individuals prefer public.'],['Listing challenges only from the consumer side','Write both consumer and provider perspectives.'],['Forgetting SLA in adoption answers','SLA/QoS check is always the last consideration.']],
+  check:[['"Consumers are restricted from changing their cloud service providers" is called?','Vendor lock-in (Nov 2025 Q20).'],['Key consideration that forms the basis for choosing a deployment model?','Risk versus convenience.'],['Two financial measures to compare?','TCO and ROI (with CAPEX/OPEX).']]
+ },
+ dg:[{svg:D.compare({title:'Consumer challenges',f:1,items:['Security & regulation','Network latency (real-time apps)','Supportability (proprietary env, hypervisor mismatch)','Vendor lock-in (no standards)']},{title:'Provider challenges',f:4,items:['Service warranty & cost (SLA penalties)','Licensing vendor software for cloud','No standard cloud access interface (open APIs)']}),cap:'Cloud challenges from both sides'},
+     {svg:D.flow(['Deployment model (risk vs convenience)','Which applications?','Financials: TCO, ROI, CAPEX/OPEX','Choose provider','Check SLA / QoS'],{cols:5,bw:140,bh:72}),cap:'Cloud adoption considerations in order'}],
  qs:[
-  {q:'Explain the features of a test management tool with a demonstration flow.', m:'Long', a:`<p>Features: (1) test case creation from templates with steps, expected results, data, linked to requirements; (2) test planning and execution — runs/cycles, assignment, statuses (passed/failed/blocked/retest), manual or automated results; (3) defect management — raise from failed case, linked and tracked; (4) reporting — real-time dashboards, coverage, execution, defect trends; (5) integration — Jira, CI, automation. Flow: project → cases → run → assign → execute → log bug in Jira → dashboard → summary report. Tools: TestRail, Zephyr, Xray, qTest.</p>`}
+  {q:'Discuss in detail the cloud challenges and cloud adoption considerations.', m:'8–12 marks (18-reg Nov 2022, Nov 2024, Jul 2024)', a:'<p>Consumer challenges (security/regulation, latency, supportability, vendor lock-in); provider challenges (warranty/cost, licensing, no standard interface). Adoption: deployment model by risk vs convenience (start-ups public, SMBs hybrid, enterprises private), application selection questions, financial analysis (TCO/ROI, CAPEX/OPEX), provider selection questions, SLA/QoS. Add the two diagrams.</p>'}
  ]},
+
 /* ------------------------------------------------------------------ */
-{id:'challenges-future', title:'Challenges in Automation & The Future of Software Quality Assurance',
- sum:'Ten challenges to plan for, and where QA is heading (AI, DevOps, shift-left).',
- body:`
-<h3>Challenges in automation</h3>
-<ol><li><b>High initial investment</b> — tools, infrastructure (hardware/cloud), training.</li>
-<li><b>Selecting the right tools/frameworks</b> — huge choice; must fit needs, skills and long-term maintainability.</li>
-<li><b>Lack of skilled resources</b> — demand for automation engineers exceeds supply.</li>
-<li><b>Maintaining test scripts</b> — UI and feature changes break scripts; continuous upkeep.</li>
-<li><b>Managing test data</b> — realistic, diverse data with complex dependencies.</li>
-<li><b>Integration with CI/CD pipelines</b> — needs careful planning for fast feedback.</li>
-<li><b>Dynamic content and complex scenarios</b> — dynamic UIs and workflows need advanced scripting.</li>
-<li><b>Measuring success and ROI</b> — hard to quantify benefits; need clear metrics.</li>
-<li><b>Flaky tests and false positives/negatives</b> — inconsistent results erode trust.</li>
-<li><b>Scope limitations</b> — not everything can be automated; human judgment and exploratory testing remain vital.</li></ol>
-<p class="formula">Automation ROI ≈ (manual cost saved over N runs − automation build &amp; maintenance cost) ÷ automation cost</p>
-<h3>The future: software quality assurance</h3>
-<p>QA is becoming <b>automated, intelligent and integrated</b> across the lifecycle — shifting from <b>reactive</b> (finding bugs) to <b>proactive and preventive</b>.</p>
-<ul><li><b>AI and machine learning</b> — automatic test generation, defect prediction, <b>self-healing</b> scripts.</li>
-<li><b>DevOps and continuous testing</b> — every change validated in the pipeline.</li>
-<li><b>Test automation at scale</b> — complex workflows, API and mobile.</li>
-<li><b>Security testing</b> integral to QA (DevSecOps).</li>
-<li><b>Performance testing</b> in real-world conditions (IoT, mobile).</li>
-<li><b>Shift in focus</b> — strategic, data-driven prevention (shift-left and shift-right).</li></ul>
-<p><b>What this means:</b> increased efficiency (AI handles repetitive tasks), faster delivery, stronger security and performance (quality built in from the start), and <b>new skills</b> for testers — data analysis, AI/ML understanding, strategic thinking.</p>`,
- mn:[{hook:'Challenges: "I Shall Learn More Data In Dynamic Markets For Success"', letters:[['I','Investment (initial cost)'],['S','Selecting tools'],['L','Lack of skills'],['M','Maintaining scripts'],['D','Data management'],['I','Integration with CI/CD'],['D','Dynamic content'],['M','Measuring ROI'],['F','Flaky tests'],['S','Scope limits']], text:''},
-     {hook:'Future: "AI-DASPS" — AI/ML, DevOps continuous testing, Automation at scale, Security, Performance, Shift to prevention', text:'"<b>AI</b> <b>D</b>oes <b>A</b>ll <b>S</b>oftware <b>P</b>roblem-<b>S</b>olving".'}],
- dg:[{svg:D.hub('Automation challenges',['Initial investment','Tool selection','Skill shortage','Script maintenance','Test data','CI/CD integration','Dynamic content','Measuring ROI','Flaky tests','Scope limits'],{bw:120}),cap:''},
-     {svg:D.flow(['Reactive QA (find bugs at the end)','Continuous testing in DevOps','AI: generate tests, predict defects, self-heal','Proactive, preventive QA'],{cols:4,bw:160,bh:72}),cap:'Where QA is heading'}],
+{id:'gateways', title:'Cloud Storage Gateways',
+ sum:'What a cloud storage gateway is, how it bridges on-premises protocols to cloud object storage, its types (file, volume, tape), functions (cache, protocol translation, dedup, compression, encryption), advantages, challenges and examples.',
+ syl:'Cloud Storage Gateways',
+ imp:'M', why:'Nov 2024 Q25a (role of gateways, advantages and challenges); Nov 2024 Q19 MCQ (service emphasising data storage and retrieval). Not in your slides.',
+ L:{
+  simple:'Most office applications and servers speak <b>file</b> (NFS/SMB), <b>block</b> (iSCSI) or <b>tape</b> protocols, but cloud storage speaks <b>object/REST</b> (HTTP PUT/GET). A <b>cloud storage gateway</b> is an appliance or VM placed on-premises that <b>translates</b> between the two: local apps see a normal file share, disk or tape library, while the gateway stores the data in the cloud — keeping a <b>local cache</b> of hot data so access stays fast.',
+  terms:[['Protocol translation','Converting NFS/SMB/iSCSI operations into cloud object API calls (S3/Azure Blob/GCS).'],['Local cache','Fast on-site storage holding recently used data to hide WAN latency.'],['Cached volume','Primary data in the cloud, frequently used data cached locally.'],['Stored volume','Primary data kept locally, asynchronously backed up to the cloud as snapshots.'],['VTL','Virtual Tape Library — disk/cloud storage that pretends to be a tape library for backup software.'],['Egress fee','Charge for reading data out of a public cloud.']],
+  analogy:'It\'s like <b>Google Photos backup on an Android phone</b>: the Gallery still shows your photos as normal local files (the old interface), recent ones stay on the phone (cache), older ones move to the cloud to free space, uploads are compressed and encrypted, and opening an old photo downloads it on demand.',
+  keys:[
+   '<b>Role — bridging on-premises and cloud:</b> sits between local servers/apps and cloud object storage; presents standard interfaces (NFS, SMB/CIFS, iSCSI, VTL) on the LAN and uses REST/HTTPS APIs to the cloud; lets existing apps use cloud capacity <b>without rewriting them</b>. Fits the <b>hybrid</b> deployment model.',
+   '<b>Types:</b> <b>File gateway</b> (NFS/SMB share; files stored as objects); <b>Volume gateway</b> (iSCSI block volumes — <b>cached</b> or <b>stored</b> mode, with cloud snapshots); <b>Tape gateway</b> (VTL for existing backup software; virtual tapes archived to cold storage). Delivered as a hardware appliance or a VM on VMware/Hyper-V/KVM.',
+   '<b>Functions:</b> local caching of hot data; protocol translation; <b>deduplication and compression</b> to cut WAN traffic and cost; <b>encryption</b> in transit (TLS) and at rest; WAN optimisation and bandwidth throttling; snapshots, tiering and lifecycle to archive classes; integration with backup/DR.',
+   '<b>Advantages:</b> near-unlimited, pay-as-you-go capacity; low CAPEX; no app changes; fast local access for hot data; easy offsite backup/DR and tape replacement; central management; elastic growth.',
+   '<b>Challenges:</b> WAN <b>latency and bandwidth</b> (cache misses are slow; first upload takes long); data security, privacy and compliance; <b>vendor lock-in</b> to the gateway/cloud format; egress costs on restore; the gateway can be a single point of failure (needs HA); cache sizing; consistency for multi-site access.',
+   '<b>Use cases:</b> file shares tiering to cloud, backup to cloud / tape replacement, DR, archive, branch-office file sharing. <b>Examples:</b> AWS Storage Gateway (file, volume, tape), Azure File Sync / StorSimple, NetApp Cloud Volumes / StorageGRID, Nasuni, CTERA, Panzura.'
+  ],
+  formula:[],
+  mn:'Gateway jobs <b>"T-C-C-E" = "Translate, Cache, Compress (dedup), Encrypt"</b> → "<b>The Cloud Can Expand</b>". Types <b>"F-V-T" = File, Volume, Tape</b> ("<b>F</b>ast <b>V</b>ery <b>T</b>iny").',
+  two:'A cloud storage gateway is an on-premises appliance or VM that connects local applications to cloud storage by presenting standard file (NFS/SMB), block (iSCSI) or tape (VTL) interfaces locally and translating them into cloud object-storage API calls. It caches frequently used data locally and adds deduplication, compression and encryption, giving scalable pay-per-use capacity without changing applications, but it is limited by WAN latency/bandwidth and raises security and lock-in concerns.',
+  long:[['Intro','problem: protocol mismatch'],['Diagram','apps → gateway (cache) → internet → cloud object storage'],['Role / how it works','translation, cache, async upload'],['Types','file, volume (cached/stored), tape'],['Functions','dedup, compression, encryption, WAN opt.'],['Advantages','list'],['Challenges','list'],['Examples / use cases','AWS Storage Gateway etc.']],
+  mistakes:[['Saying the gateway stores all data locally','Primary data usually lives in the cloud; only hot data is cached (except stored-volume mode).'],['Confusing a cloud storage gateway with an internet gateway/router','It is a storage protocol bridge, not a network router.']],
+  check:[['Which cloud service/mechanism emphasises data storage and retrieval (Nov 2024 Q19)?','Cloud storage gateway.'],['Which gateway type lets old backup software keep writing to "tapes"?','Tape gateway (VTL).'],['Name two challenges of gateways.','WAN latency/bandwidth; security & compliance; vendor lock-in; egress cost.']]
+ },
+ dg:[{svg:D.graph({w:800,h:240,label:'cloud storage gateway',nodes:[
+   {id:'a1',x:90,y:55,shape:'rect',w:140,h:40,label:'File servers / users',f:1},
+   {id:'a2',x:90,y:120,shape:'rect',w:140,h:40,label:'App servers (iSCSI)',f:1},
+   {id:'a3',x:90,y:185,shape:'rect',w:140,h:40,label:'Backup software',f:1},
+   {id:'g',x:340,y:120,shape:'rect',w:170,h:120,label:'Cloud storage gateway: translate · cache · dedup/compress · encrypt',f:4,bold:true},
+   {id:'w',x:540,y:120,shape:'diamond',w:110,h:66,label:'WAN / Internet',f:0},
+   {id:'c',x:710,y:120,shape:'rect',w:150,h:80,label:'Cloud object storage (REST/HTTPS)',f:3}],
+  edges:[['a1','g','NFS/SMB',{ly:-6}],['a2','g','iSCSI'],['a3','g','VTL',{ly:12}],['g','w'],['w','c','S3/Blob API']],
+  notes:[{x:200,y:12,t:'On-premises',bold:true,color:'var(--u1)'},{x:710,y:30,t:'Cloud',bold:true,color:'var(--u3)'}]}),cap:'A cloud storage gateway bridges on-premises protocols to cloud object storage'}],
  qs:[
-  {q:'Discuss the challenges in test automation.', m:'Long', a:`<p>High initial investment; choosing the right tools/frameworks; shortage of skilled engineers; script maintenance as the app evolves; test data management; CI/CD integration; dynamic content and complex scenarios; measuring ROI; flaky tests and false positives/negatives; scope limitations — exploratory and usability testing still need humans. Mitigate with careful scope, robust frameworks (page objects, explicit waits), data strategies, metrics and training.</p>`},
-  {q:'What is the future of software quality assurance?', m:'Long', a:`<p>QA becomes automated, intelligent and integrated, moving from reactive bug-finding to proactive prevention: AI/ML for test generation, defect prediction and self-healing scripts; continuous testing in DevOps pipelines; automation at scale incl. API and mobile; security (DevSecOps) and real-world performance testing built in. Impact: efficiency, faster delivery, stronger security/performance, and testers needing data analysis, AI/ML and strategic skills.</p>`},
-  {q:'What are flaky tests and why are they a problem?', m:'Short', a:`<p>Tests that pass and fail intermittently without code changes (timing, environment, test data, order dependence). They produce false positives/negatives, waste investigation time and erode confidence in the automation suite.</p>`}
+  {q:'Analyze the role of cloud storage gateways in bridging on-premises and cloud data storage. Highlight the advantages and challenges.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (Nov 2024 Q25a).</p>'}
+ ]},
+
+/* ------------------------------------------------------------------ */
+{id:'deploy-apps', title:'Building Programs to Deploy Cloud Applications',
+ sum:'The practical (T11) topic: steps to build and deploy an application on IaaS, PaaS or containers, with a Kotlin/Ktor example, configuration, CI/CD, scaling, monitoring and placing it inside a logical network perimeter.',
+ syl:'T11: Building programs to deploy cloud applications',
+ imp:'M', why:'May 2026 Q25a (build a program to deploy a home-automation app in an LNP); lab item that pairs with LNP and service models.',
+ L:{
+  simple:'Deploying a cloud application means taking your code, packaging it, and running it on cloud resources that are reachable, secure and able to scale. You pick a <b>service model</b> (a VM on IaaS, a managed runtime on PaaS, or a container service), write the app, describe its configuration, push it with a deploy command or a CI/CD pipeline, and then connect storage, networking (the LNP), and monitoring.',
+  terms:[['Container image','A packaged app with its runtime and dependencies (built from a Dockerfile).'],['CI/CD','Continuous Integration / Continuous Deployment — automatic build, test and deploy on every commit.'],['Infrastructure as Code (IaC)','Describing cloud resources in files (Terraform, CloudFormation) so they are created repeatably.'],['Auto-scaling','Adding/removing instances automatically based on load.'],['MQTT','Lightweight publish/subscribe protocol used by IoT devices.'],['Secret manager','Service that stores passwords/keys securely for apps.']],
+  analogy:'It mirrors releasing an Android app: you write code, Gradle builds an <b>AAB</b> (≈ container image), a GitHub Actions workflow tests and signs it (≈ CI/CD), you upload to the Play Console\'s internal track (≈ deploy to staging), watch Crashlytics and vitals (≈ cloud monitoring), then roll out to production in stages (≈ rolling deployment).',
+  keys:[
+   '<b>Steps:</b> (1) choose provider, region and service model; (2) write the app (e.g. a Kotlin <b>Ktor</b> REST API); (3) externalise config (env variables, secret manager); (4) package — JAR or <b>Dockerfile</b> → container image in a registry; (5) create infrastructure — VPC/subnets/firewall (LNP), database, object storage — ideally with IaC; (6) deploy (<code>gcloud run deploy</code>, <code>gcloud app deploy</code>, <code>kubectl apply</code>, or a VM with systemd); (7) add load balancer, HTTPS certificate and auto-scaling; (8) monitoring, logs and alerts (cloud usage monitor); (9) automate with CI/CD.',
+   '<b>By service model:</b> IaaS — create a VM (e.g. Linux instance, SSH key pair from Unit 4 lab), install JDK, copy JAR, run as a service; PaaS — App Engine/Elastic Beanstalk/Heroku: push code, platform handles OS/runtime/scaling; containers — Cloud Run/ECS/Kubernetes; serverless functions — Cloud Functions/Lambda for event handlers.',
+   '<b>Home-automation safety example (May 2026):</b> devices (smoke/gas/door sensors, cameras) publish over <b>MQTT/TLS</b> to an IoT hub; a rules service (container) raises alarms; data stored in a time-series DB and videos in object storage; an Android app calls the REST API with authentication; everything inside a <b>VPC (LNP)</b>: public subnet only for the API gateway/load balancer, private subnets for services and DB, firewall rules, VPN for the home hub, usage monitoring and alerts.',
+   '<b>Good practices:</b> stateless services (scale out), managed DBs, least-privilege service accounts, secrets in a secret manager, health checks, blue-green or rolling deployments, backups and multi-zone for availability.'
+  ],
+  more:'<p><b>Sample code to quote (Kotlin, Ktor):</b></p><pre>fun main() {\n  embeddedServer(Netty, port = System.getenv("PORT")?.toInt() ?: 8080) {\n    install(ContentNegotiation) { json() }\n    routing {\n      get("/health") { call.respondText("OK") }\n      post("/alert") {\n        val a = call.receive&lt;Alert&gt;()   // from a sensor\n        alertRepo.save(a); notifier.push(a) // FCM to the Android app\n        call.respond(HttpStatusCode.Created)\n      }\n    }\n  }.start(wait = true)\n}</pre><pre># Dockerfile\nFROM eclipse-temurin:17-jre\nCOPY build/libs/app-all.jar /app.jar\nCMD ["java","-jar","/app.jar"]\n\n# deploy (Google Cloud Run, inside a VPC connector)\ngcloud run deploy home-safety --source . --region asia-south1 \\\n  --vpc-connector home-vpc --ingress internal-and-cloud-load-balancing</pre>',
+  formula:[],
+  mn:'Deployment steps <b>"C-W-C-P-I-D-S-M" → "Cool Workers Can Push In Deploy, Scale, Monitor"</b>: Choose, Write, Configure, Package, Infrastructure, Deploy, Scale, Monitor.',
+  two:'To deploy a cloud application you choose the provider and service model, write and configure the app, package it (JAR or container image), create the infrastructure (network perimeter, database, storage), deploy it using the provider\'s tools or a CI/CD pipeline, and add load balancing, auto-scaling and monitoring.',
+  long:[['Requirement / architecture','components and data flow (diagram)'],['Choice of service model','IaaS/PaaS/containers with reason'],['Program','short Kotlin/Ktor or Python API + Dockerfile'],['Deployment steps','numbered commands'],['Security (LNP)','VPC, subnets, firewall rules, VPN, IAM'],['Scaling and monitoring','auto-scale, usage monitor, alerts'],['Conclusion','benefits']],
+  mistakes:[['Writing only theory for a "build a program" question','Give a small code snippet plus deploy commands and an architecture diagram.'],['Putting the database in a public subnet','Keep DB in a private subnet reachable only from the app tier.']],
+  check:[['Which file describes how to build a container image?','Dockerfile.'],['Which protocol is typical for home IoT sensors to send data?','MQTT (over TLS).'],['Why keep services stateless?','So instances can be added/removed freely by auto-scaling.']]
+ },
+ dg:[{svg:D.flow(['Write app (Kotlin/Ktor)','Config + secrets','Package: JAR / Docker image','Infra: VPC, DB, storage (IaC)','Deploy (CLI or CI/CD)','LB + HTTPS + auto-scale','Monitor + alerts'],{cols:4,bw:160,bh:62}),cap:'Pipeline for deploying a cloud application'},
+     {svg:D.graph({w:800,h:270,label:'home automation',nodes:[
+   {id:'s',x:80,y:70,shape:'rect',w:130,h:50,label:'Home sensors + camera',f:1},
+   {id:'ph',x:80,y:200,shape:'rect',w:130,h:50,label:'Android app',f:1},
+   {id:'lb',x:270,y:135,shape:'rect',w:120,h:56,label:'API gateway / LB (public subnet)',f:6},
+   {id:'svc',x:470,y:90,shape:'rect',w:150,h:50,label:'Alert & rules service (container)',f:2,bold:true},
+   {id:'db',x:470,y:200,shape:'rect',w:150,h:50,label:'DB + object storage (private subnet)',f:3},
+   {id:'mon',x:690,y:90,shape:'rect',w:150,h:50,label:'Usage monitor / logs',f:4},
+   {id:'fcm',x:690,y:200,shape:'rect',w:150,h:50,label:'Push notification (FCM)',f:5}],
+  edges:[['s','lb','MQTT/TLS'],['ph','lb','HTTPS'],['lb','svc'],['svc','db'],['svc','mon'],['svc','fcm'],['fcm','ph','',{bend:70,dash:true}]],
+  notes:[{x:560,y:20,t:'Logical network perimeter (VPC + firewall rules)',bold:true,color:'var(--u5)',max:60}]}),cap:'Home-automation safety app deployed inside a logical network perimeter (May 2026 Q25a)'}],
+ qs:[
+  {q:'Build a program to deploy suitable cloud applications for a safety home-automation mechanism in a logical network perimeter.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (May 2026 Q25a).</p>'}
+ ]},
+
+/* ------------------------------------------------------------------ */
+{id:'open-source', title:'Open-Source Cloud Tools: OpenStack, Eucalyptus, OpenNebula and Others',
+ sum:'Why open-source cloud platforms are used, the architecture and components of OpenStack, Eucalyptus, OpenNebula (and CloudStack, Nextcloud/ownCloud), a comparison, strengths and limitations, and how each provides the cloud characteristics.',
+ syl:'T12: Usage of cloud services with open-source cloud tools (Eucalyptus, OpenStack, OpenNebula and others)',
+ imp:'H', why:'Nov 2024 Q25b (compare OpenStack, Eucalyptus, OpenNebula), Jul 2025 Q25b (characteristics of cloud computing in open-source tools); Nov 2024 Q20 MCQ (why preferred: cost and community); 18-reg Jul 2024 Q32b (open-source cloud management platforms).',
+ L:{
+  simple:'Open-source cloud tools let an organisation <b>build its own private (or hybrid) IaaS cloud</b> on its own servers, with free software whose code anyone can inspect and improve. They pool servers, storage and networks, offer a self-service portal and APIs, and meter usage — just like AWS, but you run it. The three in your syllabus are <b>OpenStack</b> (biggest, modular), <b>Eucalyptus</b> (AWS-compatible) and <b>OpenNebula</b> (simple, lightweight).',
+  terms:[['Open source','Software whose source code is freely available to use, modify and share (e.g. Apache 2.0 licence).'],['Cloud management platform','Software that turns a pool of servers into a self-service cloud (scheduling VMs, storage, networks, users).'],['API compatibility','Accepting the same API calls as another cloud (Eucalyptus ↔ AWS EC2/S3) so tools work on both.'],['Hypervisor-agnostic','Works with several hypervisors (KVM, Xen, VMware, Hyper-V).']],
+  analogy:'Like <b>AOSP vs Google\'s Pixel software</b>: AOSP (open source) gives you the whole Android platform free, you can customise it and many companies contribute, but you must integrate and support it yourself; Pixel\'s build (≈ AWS) is polished and managed but you can\'t change it. OpenStack is the AOSP of clouds.',
+  keys:[
+   '<b>Why open-source tools (Nov 2024 MCQ):</b> <b>cost-effectiveness and community support</b>; no licence fees; avoid vendor lock-in; customisable; open standards/APIs; transparency for security audit; good for private/hybrid clouds, research and education.',
+   '<b>OpenStack</b> (2010, NASA + Rackspace; OpenInfra Foundation): modular IaaS. Components: <b>Nova</b> (compute/VMs = virtual server), <b>Swift</b> (object storage), <b>Cinder</b> (block storage) (= cloud storage device), <b>Neutron</b> (networking = logical network perimeter: virtual networks, security groups, routers), <b>Keystone</b> (identity/authentication), <b>Glance</b> (VM images → resource replication), <b>Horizon</b> (web dashboard = self-service), <b>Heat</b> (orchestration), <b>Ceilometer/Gnocchi</b> (metering = cloud usage monitor). <b>+</b> huge community, very scalable, hypervisor-agnostic, rich features. <b>−</b> complex to install and operate, steep learning curve, needs skilled staff.',
+   '<b>Eucalyptus</b> (Elastic Utility Computing Architecture for Linking Your Programs To Useful Systems; UC Santa Barbara, later HPE): private/hybrid IaaS that is <b>API-compatible with AWS</b> (EC2, S3, EBS, IAM). Components: <b>Cloud Controller (CLC)</b> entry point & management, <b>Walrus</b> (S3-like object storage), <b>Cluster Controller (CC)</b> manages a cluster and its network, <b>Storage Controller (SC)</b> EBS-like block volumes, <b>Node Controller (NC)</b> runs VMs on each host. <b>+</b> easy hybrid with AWS, familiar tools. <b>−</b> tied to AWS API, smaller community, development largely stopped (HPE retired it) — limited future.',
+   '<b>OpenNebula</b> (2008, Spain): simple, lightweight platform for private/hybrid clouds and data-centre virtualization. Architecture: <b>front-end</b> (oned daemon, scheduler, Sunstone web UI), <b>hosts</b> running KVM/VMware/LXC, <b>datastores</b> (image, system, file), virtual networks; supports cloud bursting to public clouds, AWS/OCCI-style APIs. <b>+</b> easy to install and manage, low resource needs, good for small/medium deployments, edge. <b>−</b> fewer services and smaller ecosystem than OpenStack.',
+   '<b>Others:</b> <b>Apache CloudStack</b> (IaaS, simple turnkey, used by ISPs), <b>Nextcloud/ownCloud</b> (open-source SaaS file sync and share — your own Google Drive), <b>Ceph</b> (open-source object/block/file storage often under OpenStack), <b>Kubernetes</b> (containers), <b>Proxmox</b>.',
+   '<b>Cloud characteristics in these tools (Jul 2025 Q25b):</b> on-demand self-service — Horizon/Sunstone/CLC portals and APIs; broad network access — REST APIs, web UI, CLI; resource pooling — Nova/NC/hosts over hypervisors, multi-tenant projects; rapid elasticity — launch from images, Heat/OneFlow auto-scaling; measured service — Ceilometer/Gnocchi, OpenNebula accounting, Eucalyptus usage reports.'
+  ],
+  formula:[],
+  mn:'OpenStack core <b>"N-S-C-N-K-G-H" = "Nine Students Code New Kotlin Games Here"</b>: Nova, Swift, Cinder, Neutron, Keystone, Glance, Horizon. Eucalyptus parts <b>"C-W-C-S-N" = "Cloud Walrus Can Swim Nicely"</b>: CLC, Walrus, CC, SC, NC. One-word tags: OpenStack = <b>Scale</b>, Eucalyptus = <b>AWS-compatible</b>, OpenNebula = <b>Simple</b>.',
+  two:'Open-source cloud tools are free platforms for building private or hybrid IaaS clouds. OpenStack is a large modular platform (Nova compute, Swift/Cinder storage, Neutron networking, Keystone identity, Horizon dashboard) that is highly scalable but complex; Eucalyptus provides AWS-compatible APIs (CLC, Walrus, CC, SC, NC) for easy hybrid use with AWS; OpenNebula is a simple, lightweight platform (front-end, hosts, datastores) suited to small and medium deployments. They are preferred for cost-effectiveness, community support and avoiding vendor lock-in.',
+  long:[['Intro','what and why open-source cloud tools'],['OpenStack','architecture diagram + components + pros/cons'],['Eucalyptus','components + AWS compatibility + pros/cons'],['OpenNebula','architecture + pros/cons'],['Comparison table','origin, API, complexity, scalability, community, best for'],['Characteristics mapping','5 NIST characteristics → features'],['Conclusion','which to choose when']],
+  mistakes:[['Calling OpenStack a SaaS/PaaS product','OpenStack, Eucalyptus and OpenNebula are IaaS cloud platforms (Nextcloud is SaaS-style).'],['Listing component names without saying what they do','Always pair the name with its role (Nova = compute, Swift = object storage…).'],['Saying Eucalyptus is the most active project today','It is AWS-compatible but its development has largely stopped; OpenStack has the largest community.']],
+  check:[['Why are open-source cloud tools preferred?','Cost-effectiveness and community support (Nov 2024 Q20).'],['Which OpenStack component provides networking?','Neutron.'],['Which tool is API-compatible with AWS?','Eucalyptus.'],['Name OpenNebula\'s web UI.','Sunstone.']]
+ },
+ dg:[{svg:D.graph({w:800,h:300,label:'openstack',nodes:[
+   {id:'h',x:400,y:35,shape:'rect',w:300,h:40,label:'Horizon (dashboard) · CLI · REST APIs',f:6,bold:true},
+   {id:'k',x:110,y:130,shape:'rect',w:150,h:50,label:'Keystone (identity)',f:4},
+   {id:'n',x:300,y:130,shape:'rect',w:140,h:50,label:'Nova (compute VMs)',f:1},
+   {id:'g',x:300,y:230,shape:'rect',w:140,h:46,label:'Glance (images)',f:5},
+   {id:'ne',x:480,y:130,shape:'rect',w:150,h:50,label:'Neutron (networks, LNP)',f:2},
+   {id:'c',x:680,y:110,shape:'rect',w:170,h:46,label:'Cinder (block) / Swift (object)',f:3},
+   {id:'m',x:680,y:220,shape:'rect',w:170,h:46,label:'Ceilometer (metering)',f:4}],
+  edges:[['h','n'],['h','ne'],['h','c'],['k','n','auth'],['g','n','boot'],['n','ne',''],['n','c','volumes'],['n','m','usage',{dash:true}]]}),cap:'OpenStack components mapped to cloud mechanisms'},
+     {svg:D.tree('Open-source IaaS platforms',[{t:'OpenStack',leaves:['Modular, huge community','Nova, Swift, Cinder, Neutron','Scalable but complex']},{t:'Eucalyptus',leaves:['AWS-compatible APIs','CLC, Walrus, CC, SC, NC','Easy AWS hybrid; dormant']},{t:'OpenNebula',leaves:['Simple, lightweight','Front-end, hosts, datastores','Best for small/medium']}]),cap:'Comparison of the three syllabus tools'}],
+ qs:[
+  {q:'Compare and contrast OpenStack, Eucalyptus and OpenNebula for deploying cloud services, with strengths and limitations.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (Nov 2024 Q25b).</p>'},
+  {q:'Compare the characteristics of cloud computing in different open-source cloud tools.', m:'8 marks', a:'<p>See the <a href="solved.html?u=5">Unit 5 solved page</a> (Jul 2025 Q25b).</p>'}
  ]}
 ],
 flashcards:[
- ['Automation candidates','Repetitive, Stable, Critical, Data-driven (RSCD).'],
- ['Keep manual','Exploratory, usability, one-off, frequently changing UI, judgment-based tests.'],
- ['Generations of automation','1st record & playback, 2nd data-driven, 3rd action/keyword-driven.'],
- ['Test automation framework','Guidelines, standards, structure, reusable components and reporting for automated tests.'],
- ['6 framework types','Linear, BDD, Data-driven, Keyword-driven, Library architecture, Hybrid.'],
- ['Linear framework con','Scripts not reusable; hard to maintain.'],
- ['Data-driven framework','Test data stored externally, separate from scripts.'],
- ['Keyword-driven framework','Actions encoded as reusable keywords in tables; grows complex.'],
- ['Hybrid framework','Combination (usually data + keyword); flexible; needs expertise.'],
- ['BDD format','Given / When / Then — readable by non-programmers.'],
- ['Automation architecture modules','External (TCDB, defect DB) → Scenario & config → Test cases & framework → Tools & results → Report generator & metrics.'],
- ['6 tool requirement groups','Functionality, Ease of use, Integration, Scalability, Support, Cost.'],
- ['Object recognition','Reliable identification of UI elements for stable scripts.'],
- ['Automation process model','Requirement analysis → Planning → Design & development → Execution → Result analysis → Maintenance.'],
- ['Tool selection steps','Understand requirements, benchmark existing tool, key criteria, Pugh matrix.'],
- ['Pugh matrix scoring','Baseline = 0; others +1 better, 0 same, −1 worse; × weights; sum.'],
- ['Selenium locators','ID, name, class, tag, link text, CSS selector, XPath.'],
- ['Why WebDriverWait?','Waits for a condition; stable vs fixed sleep; avoids flaky tests.'],
- ['driver.quit() in finally','Ensures the browser always closes.'],
- ['AAA pattern','Arrange, Act, Assert.'],
- ['PyTest discovery','Files test_*.py, functions test_*; run with `pytest`.'],
- ['Kotlin unit test','JUnit @Test with assertEquals; run ./gradlew test.'],
- ['Test management tools','TestRail, Zephyr, Xray, qTest, TestLink.'],
- ['Test run statuses','Passed, failed, blocked, retest, in progress.'],
- ['Flaky test','Passes/fails intermittently without code change.'],
- ['10 automation challenges','Investment, tool selection, skills, maintenance, data, CI/CD, dynamic content, ROI, flaky tests, scope.'],
- ['Self-healing scripts','AI-based scripts that adapt locators when the UI changes.'],
- ['Future of QA','AI/ML, continuous testing in DevOps, automation at scale, security, performance, proactive prevention.'],
- ['New tester skills','Data analysis, AI/ML understanding, strategic thinking.'],
- ['Desikan tool selection criteria groups','Meeting requirements, technology expectations, training/skills, management aspects.']
+ ['NIST definition of cloud (key words)','On-demand network access to a shared pool of configurable resources, rapidly provisioned and released with minimal management effort.'],
+ ['Five essential characteristics','On-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.'],
+ ['Four enabling technologies','Grid computing, utility computing, virtualization, SOA.'],
+ ['Grid computing','Many networked computers work on one task at the same time; parallel, best for large workloads.'],
+ ['Utility computing','Computing resources offered as a metered service, charged by usage.'],
+ ['Four benefits of cloud','Reduced IT cost, business agility, flexible scaling, high availability.'],
+ ['IaaS / PaaS / SaaS examples','IaaS: Amazon EC2. PaaS: Google App Engine, Azure. SaaS: Salesforce.com, EMC Mozy.'],
+ ['What the consumer controls in PaaS','Only the deployed applications (and data).'],
+ ['Four deployment models','Public, private (on-premise / externally hosted), community, hybrid.'],
+ ['Who prefers which model','Individuals/start-ups: public. SMBs: hybrid. Large enterprises: private.'],
+ ['Erl\'s six infrastructure mechanisms','Logical network perimeter, virtual server, cloud storage device, cloud usage monitor, resource replication, ready-made environment.'],
+ ['Virtual server','Virtualization software emulating a physical server; the most foundational cloud building block.'],
+ ['Resource replication','Creating multiple instances of an IT resource (via hypervisor + VM image) for availability and performance.'],
+ ['Ready-made environment','Predefined PaaS platform with pre-installed DB, middleware, dev and governance tools plus SDK.'],
+ ['Container vs VM','Container shares host kernel (light, fast); VM has its own guest OS on a hypervisor (stronger isolation).'],
+ ['Cloud storage levels','Files, blocks (lowest), datasets, objects.'],
+ ['Three cloud storage interfaces','Network storage (SCSI, NFS, CIFS), object storage (REST/HTTP), database storage (SQL, NoSQL).'],
+ ['Logical network perimeter','Virtual boundary isolating a group of related cloud resources; virtual firewall + virtual network (VLAN); VPN between perimeters.'],
+ ['LNP isolates resources from…','Non-authorised users, non-users, other cloud consumers; and controls bandwidth.'],
+ ['Cloud usage monitor','Lightweight autonomous program collecting/processing usage data → log database.'],
+ ['Three usage-monitor agents','Monitoring agent (on the path, messages), resource agent (resource events), polling agent (periodic status).'],
+ ['Consumer-side cloud challenges','Security & regulation, network latency, supportability, vendor lock-in.'],
+ ['Provider-side cloud challenges','Service warranty & cost, licensing vendor software, no standard interface.'],
+ ['Adoption considerations','Deployment model (risk vs convenience), application selection, financials (TCO/ROI), provider selection, SLA.'],
+ ['Cloud storage gateway','On-prem appliance/VM translating NFS/SMB/iSCSI/VTL to cloud object storage; caches, dedups, compresses, encrypts.'],
+ ['OpenStack core components','Nova, Swift, Cinder, Neutron, Keystone, Glance, Horizon (+ Heat, Ceilometer).'],
+ ['Eucalyptus components','CLC, Walrus, Cluster Controller, Storage Controller, Node Controller; AWS-compatible.'],
+ ['OpenNebula architecture','Front-end (oned, scheduler, Sunstone), hosts (hypervisors), datastores, virtual networks.']
 ],
 quiz:[
- {q:'Which test is the BEST candidate for automation?',o:['Regression suite run every build','One-time exploratory session','Usability review of a new design','Testing a UI that changes daily'],a:0,why:'Repetitive and stable → high ROI.'},
- {q:'Record and playback corresponds to which framework type?',o:['Linear scripting','Keyword-driven','Hybrid','BDD'],a:0,why:'Linear framework = record & playback.'},
- {q:'Storing test inputs in an external CSV separate from scripts is:',o:['Data-driven','Linear','Library architecture','Monkey testing'],a:0,why:'Data-driven separates data from scripts.'},
- {q:'Which framework uses Given/When/Then specifications?',o:['BDD','Keyword-driven','Linear','Library'],a:0,why:'Behaviour Driven Development.'},
- {q:'A main disadvantage of keyword-driven frameworks is:',o:['They grow complicated as keywords increase','Scripts cannot be reused','No data can be external','They need no programming at all'],a:0,why:'More keywords → more complexity.'},
- {q:'"Hybrid" frameworks usually combine:',o:['Data-driven and keyword-driven','Linear and manual','Unit and system tests','Alpha and beta'],a:0,why:'Best of both, mitigating weaknesses.'},
- {q:'In the generic automation architecture, TCDB and defect DB are:',o:['External modules','Report modules','Tools modules','Scenario files'],a:0,why:'They sit outside the framework and feed/receive data.'},
- {q:'Self-healing scripts fall under which tool requirement group?',o:['Ease of use & maintenance','Cost & licensing','Support & community','Scalability'],a:0,why:'They simplify script upkeep.'},
- {q:'Running tests simultaneously to cut execution time is:',o:['Parallel execution','Linear scripting','Defect bash','Configuration testing'],a:0,why:'A scalability requirement.'},
- {q:'Which is the FIRST phase of the automation process model?',o:['Requirement analysis & test case identification','Execution','Maintenance','Reporting'],a:0,why:'Then planning, design, execution, analysis, maintenance.'},
- {q:'In a Pugh matrix the baseline option scores:',o:['0 on every criterion','+1 on every criterion','The maximum weight','−1 on cost only'],a:0,why:'Others are compared to it as +1/0/−1.'},
- {q:'Option A scores +1 on a weight-3 criterion and −1 on a weight-2 criterion. Weighted total?',o:['+1','+5','−1','0'],a:0,why:'3 − 2 = 1.'},
- {q:'In Selenium, which locator is generally fastest and most stable?',o:['ID','XPath','Link text','Tag name'],a:0,why:'IDs are unique and fast.'},
- {q:'WebDriverWait with expected_conditions is used to:',o:['Wait until elements are ready before interacting','Record scripts','Generate reports','Install ChromeDriver'],a:0,why:'Improves test stability.'},
- {q:'Why is driver.quit() placed in a finally block?',o:['So the browser always closes even on failure','To speed up the test','To rerun failures','To take a screenshot'],a:0,why:'Guaranteed cleanup.'},
- {q:'The AAA pattern stands for:',o:['Arrange, Act, Assert','Analyse, Automate, Approve','Assign, Act, Archive','Arrange, Automate, Audit'],a:0,why:'Standard unit test structure.'},
- {q:'PyTest automatically discovers tests in files named:',o:['test_*.py','*.test','main.py','run_tests.sh'],a:0,why:'And functions prefixed test_.'},
- {q:'Linking a failed test case directly to a Jira bug is a feature of:',o:['Test management tools','Static analysers','Compilers','Load generators'],a:0,why:'E.g. TestRail/Zephyr integration.'},
- {q:'Tests that pass and fail intermittently without code changes are:',o:['Flaky tests','Regression tests','Smoke tests','Boundary tests'],a:0,why:'They undermine confidence in automation.'},
- {q:'Which is NOT listed as a future QA trend?',o:['Eliminating all manual testers immediately','AI-generated tests','Continuous testing in DevOps','Integrated security testing'],a:0,why:'Exploratory and judgment-based testing remain human.'},
- {q:'Which challenge refers to proving automation is worth the money?',o:['Measuring success and ROI','Dynamic content','Test data management','Scope limitations'],a:0,why:'Quantifying benefits needs clear metrics.'}
+ {p:'N25',no:17,q:'___ computing enables parallel computing and is best for large workloads.',o:['Edge','Grid','Distributed','Virtualization'],a:1,why:'Grid computing joins many computers on one task in parallel.'},
+ {p:'N25',no:18,q:'Which one is not a typical cloud service model?',o:['Hardware as a Service','Software as a Service','Platform as a Service','Infrastructure as a Service'],a:0,why:'NIST models are IaaS, PaaS, SaaS.'},
+ {p:'N25',no:19,q:'Small and medium sized businesses prefer which of the following?',o:['Private cloud','Public cloud','Hybrid cloud','Community cloud'],a:2,why:'Textbook (EMC ISM): SMBs keep tier-1 apps private and the rest public → hybrid. Start-ups/individuals prefer public.'},
+ {p:'N25',no:20,q:'"Consumers are restricted from changing their cloud service providers" is referred to as',o:['Cloud latency','Non-supportability','Vendor lock-in','Data confidentiality'],a:2,why:'Lack of standardisation locks consumers in.'},
+ {p:'M26',no:17,q:'___ computing refers to applications and services that run on a distributed network using virtualized resources.',o:['Distributed','Parallel','Cloud','Soft'],a:2,why:'Definition of cloud computing.'},
+ {p:'M26',no:18,q:'Which cloud concept is related to pooling and sharing of resources?',o:['Abstraction','Virtualization','Encapsulation','Polymorphism'],a:1,why:'Virtualization pools physical resources and shares them as virtual ones.'},
+ {p:'M26',no:19,q:'Cloud computing is an abstraction based on pooling physical resources and presenting them as a ___ resource.',o:['real','virtual','cloud','serial'],a:1,why:'Pooled physical resources are presented as virtual resources.'},
+ {p:'M26',no:20,q:'___ as a utility is a dream that dates from the beginning of the computing industry.',o:['Model','Storage','Software','Computing'],a:3,why:'"Computing as a utility" — utility computing.'},
+ {p:'M25',no:15,q:'Point out the correct statement.',o:['A deployment model defines the purpose of the cloud and the nature of how the cloud is located','Service model defines the purpose of the cloud and the nature of how the cloud is located','Cloud Square Model shows the network firewall boundary no longer applies','Hybrid model defines the purpose of the cloud and how it is located'],a:0,why:'Deployment model = purpose and location. (It is the Cloud Cube model, not "Square".)'},
+ {p:'M25',no:18,q:'Cloud computing is an abstraction based on pooling physical resources and presenting them as a ___ resource.',o:['Real','Cloud','Virtual','Hypervisor'],a:2,why:'Virtual.'},
+ {p:'M25',no:19,q:'___ refers to the location and management of the cloud\'s infrastructure.',o:['Service','Deployment','Application','Persistence'],a:1,why:'Deployment model = where it is located and who manages it.'},
+ {p:'J25',no:17,q:'Which of the following is an essential concept related to cloud?',o:['Reliability','Productivity','Abstraction','Robustness'],a:2,why:'Cloud abstracts physical resources (and virtualizes them).'},
+ {p:'J25',no:18,q:'___ has many of the characteristics of what is now being called cloud computing.',o:['Internet','Software','Web service','Intranet'],a:0,why:'The Internet: shared, network-accessed, location-independent resources.'},
+ {p:'J25',no:19,q:'Point out the wrong statement.',o:['Cloud computing has two distinct sets of models','Amazon has built a worldwide network of datacenters to service its search engine','Azure enables .NET Framework applications to run over the Internet','Physical volumes are the logical unit of an LVM system'],a:1,why:'Google (not Amazon) built datacenters for its search engine — the standard key. Note: option D is also false (the logical volume is the logical unit), so the printed paper has two wrong options; write B.'},
+ {p:'J25',no:20,q:'How many types of security boundary values exist in the Cloud Cube model?',o:['1','2','3','4'],a:1,why:'Perimeterised and de-perimeterised.'},
+ {p:'N24',no:17,q:'A key characteristic of a Logical Network Perimeter in cloud infrastructure is',o:['Dynamic allocation of IP addresses','Virtualized security boundary','Automatic scaling of resources','Physical isolation of network resources'],a:1,why:'LNP is a virtual boundary on shared hardware.'},
+ {p:'N24',no:18,q:'The cloud infrastructure mechanism responsible for controlling data access and transmission is',o:['Cloud storage gateway','Cloud usage monitor','Logical network perimeter','Cloud resource allocator'],a:2,why:'LNP isolates resources from unauthorised users and controls bandwidth.'},
+ {p:'N24',no:19,q:'Which service in cloud computing emphasises data storage and retrieval?',o:['Cloud storage gateway','Cloud usage monitor','Logical network perimeter','Cloud resource allocator'],a:0,why:'The gateway moves data to and from cloud storage.'},
+ {p:'N24',no:20,q:'Why are open-source cloud tools preferred for cloud services?',o:['High availability and fault tolerance','Complex configurations','Vendor lock-in features','Cost-effectiveness and community support'],a:3,why:'Free licences and community support.'},
+ {q:'In cloud storage levels, ___ are the lowest level of storage and the closest to the hardware.',o:['Files','Blocks','Datasets','Objects'],a:1,why:'Block is the smallest individually accessible unit.'},
+ {q:'A ___ hosts an active cloud service and is further accessed by a cloud consumer for administrative purposes.',o:['Virtual server','Physical server','Ready-made environment','Cloud storage device'],a:0,why:'Erl\'s virtual server figure.'},
+ {q:'___ technology is used to implement the resource replication mechanism.',o:['Cloud computing','Virtualization','Grid','SOA'],a:1,why:'Hypervisor + VM image create replicas.'},
+ {q:'The automated ability of a cloud to transparently scale IT resources is called',o:['Measured service','Rapid elasticity','Resource pooling','Broad network access'],a:1,why:'Elasticity = scale out/in with demand.'},
+ {q:'A private cloud for one organisation, hosted and managed by a third party, is a(n)',o:['Externally hosted private cloud','On-premise private cloud','Community cloud','Hybrid cloud'],a:0,why:'Definition.'},
+ {q:'Which agent periodically checks IT resources for uptime/downtime?',o:['Monitoring agent','Resource agent','Polling agent','Service agent'],a:2,why:'Polling agent sends periodic polling requests.'},
+ {q:'Which OpenStack component provides block storage?',o:['Swift','Cinder','Nova','Glance'],a:1,why:'Cinder = block; Swift = object.'},
+ {q:'Which open-source platform offers AWS-compatible APIs?',o:['OpenNebula','OpenStack','Eucalyptus','Nextcloud'],a:2,why:'Eucalyptus mirrors EC2/S3.'},
+ {q:'Ready-made environment is the defining component of',o:['IaaS','PaaS','SaaS','DaaS'],a:1,why:'Pre-installed platform for developers.'}
 ],
-revision:`
-<div class="two"><div>
-<h3>Skills & scope</h3><ul>
-<li>Technical: programming, frameworks (Selenium, Playwright, Cypress, Appium), SDLC/CI-CD, API/DB, Git, cloud. Soft: analytical, communication, detail, adaptability, user-centric.</li>
-<li>Generations: record/playback → data-driven → keyword/action.</li>
-<li>Candidates RSCD; in/out scope; goals; test data; CI/CD.</li></ul>
-<h3>Architecture & frameworks</h3><ul>
-<li>Modules: External (TCDB, DR) → Scenario & config → Test cases & framework → Tools & results → Reports & metrics.</li>
-<li>Frameworks "Lazy Bears Drink Kiwi Lemonade Happily": Linear, BDD, Data, Keyword, Library, Hybrid.</li></ul>
-<h3>Tool requirements (6)</h3><p>Functionality, Ease of use, Integration, Scalability, Support, Cost.</p>
-</div><div>
-<h3>Process model</h3><p>Requirement analysis → Planning (tool, framework) → Design & development → Execution → Result analysis → Maintenance/CI (cycle).</p>
-<h3>Tool selection</h3><p>Understand requirements → benchmark (Selenium) → criteria → Pugh matrix (+1/0/−1 × weight).</p>
-<h3>Demos</h3><ul>
-<li>Selenium: launch, locate (ID/XPath/CSS), act, wait (WebDriverWait), assert, quit (finally).</li>
-<li>PyTest: AAA; test_*.py; run <code>pytest</code>. JUnit: @Test, assertEquals.</li>
-<li>TestRail/Zephyr: cases → runs → execute → Jira defects → dashboards.</li></ul>
-<h3>Challenges (10)</h3><p>Investment, tool selection, skills, maintenance, data, CI/CD, dynamic content, ROI, flaky tests, scope.</p>
-<h3>Future</h3><p>AI/ML (generation, prediction, self-healing), continuous testing, scale, security, performance, proactive QA; new skills.</p>
-</div></div>`
+revision:`<h3>Must-remember</h3><ul>
+<li><b>NIST traits:</b> on-demand self-service · broad network access · resource pooling · rapid elasticity · measured service. Enablers: grid, utility, virtualization, SOA. Benefits: cost, agility, scaling, availability.</li>
+<li><b>Service models:</b> IaaS (EC2 — you manage OS up) · PaaS (App Engine/Azure — you manage app) · SaaS (Salesforce/Mozy — you use it). HaaS is not one.</li>
+<li><b>Deployment:</b> public · private (on-prem / hosted) · community · hybrid. Start-ups public, SMBs hybrid, enterprises private.</li>
+<li><b>Erl mechanisms:</b> LNP · virtual server · cloud storage device · usage monitor · resource replication · ready-made environment.</li>
+<li><b>LNP:</b> virtual firewall + VLAN; isolates from unauthorised, non-users, other consumers; bandwidth; VPN between perimeters.</li>
+<li><b>Usage monitor:</b> monitoring agent (path), resource agent (events), polling agent (timer) → log DB.</li>
+<li><b>Storage levels:</b> files, blocks, datasets, objects; interfaces network/object/database.</li>
+<li><b>Gateways:</b> file/volume/tape; translate, cache, dedup, encrypt; + capacity/no app change; − latency, security, lock-in.</li>
+<li><b>Open source:</b> OpenStack (Nova, Swift, Cinder, Neutron, Keystone, Glance, Horizon) · Eucalyptus (AWS API: CLC, Walrus, CC, SC, NC) · OpenNebula (simple: front-end, hosts, datastores).</li></ul>`
 });

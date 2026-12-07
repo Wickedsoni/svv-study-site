@@ -212,5 +212,27 @@
     return svg(W,H,s,'boundary values',id);
   };
 
+
+  /* RAID array: disks = [{label, blocks:[...]}]; blocks starting with P/Q are parity, ending with ' (m)' are mirror copies */
+  D.raid = function(disks,o={}){
+    const id=++uid, n=disks.length, dw=o.dw||96, gap=18, pad=14, bh=30, rows=Math.max(...disks.map(d=>d.blocks.length));
+    const ctrl=o.ctrl!==false, top=pad+(o.title?28:0)+(ctrl?62:0);
+    const W=Math.max(pad*2+n*dw+(n-1)*gap, 320), H=top+rows*(bh+6)+56;
+    const x0=(W-(n*dw+(n-1)*gap))/2;
+    let s=o.title?txt(W/2,pad+8,o.title,{bold:true,size:15,max:70}):'';
+    if(ctrl){const cy=pad+(o.title?28:0); s+=box(W/2-110,cy,220,38,o.ctrl||'RAID controller',{fill:'var(--accent-soft)',bold:true,stroke:'var(--accent)'});
+      disks.forEach((d,i)=>{const x=x0+i*(dw+gap)+dw/2; s+=`<line x1="${W/2}" y1="${cy+38}" x2="${x}" y2="${top-8}" stroke="var(--dg-stroke)" stroke-width="1.3"/>`;});}
+    disks.forEach((d,i)=>{const x=x0+i*(dw+gap);
+      s+=`<rect x="${x}" y="${top-8}" width="${dw}" height="${rows*(bh+6)+14}" rx="14" fill="var(--dg-fill)" stroke="var(--dg-stroke)" stroke-width="1.5"/>`;
+      d.blocks.forEach((b,j)=>{const par=/^[PQ]/.test(b), mir=/\(m\)$/.test(b), sp=/^spare/i.test(b);
+        s+=box(x+8,top+j*(bh+6),dw-16,bh,b,{fill:par?4:mir?3:sp?6:2,size:12,r:5,bold:par});});
+      s+=txt(x+dw/2,top+rows*(bh+6)+24,d.label,{size:12,bold:true,max:16});});
+    if(o.note) s+=txt(W/2,H-10,o.note,{size:11.5,color:'var(--muted)',max:90});
+    return svg(W,H+(o.note?8:0),s,o.title||'RAID',id);
+  };
+  /* Expose primitives for one-off custom diagrams */
+  D.box=box; D.txt=txt; D.svg=(w,h,inner,label)=>{const id=++uid;return svg(w,h,inner.replace(/#AH/g,'#ah'+id),label,id);};
+  D.arrow=(x1,y1,x2,y2,o={})=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="1.6" ${o.dash?'stroke-dasharray="5 4"':''} ${o.noarrow?'':'marker-end="url(#AH)"'}/>`;
+
   window.D = D;
 })();
