@@ -16,6 +16,17 @@
   };
   const isDone=(u,t)=>!!store.get(`done:${u}:${t}`,false);
   const ROM=['','I','II','III','IV','V'];
+  const AR=(window.ISM&&window.ISM.arena)||{quotes:{},lens:{},mn:{}}; AR.quotes=AR.quotes||{}; AR.lens=AR.lens||{}; AR.mn=AR.mn||{};
+  const hashStr=x=>{let h=7;for(const c of String(x))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);};
+  const pickQ=(set,seed)=>{const a=AR.quotes[set]; if(!a) return null; if(!Array.isArray(a)) return a; if(!a.length) return null; return a[seed==null?Math.floor(Math.random()*a.length):hashStr(seed)%a.length];};
+  const quoteHTML=(q,cls='')=>q?`<figure class="epigraph ${cls}"><blockquote>${q.q}</blockquote><figcaption>${esc(q.who)} · <cite>${esc(q.src)}</cite></figcaption></figure>`:'';
+  const ceremony=(kick,title,q,big)=>{const old=document.querySelector('.ceremony'); if(old) old.remove();
+    const d=document.createElement('div'); d.className='ceremony'+(big?' big':''); d.setAttribute('role','dialog'); d.setAttribute('aria-live','polite');
+    d.innerHTML=`<div class="cer-in"><div class="cer-line"></div><div class="cer-kick">${kick}</div><div class="cer-title">${title}</div>${q?`<blockquote>${q.q}</blockquote><div class="cer-who">${esc(q.who)} · <cite>${esc(q.src)}</cite></div>`:''}<div class="cer-hint">Click anywhere to continue</div></div>`;
+    document.body.appendChild(d); requestAnimationFrame(()=>d.classList.add('on'));
+    const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),450);document.removeEventListener('keydown',k);}; const k=e=>{if(e.key==='Escape'||e.key==='Enter')close();};
+    d.onclick=close; document.addEventListener('keydown',k); setTimeout(close,big?9000:6500);};
+  const lensHTML=u=>{const L=AR.lens[u.n]; if(!L) return ''; return `<div class="card lens" id="lens"><div class="kicker">The arena lens</div><h2>Sector ${ROM[u.n]}, seen from the arena</h2><p class="lede">${L.line}</p><table class="lens-t"><tr><th>Concept</th><th>In the arena</th></tr>${L.rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table><p class="saved">Use the story to remember the idea, then write the proper technical terms in the exam.</p></div>`;};
   const feed=m=>{const f=store.get('feed',[]);f.unshift([Date.now(),m]);store.set('feed',f.slice(0,40));};
   const feedHTML=(n=8)=>{const f=store.get('feed',[]);const two=x=>String(x).padStart(2,'0');return `<div class="feed"><div class="feed-h"><span class="blink"></span>Activity log</div>${f.length?f.slice(0,n).map(([t,m])=>{const d=new Date(t);return `<div class="feed-row"><span class="ts">${two(d.getDate())}/${two(d.getMonth()+1)} ${two(d.getHours())}:${two(d.getMinutes())}</span>${m}</div>`;}).join(''):'<div class="feed-row"><span class="ts">--:--</span>No entries yet. Clear a topic or finish a quiz and it will be recorded here.</div>'}</div>`;};
   const unitProgress=u=>{const T=u.topics.length,d=u.topics.filter(t=>isDone(u.n,t.id)).length;return {d,T,p:Math.round(100*d/T)};};
@@ -124,7 +135,8 @@
       <div class="hero arena-hero"><i class="hud tl"></i><i class="hud tr"></i><i class="hud bl"></i><i class="hud br"></i>
         <div class="kicker">Sector briefing · 21CSE359T · 2021 regulation · 75 marks</div>
         <h1>Information Storage and Management</h1>
-        <p class="lede">Five sectors, fifty-two topics, one paper. Every syllabus topic is taught in 9 steps, in easy English: meaning, an analogy (many from Android apps), a diagram to practise, key points, formulas with worked numericals, a mnemonic, the exam answer, common mistakes and a self-check. Each unit starts with a <b>big picture</b> that groups the overlapping topics into a few core ideas.</p>
+        ${quoteHTML(pickQ('home'),'hero-q')}
+        <p class="lede">Five sectors, fifty-two topics, one paper. Every syllabus topic is taught in 9 steps, in easy English: meaning, an analogy (many from Android apps, and an arena lens for each unit), a Hunger Games mnemonic, a diagram to practise, key points, formulas with worked numericals, a mnemonic, the exam answer, common mistakes and a self-check. Each unit starts with a <b>big picture</b> that groups the overlapping topics into a few core ideas.</p>
         <div class="stat"><div><b>${done}/${tot}</b>topics cleared</div><div><b>${qs}</b>exam questions</div><div><b>${fcs}</b>flashcards</div><div><b>${qz}</b>quiz MCQs</div></div>
         <div class="bar seg" style="margin-top:12px;--uc:var(--accent)"><i style="width:${Math.round(100*done/tot)}%"></i></div><div class="saved mono">Readiness ${Math.round(100*done/tot)}% · ${tot-done} topics remaining</div>
       </div>
@@ -171,8 +183,10 @@
       <div class="crumbs"><a href="index.html">Overview</a> › Sector ${ROM[u.n]}</div>
       <div class="kicker">Sector ${ROM[u.n]} · Unit ${u.n}</div><h1>${esc(u.title)}</h1>
       <p class="lede">${esc(u.blurb)}</p>
-      <div class="actions"><a class="btn primary" href="${topicUrl(u.n,u.topics[0].id)}">Begin with topic 1</a><a class="btn" href="solved.html?u=${u.n}">Solved questions</a><a class="btn" href="flashcards.html?u=${u.n}">Flashcards (${u.flashcards.length})</a><a class="btn" href="quiz.html?u=${u.n}">Quiz (${u.quiz.length})</a><a class="btn" href="revision.html?u=${u.n}">Revision sheet</a></div>
+      ${quoteHTML(pickQ('start','unit'+u.n))}
+      <div class="actions"><a class="btn primary" href="${topicUrl(u.n,u.topics[0].id)}">Begin with topic 1</a><a class="btn" href="#lens">Arena lens</a><a class="btn" href="solved.html?u=${u.n}">Solved questions</a><a class="btn" href="flashcards.html?u=${u.n}">Flashcards (${u.flashcards.length})</a><a class="btn" href="quiz.html?u=${u.n}">Quiz (${u.quiz.length})</a><a class="btn" href="revision.html?u=${u.n}">Revision sheet</a></div>
       <div class="bar" style="--uc:${u.color}"><i style="width:${p.p}%"></i></div><small style="color:var(--muted)">${p.d} of ${p.T} topics cleared</small>
+      ${lensHTML(u)}
       ${bigHTML(u)}
       ${u.map?`<div class="card"><h2>Sector map</h2>${u.map}</div>`:''}
       <div class="card"><h2>Topics</h2><ul class="tlist">${u.topics.map((t,i)=>`<li><a href="${topicUrl(u.n,t.id)}"><span class="n">${u.n}.${i+1}</span><span>${esc(t.title)} ${impBadge(t)}<small>${esc(t.sum)}</small></span><span class="tick">${isDone(u.n,t.id)?'<span class="mini-stamp">Cleared</span>':''}</span></a></li>`).join('')}</ul></div>
@@ -197,12 +211,12 @@
         <div id="padBox" class="hide"></div>`:'<p class="saved">No diagram.</p>')}
       ${sec(4,4,'Key points',`<ol class="keys">${L.keys.map(k=>`<li>${k}</li>`).join('')}</ol>${L.more?`<div class="more">${L.more}</div>`:''}`)}
       ${sec(5,5,'Formulas &amp; worked numerical',formulas)}
-      ${sec(6,6,'Mnemonic',`<div class="mn-hook">${L.mn}</div>`,'mnemo')}
+      ${sec(6,6,'Mnemonic',`<div class="mn-hook">${L.mn}</div>${AR.mn[t.id]?`<div class="mn-arena"><div class="tag">Arena version</div><div class="mn-ar">${AR.mn[t.id]}</div></div>`:''}`,'mnemo')}
       ${sec(7,7,'How to write this in the exam',`<div class="exam-two"><div class="tag">2-mark answer</div><p>${L.two}</p></div>
         <div class="exam-long"><div class="tag">Long answer (8 / 15 marks) — use these headings</div><ol>${L.long.map(h=>`<li><b>${h[0]}</b> — ${h[1]}</li>`).join('')}</ol>
         <p class="saved">8 marks ≈ 1½–2 pages: headings + one diagram + one table or example. 15 marks ≈ 3–4 pages: add a scenario application and a conclusion.</p></div>`)}
-      ${sec(8,8,'Common mistakes &amp; confusions',`<ul class="mistakes">${L.mistakes.map(m=>`<li><b>${m[0]}</b> — ${m[1]}</li>`).join('')}</ul>`)}
-      ${sec(9,9,'Quick self-check',L.check.map((c,i)=>`<div class="chk"><div class="q">Q${i+1}. ${c[0]}</div><button class="btn small no-print" data-chk="${i}">Show answer</button><div class="model" id="chk${i}">${c[1]}</div></div>`).join(''))}`;
+      ${sec(8,8,'Common mistakes &amp; confusions',`${quoteHTML(pickQ('mistakes'),'small')}<ul class="mistakes">${L.mistakes.map(m=>`<li><b>${m[0]}</b> — ${m[1]}</li>`).join('')}</ul>`)}
+      ${sec(9,9,'Quick self-check',quoteHTML(pickQ('check'),'small')+L.check.map((c,i)=>`<div class="chk"><div class="q">Q${i+1}. ${c[0]}</div><button class="btn small no-print" data-chk="${i}">Show answer</button><div class="model" id="chk${i}">${c[1]}</div></div>`).join(''))}`;
   }
 
   function topicPage(){
@@ -218,6 +232,7 @@
       <div class="crumbs"><a href="index.html">Overview</a> › <a href="unit.html?u=${u.n}">Sector ${ROM[u.n]}</a> › Topic ${idx+1}</div>
       <div class="kicker">Sector ${ROM[u.n]} · Topic ${u.n}.${idx+1}</div><div class="title-row"><h1>${esc(t.title)}</h1><div class="stamp ${isDone(u.n,t.id)?'on':''}" id="stamp" aria-hidden="true">Cleared</div></div>
       <p class="lede">${esc(t.sum)}</p>
+      ${quoteHTML(pickQ('start',t.id))}
       ${t.syl?`<p class="saved">Syllabus wording: <i>${esc(t.syl)}</i></p>`:''}
       ${t.imp?`<div class="impline imp-bg-${t.imp}"><span class="imp imp-${t.imp}">${t.imp}</span> <b>Threat level: ${IMP[t.imp]}.</b> ${esc(t.why||'')}
         ${asked.length?`<br><span class="saved">Asked (Part B/C): ${asked.map(q=>`<a href="solved.html?u=${q.unit}#${qAnchor(q)}">${esc(paper(q.p).name)} Q${q.no}</a> (${q.marks}m)`).join(', ')}</span>`:'<br><span class="saved">Not asked as a long question in the 2021 papers yet — still in the syllabus, so learn it.</span>'}
@@ -232,7 +247,7 @@
         ${t.qs.map((q,i)=>`<div class="qa"><div class="q">Q${i+1}. ${q.q}<span class="marks">${esc(q.m||'')}</span></div>
           <textarea class="no-print" data-k="ans:${key}:${i}" placeholder="Write your answer here (saved automatically)…"></textarea>
           <div class="actions no-print"><button class="btn small" data-reveal="${i}">Reveal model answer</button>
-          <span class="rate" data-rk="rate:${key}:${i}"><button class="btn small" data-v="1">😕 Weak</button><button class="btn small" data-v="2">🙂 OK</button><button class="btn small" data-v="3">💪 Nailed it</button></span></div>
+          <span class="rate" data-rk="rate:${key}:${i}"><button class="btn small" data-v="1">Weak</button><button class="btn small" data-v="2">OK</button><button class="btn small" data-v="3">Nailed it</button></span></div>
           <div class="model" id="m${i}">${q.a}</div></div>`).join('')}</div>`:''}
       <div class="card no-print" id="notes"><div class="sec-h"><h2>My notes</h2><span class="saved" id="noteSaved"></span></div>
         <textarea data-k="note:${key}" style="min-height:160px" placeholder="Your own summary, doubts, extra points from class…"></textarea></div>
@@ -240,7 +255,7 @@
         ${next?`<a class="btn next" href="${topicUrl(u.n,next.id)}">${esc(next.title)} →</a>`:`<a class="btn next" href="solved.html?u=${u.n}">Unit ${u.n} solved questions →</a>`}</div>
     `,{u:u.n,t:t.id,p:'topic'});
     $('#doneBtn').onclick=e=>{const v=!isDone(u.n,t.id);store.set(`done:${u.n}:${t.id}`,v);
-      e.target.textContent=v?'✓ Cleared':'Mark as cleared';e.target.classList.toggle('ok',v);$('#stamp').classList.toggle('on',v);if(v)feed(`Cleared · ${esc(t.title)} <span class="saved">(Sector ${ROM[u.n]})</span>`);
+      e.target.textContent=v?'✓ Cleared':'Mark as cleared';e.target.classList.toggle('ok',v);$('#stamp').classList.toggle('on',v);if(v){feed(`Cleared · ${esc(t.title)} <span class="saved">(Sector ${ROM[u.n]})</span>`);const pr=unitProgress(u);if(pr.d===pr.T){feed(`Sector ${ROM[u.n]} cleared · all ${pr.T} topics`);ceremony(`Sector ${ROM[u.n]} cleared · all ${pr.T} topics`,esc(u.title),pickQ('unit'),true);}else ceremony(`Topic cleared · Sector ${ROM[u.n]} · ${pr.d} of ${pr.T}`,esc(t.title),pickQ('cleared'));}
       const a=$(`.side a.cur .tick`); if(a) a.textContent=v?'✓':'';};
     bindTextareas();
     $$('[data-reveal]').forEach(b=>b.onclick=()=>{const m=$('#m'+b.dataset.reveal);m.classList.toggle('show');b.textContent=m.classList.contains('show')?'Hide model answer':'Reveal model answer';});
@@ -330,12 +345,13 @@
     shell(`<div class="crumbs"><a href="index.html">Home</a> › ${all?'Mixed quiz':`<a href="unit.html?u=${u.n}">Unit ${u.n}</a> › Quiz`}</div>
       <h1>${all?'Mixed mock quiz (30 random MCQs from all units)':`Unit ${u.n} quiz`}</h1>
       <p class="lede">One question at a time with an explanation after each answer. Best score: <b id="best">${store.get(bestKey,null)!=null?store.get(bestKey)+'%':'—'}</b></p>
+      ${quoteHTML(pickQ('quizStart'))}
       <div class="card" id="qbox"></div>`,{u:u&&u.n,p:'quiz'});
     let qs=shuffle(pool).slice(0,N), i=0, score=0, wrong=[];
     function render(){
       const box=$('#qbox');
       if(i>=qs.length){const pct=Math.round(100*score/qs.length); const b=store.get(bestKey,null); if(b==null||pct>b) store.set(bestKey,pct); feed(`Quiz · ${all?'mixed':'Sector '+ROM[u.n]} · ${score}/${qs.length} (${pct}%)`);
-        box.innerHTML=`<div class="center"><div class="score">${score}/${qs.length}</div><p>${pct}% ${pct>=80?'— excellent!':pct>=60?'— good, review the misses below.':'— revisit the topics below, then retry.'}</p>
+        box.innerHTML=`<div class="center"><div class="score">${score}/${qs.length}</div><p>${pct}% ${pct>=80?'— excellent!':pct>=60?'— good, review the misses below.':'— revisit the topics below, then retry.'}</p>${quoteHTML(pickQ(pct>=70?'quizHigh':'quizLow'),'center-q')}
           <div class="actions" style="justify-content:center"><button class="btn primary" id="retry">Try again</button>${all?'':`<a class="btn" href="flashcards.html?u=${u.n}">Flashcards</a>`}</div></div>
           ${wrong.length?`<h3>Review your misses</h3>${wrong.map(w=>`<div class="qa"><div class="q">${w.q}</div><p>✓ <b>${w.o[w.a]}</b></p><div class="why">${w.why||''}</div></div>`).join('')}`:''}`;
         $('#retry').onclick=()=>{qs=shuffle(pool).slice(0,N);i=0;score=0;wrong=[];render();}; return;}
@@ -363,7 +379,7 @@
         ${u.big?`<h3>Big picture</h3><ul>${u.big.groups.map((g,i)=>`<li><b>${i+1}. ${esc(g.name)}</b> — ${g.idea}</li>`).join('')}</ul>`:''}
         ${u.revision||''}
         <h3>Every topic in one line + its mnemonic</h3>
-        <table><tr><th>Topic</th><th>2-mark answer</th><th>Mnemonic</th></tr>${u.topics.map(t=>`<tr><td>${impBadge(t)} <a href="${topicUrl(u.n,t.id)}">${esc(t.title)}</a></td><td>${t.L?t.L.two:''}</td><td>${t.L?t.L.mn:''}</td></tr>`).join('')}</table></div>`).join('')}
+        <table><tr><th>Topic</th><th>2-mark answer</th><th>Mnemonic</th></tr>${u.topics.map(t=>`<tr><td>${impBadge(t)} <a href="${topicUrl(u.n,t.id)}">${esc(t.title)}</a></td><td>${t.L?t.L.two:''}</td><td>${t.L?t.L.mn:''}${AR.mn[t.id]?`<div class="mn-ar small"><b>Arena:</b> ${AR.mn[t.id]}</div>`:''}</td></tr>`).join('')}</table></div>`).join('')}
     `,{u:all?null:list[0].n,p:'rev'});
   }
 

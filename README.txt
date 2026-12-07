@@ -35,6 +35,11 @@ ARENA THEME
 - Dark "Arena" look by default: muted charcoal, brass accents, serif
   headings, an activity log, threat-level badges, "Cleared" seals on
   finished topics, and a slim arrowhead / sighting-ring mouse cursor.
+- Hunger Games layer: a short book quote opens every topic and unit, a
+  full-screen "cleared" moment with a quote when you clear a topic or a
+  whole sector, an "Arena lens" table on each unit page mapping concepts
+  to the arena, and an "Arena version" mnemonic for all 52 topics (also on
+  the revision sheets). Quotes: data/arena.js; mnemonics: data/arena-mn.js.
 - Fonts are bundled in the fonts folder (SIL Open Font License), so the
   look is the same offline.
 - The ARENA / CAPITOL button in the top bar switches to the light look.

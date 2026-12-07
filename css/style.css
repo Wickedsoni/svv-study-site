@@ -540,3 +540,39 @@ h1,h2,h3,.stat div b,.score,.ln,.tlist .n,.side .sec-no{font-variant-numeric:lin
 .arena-hero h1{max-width:22ch}
 .crumbs a{text-decoration:none}.crumbs a:hover{color:var(--text)}
 .side li a .tick{color:var(--muted);text-align:center}
+
+/* ---- arena layer: epigraphs, arena mnemonics, lens, cleared ceremony ---- */
+.epigraph{margin:14px 0 18px;padding:2px 0 2px 18px;border-left:1px solid var(--gold);max-width:62ch}
+.epigraph blockquote{margin:0;padding:0;border:0;background:none;font-family:var(--head);font-style:italic;font-weight:500;font-size:1.32rem;line-height:1.35;color:var(--text)}
+.epigraph blockquote:before{content:"\201C";color:var(--gold);margin-right:2px}
+.epigraph blockquote:after{content:"\201D";color:var(--gold);margin-left:1px}
+.epigraph figcaption{margin-top:6px;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.epigraph cite{font-style:normal;color:var(--gold)}
+.epigraph.small blockquote{font-size:1.12rem}
+.epigraph.small{margin:0 0 14px}
+.epigraph.hero-q{margin:4px 0 18px}
+.epigraph.center-q{margin:16px auto;text-align:left;display:inline-block}
+.mn-arena{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mn-ar{font-size:1rem;line-height:1.7;margin-top:6px}
+.mn-ar b{color:var(--gold2);font-weight:600}
+:root[data-theme="light"] .mn-ar b{color:var(--accent)}
+.mn-ar.small{font-size:.86rem;margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted)}
+.lens{border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.lens h2{margin-top:2px}
+.lens-t td:first-child{width:30%;white-space:normal}
+.ceremony{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 45%,rgba(22,19,14,.95),rgba(4,4,5,.99));backdrop-filter:blur(8px) grayscale(.6);-webkit-backdrop-filter:blur(8px) grayscale(.6);opacity:0;transition:opacity .45s;cursor:pointer}
+.ceremony.on{opacity:1}
+.cer-in{max-width:720px;text-align:center;transform:translateY(10px);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.ceremony.on .cer-in{transform:none}
+.cer-line{height:1px;width:0;margin:0 auto 26px;background:linear-gradient(90deg,transparent,#b8955a,transparent);transition:width 1.1s .15s cubic-bezier(.2,.8,.2,1)}
+.ceremony.on .cer-line{width:240px}
+.cer-kick{font-family:var(--sans);font-size:.68rem;letter-spacing:.32em;text-transform:uppercase;color:#b8955a}
+.cer-title{font-family:var(--head);font-weight:600;font-size:2.4rem;line-height:1.15;color:#ece6d8;margin:12px 0 26px}
+.ceremony.big .cer-title{font-size:3rem}
+.ceremony blockquote{margin:0 auto;padding:0;border:0;background:none;font-family:var(--head);font-style:italic;font-weight:500;font-size:1.6rem;line-height:1.35;color:#d9cfb9;max-width:30ch}
+.cer-who{margin-top:12px;font-family:var(--sans);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:#8e897e}
+.cer-who cite{font-style:normal;color:#b8955a}
+.cer-hint{margin-top:34px;font-family:var(--sans);font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:#5f5b53}
+@media (max-width:700px){.cer-title{font-size:1.8rem}.ceremony.big .cer-title{font-size:2.1rem}.ceremony blockquote{font-size:1.25rem}}
+@media (prefers-reduced-motion:reduce){.ceremony,.cer-in,.cer-line{transition:none}}
+@media print{.epigraph,.ceremony{display:none!important}}
