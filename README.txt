@@ -32,6 +32,9 @@ WHAT'S INSIDE
   search (press /), dark/light theme, print-friendly pages.
 
 ARENA THEME
-- Dark "Arena" look by default (map grid, gold accents, status feed,
-  threat badges, SURVIVED stamps, arrowhead and reticle mouse cursors).
+- Dark "Arena" look by default: muted charcoal, brass accents, serif
+  headings, an activity log, threat-level badges, "Cleared" seals on
+  finished topics, and a slim arrowhead / sighting-ring mouse cursor.
+- Fonts are bundled in the fonts folder (SIL Open Font License), so the
+  look is the same offline.
 - The ARENA / CAPITOL button in the top bar switches to the light look.

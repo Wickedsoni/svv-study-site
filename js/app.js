@@ -15,8 +15,9 @@
     keys(){try{return Object.keys(localStorage).filter(k=>k.startsWith(P)).map(k=>k.slice(P.length));}catch(e){return [];}}
   };
   const isDone=(u,t)=>!!store.get(`done:${u}:${t}`,false);
+  const ROM=['','I','II','III','IV','V'];
   const feed=m=>{const f=store.get('feed',[]);f.unshift([Date.now(),m]);store.set('feed',f.slice(0,40));};
-  const feedHTML=(n=8)=>{const f=store.get('feed',[]);const two=x=>String(x).padStart(2,'0');return `<div class="feed"><div class="feed-h"><span class="blink"></span>STATUS FEED</div>${f.length?f.slice(0,n).map(([t,m])=>{const d=new Date(t);return `<div class="feed-row"><span class="ts">${two(d.getDate())}/${two(d.getMonth()+1)} ${two(d.getHours())}:${two(d.getMinutes())}</span>${m}</div>`;}).join(''):'<div class="feed-row"><span class="ts">--:--</span>No activity yet. Enter a trial, mark it survived or finish a quiz and it will be logged here.</div>'}</div>`;};
+  const feedHTML=(n=8)=>{const f=store.get('feed',[]);const two=x=>String(x).padStart(2,'0');return `<div class="feed"><div class="feed-h"><span class="blink"></span>Activity log</div>${f.length?f.slice(0,n).map(([t,m])=>{const d=new Date(t);return `<div class="feed-row"><span class="ts">${two(d.getDate())}/${two(d.getMonth()+1)} ${two(d.getHours())}:${two(d.getMinutes())}</span>${m}</div>`;}).join(''):'<div class="feed-row"><span class="ts">--:--</span>No entries yet. Clear a topic or finish a quiz and it will be recorded here.</div>'}</div>`;};
   const unitProgress=u=>{const T=u.topics.length,d=u.topics.filter(t=>isDone(u.n,t.id)).length;return {d,T,p:Math.round(100*d/T)};};
 
   /* ---------- theme ---------- */
@@ -43,31 +44,31 @@
   function shell(content, cur={}){
     const nav=units.map(u=>{
       const open=cur.u==u.n?'open':'';
-      return `<details ${open}><summary><span class="dot" style="background:${u.color}"></span><span class="sec-no">S${u.n}</span>${esc(u.short)}</summary><ul>
-        <li><a href="unit.html?u=${u.n}" class="${cur.u==u.n&&!cur.t&&cur.p==='unit'?'cur':''}"><span class="tick">◆</span>Sector briefing (big picture)</a></li>
+      return `<details ${open}><summary><span class="dot" style="background:${u.color}"></span><span class="sec-no">${ROM[u.n]}</span>${esc(u.short)}</summary><ul>
+        <li><a href="unit.html?u=${u.n}" class="${cur.u==u.n&&!cur.t&&cur.p==='unit'?'cur':''}"><span class="tick">·</span>Sector briefing (big picture)</a></li>
         ${u.topics.map((t,i)=>`<li><a href="${topicUrl(u.n,t.id)}" class="${cur.u==u.n&&cur.t===t.id?'cur':''}"><span class="tick">${isDone(u.n,t.id)?'✓':''}</span><span class="tt">${i+1}. ${esc(t.title)}</span>${impBadge(t)}</a></li>`).join('')}
-        <li><a href="solved.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='solved'?'cur':''}"><span class="tick">✎</span>Solved questions · Sector ${u.n}</a></li>
-        <li><a href="flashcards.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='fc'?'cur':''}"><span class="tick">▣</span>Flashcards</a></li>
-        <li><a href="quiz.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='quiz'?'cur':''}"><span class="tick">?</span>Quiz</a></li>
-        <li><a href="revision.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='rev'?'cur':''}"><span class="tick">⚡</span>Last-minute revision</a></li>
+        <li><a href="solved.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='solved'?'cur':''}"><span class="tick">·</span>Solved questions · Sector ${ROM[u.n]}</a></li>
+        <li><a href="flashcards.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='fc'?'cur':''}"><span class="tick">·</span>Flashcards</a></li>
+        <li><a href="quiz.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='quiz'?'cur':''}"><span class="tick">·</span>Quiz</a></li>
+        <li><a href="revision.html?u=${u.n}" class="${cur.u==u.n&&cur.p==='rev'?'cur':''}"><span class="tick">·</span>Last-minute revision</a></li>
       </ul></details>`;}).join('');
     document.body.innerHTML = `
     <header class="top">
       <button class="btn small menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">⌖</span><b>ISM</b> <span>ARENA · survival study kit</span></a>
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><b>ISM</b> <span>Sector Archive</span></a>
       <div class="search"><input id="q" type="search" placeholder="Search topics… (press /)" autocomplete="off"><div class="results" id="res"></div></div>
-      <button class="btn small" id="themeBtn" title="Switch between Arena (dark) and Capitol (light)" aria-label="Toggle dark or light theme">◐ <span class="th-l">Arena / Capitol</span></button>
+      <button class="btn small" id="themeBtn" title="Switch between Arena (dark) and Capitol (light)" aria-label="Toggle dark or light theme"><span class="th-l">Arena / Capitol</span></button>
     </header>
     <div class="wrap">
       <nav class="side" id="side">
-        <a class="nav-home" href="index.html">⌂ Command centre</a>
+        <a class="nav-home" href="index.html">Overview</a>
         ${nav}
         <div class="sub">Exam prep</div>
         <a class="nav-home ${cur.p==='analysis'?'cur':''}" href="analysis.html">Syllabus &amp; PYQ analysis</a>
         <a class="nav-home ${cur.p==='solved'&&!cur.u?'cur':''}" href="solved.html?u=all">Solved questions (all units)</a>
         <a class="nav-home ${cur.p==='formulas'?'cur':''}" href="formulas.html">Formula sheet</a>
         <a class="nav-home ${cur.p==='numericals'?'cur':''}" href="numericals.html">Numericals, step by step</a>
-        <a class="nav-home ${cur.p==='progress'?'cur':''}" href="progress.html">Survival status (progress)</a>
+        <a class="nav-home ${cur.p==='progress'?'cur':''}" href="progress.html">Readiness (progress)</a>
         <div class="sub">Practice</div>
         <a class="nav-home" href="quiz.html?u=all">Mixed mock quiz</a>
         <a class="nav-home" href="revision.html?u=all">Full cheat sheet</a>
@@ -121,11 +122,11 @@
     const qs=units.reduce((n,u)=>n+u.topics.reduce((m,t)=>m+(t.qs||[]).length,0),0)+EX.pyq.filter(q=>q.part!=='A').length;
     shell(`
       <div class="hero arena-hero"><i class="hud tl"></i><i class="hud tr"></i><i class="hud bl"></i><i class="hud br"></i>
-        <div class="tag">21CSE359T · Information Storage and Management · 2021 regulation</div>
-        <h1>Survive the end-sem arena</h1>
-        <p class="lede"><b>5 sectors. 52 trials. 75 marks.</b> Every syllabus topic is a trial, taught in 9 steps, in easy English: meaning, an analogy (many from Android apps), a diagram to practise, key points, formulas with worked numericals, a mnemonic, the exam answer, common mistakes and a self-check. Each unit starts with a <b>big picture</b> that groups the overlapping topics into a few core ideas.</p>
-        <div class="stat"><div><b>${done}/${tot}</b>trials survived</div><div><b>${qs}</b>exam questions</div><div><b>${fcs}</b>flashcards</div><div><b>${qz}</b>quiz MCQs</div></div>
-        <div class="bar seg" style="margin-top:12px;--uc:var(--accent)"><i style="width:${Math.round(100*done/tot)}%"></i></div><div class="saved mono">SURVIVAL ODDS ${Math.round(100*done/tot)}% · ${tot-done} trials remaining</div>
+        <div class="kicker">Sector briefing · 21CSE359T · 2021 regulation · 75 marks</div>
+        <h1>Information Storage and Management</h1>
+        <p class="lede">Five sectors, fifty-two topics, one paper. Every syllabus topic is taught in 9 steps, in easy English: meaning, an analogy (many from Android apps), a diagram to practise, key points, formulas with worked numericals, a mnemonic, the exam answer, common mistakes and a self-check. Each unit starts with a <b>big picture</b> that groups the overlapping topics into a few core ideas.</p>
+        <div class="stat"><div><b>${done}/${tot}</b>topics cleared</div><div><b>${qs}</b>exam questions</div><div><b>${fcs}</b>flashcards</div><div><b>${qz}</b>quiz MCQs</div></div>
+        <div class="bar seg" style="margin-top:12px;--uc:var(--accent)"><i style="width:${Math.round(100*done/tot)}%"></i></div><div class="saved mono">Readiness ${Math.round(100*done/tot)}% · ${tot-done} topics remaining</div>
       </div>
       ${feedHTML(6)}
       <div class="card exam-strip"><h2>Exam prep</h2>
@@ -135,8 +136,8 @@
       <div class="card newbox"><div class="newtag">Priority targets · most repeated</div><h2 style="margin-top:4px">If you only have one evening</h2><ul>${(EX.mustDo||[]).map(m=>`<li>${m[0]} — ${tLink(m[1])} <span class="saved">${esc(m[2])}</span></li>`).join('')}</ul></div>
       <h2>Sectors <span class="saved">(units)</span></h2>
       <div class="grid">${units.map(u=>{const p=unitProgress(u);return `<a class="ucard" style="--uc:${u.color}" href="unit.html?u=${u.n}">
-        <div class="tag">Sector 0${u.n} · Unit ${u.n} · ${u.topics.length} trials</div><h3>${esc(u.title)}</h3><p>${esc(u.blurb)}</p>
-        <div class="bar"><i style="width:${p.p}%"></i></div><small class="mono" style="color:var(--muted)">${p.d}/${p.T} survived</small></a>`;}).join('')}</div>
+        <div class="tag">Sector ${ROM[u.n]} · Unit ${u.n} · ${u.topics.length} topics</div><h3>${esc(u.title)}</h3><p>${esc(u.blurb)}</p>
+        <div class="bar"><i style="width:${p.p}%"></i></div><small class="mono" style="color:var(--muted)">${p.d}/${p.T} cleared</small></a>`;}).join('')}</div>
       <div class="card">
         <h2>How to use this</h2>
         <ol>
@@ -167,14 +168,14 @@
     const u=U(params.get('u'))||units[0]; const p=unitProgress(u);
     document.title=`Unit ${u.n} · ${u.short} — ISM`;
     shell(`
-      <div class="crumbs"><a href="index.html">Command centre</a> › Sector ${u.n}</div>
-      <div class="kicker" style="color:${u.color}">Sector 0${u.n} · Unit ${u.n}</div><h1>${esc(u.title)}</h1>
+      <div class="crumbs"><a href="index.html">Overview</a> › Sector ${ROM[u.n]}</div>
+      <div class="kicker">Sector ${ROM[u.n]} · Unit ${u.n}</div><h1>${esc(u.title)}</h1>
       <p class="lede">${esc(u.blurb)}</p>
-      <div class="actions"><a class="btn primary" href="${topicUrl(u.n,u.topics[0].id)}">Enter trial 1</a><a class="btn" href="solved.html?u=${u.n}">Solved questions</a><a class="btn" href="flashcards.html?u=${u.n}">Flashcards (${u.flashcards.length})</a><a class="btn" href="quiz.html?u=${u.n}">Quiz (${u.quiz.length})</a><a class="btn" href="revision.html?u=${u.n}">Revision sheet</a></div>
-      <div class="bar" style="--uc:${u.color}"><i style="width:${p.p}%"></i></div><small style="color:var(--muted)">${p.d} of ${p.T} trials survived</small>
+      <div class="actions"><a class="btn primary" href="${topicUrl(u.n,u.topics[0].id)}">Begin with topic 1</a><a class="btn" href="solved.html?u=${u.n}">Solved questions</a><a class="btn" href="flashcards.html?u=${u.n}">Flashcards (${u.flashcards.length})</a><a class="btn" href="quiz.html?u=${u.n}">Quiz (${u.quiz.length})</a><a class="btn" href="revision.html?u=${u.n}">Revision sheet</a></div>
+      <div class="bar" style="--uc:${u.color}"><i style="width:${p.p}%"></i></div><small style="color:var(--muted)">${p.d} of ${p.T} topics cleared</small>
       ${bigHTML(u)}
       ${u.map?`<div class="card"><h2>Sector map</h2>${u.map}</div>`:''}
-      <div class="card"><h2>Trials <span class="saved">(topics)</span></h2><ul class="tlist">${u.topics.map((t,i)=>`<li><a href="${topicUrl(u.n,t.id)}"><span class="n">${u.n}.${i+1}</span><span>${esc(t.title)} ${impBadge(t)}<small>${esc(t.sum)}</small></span><span class="tick">${isDone(u.n,t.id)?'<span class="mini-stamp">SURVIVED</span>':''}</span></a></li>`).join('')}</ul></div>
+      <div class="card"><h2>Topics</h2><ul class="tlist">${u.topics.map((t,i)=>`<li><a href="${topicUrl(u.n,t.id)}"><span class="n">${u.n}.${i+1}</span><span>${esc(t.title)} ${impBadge(t)}<small>${esc(t.sum)}</small></span><span class="tick">${isDone(u.n,t.id)?'<span class="mini-stamp">Cleared</span>':''}</span></a></li>`).join('')}</ul></div>
     `,{u:u.n,p:'unit'});
     if(location.hash==='#big'){const el=$('#big');if(el)setTimeout(()=>el.scrollIntoView(),30);}
   }
@@ -214,8 +215,8 @@
     const gi=groupOf(u,t.id), G=gi>=0?u.big.groups[gi]:null;
     const ov=((u.big&&u.big.overlaps)||[]).filter(o=>o.ids.includes(t.id));
     shell(`
-      <div class="crumbs"><a href="index.html">Command centre</a> › <a href="unit.html?u=${u.n}">Sector ${u.n}</a> › Trial ${idx+1}</div>
-      <div class="kicker" style="color:${u.color}">Sector 0${u.n} · Trial ${u.n}.${idx+1}</div><div class="title-row"><h1>${esc(t.title)}</h1><div class="stamp ${isDone(u.n,t.id)?'on':''}" id="stamp" aria-hidden="true">SURVIVED</div></div>
+      <div class="crumbs"><a href="index.html">Overview</a> › <a href="unit.html?u=${u.n}">Sector ${ROM[u.n]}</a> › Topic ${idx+1}</div>
+      <div class="kicker">Sector ${ROM[u.n]} · Topic ${u.n}.${idx+1}</div><div class="title-row"><h1>${esc(t.title)}</h1><div class="stamp ${isDone(u.n,t.id)?'on':''}" id="stamp" aria-hidden="true">Cleared</div></div>
       <p class="lede">${esc(t.sum)}</p>
       ${t.syl?`<p class="saved">Syllabus wording: <i>${esc(t.syl)}</i></p>`:''}
       ${t.imp?`<div class="impline imp-bg-${t.imp}"><span class="imp imp-${t.imp}">${t.imp}</span> <b>Threat level: ${IMP[t.imp]}.</b> ${esc(t.why||'')}
@@ -223,7 +224,7 @@
         ${askedA.length?`<br><span class="saved">Also ${askedA.length} MCQ${askedA.length>1?'s':''} in Part A.</span>`:''}</div>`:''}
       ${G?`<div class="card bigchip"><b>Big picture:</b> this topic is part of <a href="unit.html?u=${u.n}#big">core idea ${gi+1} — ${esc(G.name)}</a>.
         ${ov.length?`<ul>${ov.map(o=>`<li><b>Overlaps with ${o.ids.filter(x=>x!==t.id).map(tLink).join(', ')}:</b> ${o.note}</li>`).join('')}</ul>`:''}</div>`:''}
-      <div class="done-row no-print"><button class="btn ${isDone(u.n,t.id)?'ok':''}" id="doneBtn">${isDone(u.n,t.id)?'✓ Survived':'Mark trial as survived'}</button>
+      <div class="done-row no-print"><button class="btn ${isDone(u.n,t.id)?'ok':''}" id="doneBtn">${isDone(u.n,t.id)?'✓ Cleared':'Mark as cleared'}</button>
         <a class="btn small" href="#ls-3">Diagram</a><a class="btn small" href="#ls-7">Exam answer</a>${t.body?'<a class="btn small" href="#notesFull">Detailed notes</a>':''}<a class="btn small" href="#questions">Practice questions</a></div>
       ${lessonHTML(u,t,dgs)}
       ${t.body?`<details class="card full-notes" id="notesFull" open><summary><h2>Detailed notes</h2><span class="saved no-print">(click to fold)</span></summary><div class="body">${t.body}</div></details>`:''}
@@ -235,11 +236,11 @@
           <div class="model" id="m${i}">${q.a}</div></div>`).join('')}</div>`:''}
       <div class="card no-print" id="notes"><div class="sec-h"><h2>My notes</h2><span class="saved" id="noteSaved"></span></div>
         <textarea data-k="note:${key}" style="min-height:160px" placeholder="Your own summary, doubts, extra points from class…"></textarea></div>
-      <div class="pn no-print">${prev?`<a class="btn" href="${topicUrl(u.n,prev.id)}">← ${esc(prev.title)}</a>`:`<a class="btn" href="unit.html?u=${u.n}">← Sector ${u.n} briefing</a>`}
+      <div class="pn no-print">${prev?`<a class="btn" href="${topicUrl(u.n,prev.id)}">← ${esc(prev.title)}</a>`:`<a class="btn" href="unit.html?u=${u.n}">← Sector ${ROM[u.n]} briefing</a>`}
         ${next?`<a class="btn next" href="${topicUrl(u.n,next.id)}">${esc(next.title)} →</a>`:`<a class="btn next" href="solved.html?u=${u.n}">Unit ${u.n} solved questions →</a>`}</div>
     `,{u:u.n,t:t.id,p:'topic'});
     $('#doneBtn').onclick=e=>{const v=!isDone(u.n,t.id);store.set(`done:${u.n}:${t.id}`,v);
-      e.target.textContent=v?'✓ Survived':'Mark trial as survived';e.target.classList.toggle('ok',v);$('#stamp').classList.toggle('on',v);if(v)feed(`TRIAL SURVIVED — ${esc(t.title)} <span class="saved">(Sector ${u.n})</span>`);
+      e.target.textContent=v?'✓ Cleared':'Mark as cleared';e.target.classList.toggle('ok',v);$('#stamp').classList.toggle('on',v);if(v)feed(`Cleared · ${esc(t.title)} <span class="saved">(Sector ${ROM[u.n]})</span>`);
       const a=$(`.side a.cur .tick`); if(a) a.textContent=v?'✓':'';};
     bindTextareas();
     $$('[data-reveal]').forEach(b=>b.onclick=()=>{const m=$('#m'+b.dataset.reveal);m.classList.toggle('show');b.textContent=m.classList.contains('show')?'Hide model answer':'Reveal model answer';});
@@ -333,7 +334,7 @@
     let qs=shuffle(pool).slice(0,N), i=0, score=0, wrong=[];
     function render(){
       const box=$('#qbox');
-      if(i>=qs.length){const pct=Math.round(100*score/qs.length); const b=store.get(bestKey,null); if(b==null||pct>b) store.set(bestKey,pct); feed(`QUIZ ${all?'(mixed)':'Sector '+u.n} — ${score}/${qs.length} (${pct}%)`);
+      if(i>=qs.length){const pct=Math.round(100*score/qs.length); const b=store.get(bestKey,null); if(b==null||pct>b) store.set(bestKey,pct); feed(`Quiz · ${all?'mixed':'Sector '+ROM[u.n]} · ${score}/${qs.length} (${pct}%)`);
         box.innerHTML=`<div class="center"><div class="score">${score}/${qs.length}</div><p>${pct}% ${pct>=80?'— excellent!':pct>=60?'— good, review the misses below.':'— revisit the topics below, then retry.'}</p>
           <div class="actions" style="justify-content:center"><button class="btn primary" id="retry">Try again</button>${all?'':`<a class="btn" href="flashcards.html?u=${u.n}">Flashcards</a>`}</div></div>
           ${wrong.length?`<h3>Review your misses</h3>${wrong.map(w=>`<div class="qa"><div class="q">${w.q}</div><p>✓ <b>${w.o[w.a]}</b></p><div class="why">${w.why||''}</div></div>`).join('')}`:''}`;
@@ -546,23 +547,23 @@
   }
 
   function progressPage(){
-    document.title='Survival status — ISM';
+    document.title='Readiness — ISM';
     const render=()=>{
       const tot=allTopics().length, done=allTopics().filter(({u,t})=>isDone(u.n,t.id)).length;
       const hi=allTopics().filter(({t})=>t.imp==='H'), hiDone=hi.filter(({u,t})=>isDone(u.n,t.id)).length;
       shell(`<div class="crumbs"><a href="index.html">Home</a> › Progress</div>
-        <h1>Survival status</h1>
+        <h1>Readiness</h1>
         <p class="lede">Tick a topic when you can explain it, draw its diagram and write its exam answer without looking. Saved in this browser (localStorage).</p>
-        <div class="card"><div class="stat"><div><b>${done}/${tot}</b>trials survived</div><div><b>${hiDone}/${hi.length}</b>high-threat trials survived</div><div><b>${Math.round(100*done/tot)}%</b>overall</div></div>
+        <div class="card"><div class="stat"><div><b>${done}/${tot}</b>topics cleared</div><div><b>${hiDone}/${hi.length}</b>high-threat topics cleared</div><div><b>${Math.round(100*done/tot)}%</b>overall</div></div>
           <div class="bar seg" style="margin-top:10px"><i style="width:${Math.round(100*done/tot)}%"></i></div>
           <div class="actions no-print"><button class="btn" id="hiFirst">Show high-importance first</button><button class="btn" id="reset">Reset progress</button></div></div>
         ${feedHTML(15)}
         ${units.map(u=>{const p=unitProgress(u);const ts=u.topics.slice();if(store.get('progSort',false))ts.sort((a,b)=>'HML'.indexOf(a.imp)-'HML'.indexOf(b.imp));
-          return `<div class="card"><div class="sec-h"><h2 style="color:${u.color}">Sector ${u.n}: ${esc(u.short)}</h2><span class="tag">${p.d}/${p.T} survived</span></div>
+          return `<div class="card"><div class="sec-h"><h2>Sector ${ROM[u.n]} · ${esc(u.short)}</h2><span class="tag">${p.d}/${p.T} cleared</span></div>
           <div class="bar" style="--uc:${u.color}"><i style="width:${p.p}%"></i></div>
           <ul class="prog">${ts.map(t=>`<li><label><input type="checkbox" data-u="${u.n}" data-t="${t.id}" ${isDone(u.n,t.id)?'checked':''}> ${impBadge(t)} <a href="${topicUrl(u.n,t.id)}">${esc(t.title)}</a></label></li>`).join('')}</ul></div>`;}).join('')}
       `,{p:'progress'});
-      $$('.prog input').forEach(c=>c.onchange=()=>{store.set(`done:${c.dataset.u}:${c.dataset.t}`,c.checked);if(c.checked){const r=topicById(c.dataset.t);if(r)feed(`TRIAL SURVIVED — ${esc(r.t.title)} <span class="saved">(Sector ${r.u.n})</span>`);}render();});
+      $$('.prog input').forEach(c=>c.onchange=()=>{store.set(`done:${c.dataset.u}:${c.dataset.t}`,c.checked);if(c.checked){const r=topicById(c.dataset.t);if(r)feed(`Cleared · ${esc(r.t.title)} <span class="saved">(Sector ${ROM[r.u.n]})</span>`);}render();});
       $('#reset').onclick=()=>{if(confirmReset()){allTopics().forEach(({u,t})=>store.del(`done:${u.n}:${t.id}`));render();}};
       $('#hiFirst').onclick=()=>{store.set('progSort',!store.get('progSort',false));render();};
       $('#hiFirst').textContent=store.get('progSort',false)?'Show in syllabus order':'Show high-importance first';
